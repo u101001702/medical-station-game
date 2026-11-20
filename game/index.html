@@ -55,7 +55,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .tbtn[disabled]{opacity:.45;cursor:not-allowed}
 
 /* 主區 */
-.main{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"pal side" "map side";gap:10px 12px;min-height:0;padding-block:10px 12px}
+.main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"map" "pal" "side";gap:10px 12px;min-height:0;padding-block:10px 12px}
 .palette{grid-area:pal}.mapwrap{grid-area:map}.side{grid-area:side}
 .pane{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;min-height:0;overflow:auto}
 .pane h2{font-family:var(--f-display);font-size:16px;margin:0;padding:10px 12px 6px;position:sticky;top:0;background:var(--panel);z-index:1}
@@ -74,7 +74,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .optrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.opthint{font-size:11.5px;opacity:.7}
 #cardsBorp:empty{display:none}.borprow #cardsBorp{width:auto;flex:1 1 auto}
 .xstaff{display:flex;flex-wrap:wrap;gap:8px}.xstaff label{display:flex;align-items:center;gap:4px;font-size:13px}.xstaff input{width:56px;font:inherit;padding:4px 6px;border:1px solid var(--panel-line);border-radius:6px;background:var(--panel);color:var(--chalk)}
-#itemSec .items{display:flex;flex-wrap:wrap;gap:5px}#itemSec .desc{margin:0}
+#itemSec .items{display:flex;flex-wrap:wrap;gap:5px}#itemSec .pwrgrp{border:1px dashed var(--panel-line);border-radius:6px;padding:6px 8px;margin-top:6px;display:flex;flex-direction:column;gap:5px}#itemSec .pwrgrp>span{font-size:12px;color:var(--chalk-dim)}#itemSec .desc{margin:0}
 .card{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--panel-line);background:var(--blue);border-radius:6px;padding:6px 10px;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none;min-height:36px;box-sizing:border-box}
 .card:hover{border-color:var(--line)}
 .card .sw{width:12px;height:12px;border-radius:3px;flex:none}
@@ -207,54 +207,61 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .tutbox{max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}.tutbox h3{font-family:var(--f-display);margin:4px 0;font-size:19px}.tutbox small{font-family:var(--f-mono);color:var(--chalk-dim)}
 .itemfx{border:1px solid var(--panel-line);border-left:3px solid var(--hl);border-radius:5px;padding:6px 8px;margin:6px 0;font-size:13px;line-height:1.5}.itemfx small{opacity:.8}
 .fxline{fill:none;stroke-width:.12;stroke-dasharray:.35 .25}
-.items{display:grid;gap:5px;margin:6px 0}.items button{text-align:left}.items .tbtn.on{outline:2px solid var(--hl)}
+.items .tbtn.on{outline:2px solid var(--hl)}
 .alerts{list-style:none;margin:6px 0;padding:0;display:grid;gap:5px}.alerts li{border-left:3px solid var(--hl);padding:3px 8px;font-size:12.5px;background:var(--blue);border-radius:0 5px 5px 0}.alerts li.bad{border-left-color:var(--bad)}.alerts b{display:block;font-weight:700}.alerts span{color:var(--chalk-dim)}
 .evlog{border:1px solid var(--bad);border-radius:6px;padding:6px 8px;margin:8px 0;font-size:12.5px}.evlog b{color:var(--bad)}
 .stars{font-size:26px;letter-spacing:.1em;color:var(--hl);line-height:1.2}.stars i{font-style:normal;color:var(--panel-line)}
 .res{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.res td{padding:3px 4px;border-top:1px solid var(--panel-line)}.res td:nth-child(2){font-family:var(--f-mono);white-space:nowrap;color:var(--ok)}.res td:nth-child(3){color:var(--chalk-dim);white-space:nowrap}.res tr.no td:nth-child(2){color:var(--bad)}
 .fb{border-left:3px solid var(--hl);padding:2px 0 2px 8px;margin:6px 0;font-size:12.5px}.fb b,.fb span,.fb small{display:block}.fb small{color:var(--chalk-dim)}
-/* 電腦版：設定區由上而下排，整頁可以往下捲；地圖固定 80% 螢幕高，右側說明欄跟著捲動（焜哥 2026-11-20） */
-@media (min-width:1101px){
-  body{overflow:auto}.app{height:auto;min-height:100%}
-  .main{grid-template-rows:auto auto}
-  .mapwrap{height:80vh}
-  .side{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
-}
-@media (max-width:1100px){
+/* 版面只有兩種（焜哥 2026-11-20）：寬於 1250 px 三欄（設定｜地圖｜說明，地圖固定在畫面中間）；1250 px 以下一欄（由上而下：地圖、設定、說明） */
+/* 預設一欄 */
   body{overflow:auto}
   .app{height:auto;min-height:100%}
-  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"pal" "map" "side"}
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"map" "pal" "side"}
   .mapwrap{max-height:78vh}
   .side{overflow:visible}
   .palette{flex-direction:row;flex-wrap:wrap;align-items:flex-start;overflow:visible}.palette>h2,.palette>.hint{width:100%}.psec{flex:0 0 100%;width:100%}
+
+@media (min-width:1251px){
+  body{overflow:hidden}.app{height:100%}
+  .main{grid-template-columns:340px minmax(0,1fr) 270px;grid-template-rows:minmax(0,1fr);grid-template-areas:"pal map side"}
+  .palette{flex-direction:column;flex-wrap:nowrap;overflow:auto;min-height:0}
+  .palette>h2,.palette>.hint,.psec{flex:none}
+  .mapwrap{height:auto;max-height:none}
+  .side{position:static;max-height:none;overflow:auto}
+  .main:has(#ruseMap:not([hidden])){grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"pal map side" "pal ru side"}
+  #ruseMap{grid-area:ru;max-height:38vh;padding:8px 12px}#ruseLeft{display:none!important}
 }
+@media (max-width:1250px){#ruseMap{display:none!important}}
+.ruse[hidden]{display:none}#ruseLeft{width:100%;margin-top:10px}
+.ruse .lh{font-weight:700;font-size:13px;margin:4px 0 6px}.urow{margin:0 0 10px}.uh{display:flex;gap:8px;align-items:baseline}.uh small{color:var(--chalk-dim);font-size:11.5px}
+.ubar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--panel-line);margin:3px 0}.ubar i{display:block;height:100%}
+.ulist{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px}.ulist span{display:inline-flex;align-items:center;gap:4px}.ulist i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.ruse .desc{font-size:11.5px;color:var(--chalk-dim);margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
-/* 手機版（≤700px，焜哥 2026-11-18）：地圖在上占大部分；下方抽屜用分頁切換「擺放／控制」和「說明／結果」；次要按鈕收進 ⋯ */
+/* 1250 px 以下（原手機版，焜哥 2026-11-18／11-20 擴到 1250 px）：地圖在上占大部分；下方抽屜用分頁切換「擺放／控制」和「說明／結果」；次要按鈕收進 ⋯ */
 .msel,.mmore,.mtabs{display:none}
 .zmenu{position:fixed;z-index:65;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:8px;display:grid;gap:6px;min-width:180px}.zmenu[hidden]{display:none}
 .zmenu b{font-family:var(--f-display);font-size:15px;padding:2px 4px}
 .zmenu button{font-size:15px;text-align:left;padding:10px 12px;border:1px solid var(--panel-line);background:var(--blue);border-radius:7px}.zmenu .danger{color:var(--bad)}
-@media (max-width:700px){
+@media (max-width:1250px){
   body{overflow:hidden}
   .app{height:100vh;height:100dvh;min-height:0;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
   .top{gap:6px;padding-block:6px;flex-wrap:wrap}
   .brand small{display:none}.brand b{font-size:16px}
-  .tabs{display:none}
   .msel{display:block;flex:1 1 auto;min-width:0;font:inherit;font-size:14px;color:var(--chalk);background:var(--panel);border:1px solid var(--panel-line);border-radius:6px;padding:5px 6px}
   .mmore{display:inline-block}
   .tools{margin-left:0;width:100%;gap:5px}
-  .tools>*:not(.evpick):not(#runSim):not(#moreBtn):not(#editDone){display:none}
+  .tools>*:not(#runSim):not(#moreBtn):not(#editDone){display:none}
   .psec-map{display:none!important}
   body.more .tools{flex-wrap:wrap}
   body.more .tools>*:not([hidden]){display:inline-block!important}
-  body.more .evpick{display:flex!important;flex-basis:100%}
-  body.more .evpick select{width:auto;flex:1 1 auto}
   .res tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--panel-line)}.res td{border-top:none}
   .res td:first-child{grid-column:1/-1;padding-bottom:0;font-weight:500}.res td:nth-child(3){font-size:11.5px;text-align:right}
-  .evpick{flex:1 1 0;display:flex;align-items:center;gap:4px;min-width:0}.evpick select{min-width:0;width:0;flex:1 1 auto}
+
   .tools{flex-wrap:nowrap}
   .evhint{font-size:0;padding:2px 7px;white-space:nowrap}.evhint::after{content:'← 可抽事件卡！';font-size:11px}
-  .evpick{font-size:0}.evpick select{font-size:13.5px}
+
   .brand b{font-size:15px}
   #runSim{margin-left:auto}
   .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,36%);grid-template-areas:"map" "mt" "sheet";gap:6px;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}
@@ -308,18 +315,19 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
         <small class="opthint" id="xHint"></small>
         <div class="optrow"><button class="tbtn" id="radBtn" type="button" aria-pressed="false" title="有 X 光機或 X 光室時可加派一名放射師；沒有放射師時由醫師操作">加派放射師</button><small class="opthint" id="radHint"></small></div>
       </section>
-      <section class="psec"><h3><i>6</i>事件卡</h3><p class="desc" style="margin:0">想加難度就抽一張，選了會在第 100 分鐘發生。</p>
-        <label class="evpick">事件卡 <select id="evSel" aria-label="事件卡"></select><span class="evhint" id="evHint">← 可抽事件卡！</span></label>
+      <section class="psec"><h3><i>6</i>事件卡</h3>        <label class="evpick">事件卡 <select id="evSel" aria-label="事件卡"></select><span class="evhint" id="evHint">← 可抽事件卡！</span></label>
       </section>
       <div class="edtools" id="edTools" hidden></div>
       <div class="simbar" id="simbar" hidden></div>
       <div class="lines" id="lines" hidden></div>
+      <div class="ruse" id="ruseLeft" hidden></div>
     </aside>
     <div class="mtabs" role="tablist" id="mtabs"><button type="button" role="tab" data-t="pal" aria-selected="true">擺放／控制</button><button type="button" role="tab" data-t="side" aria-selected="false">說明／結果</button></div>
     <div class="mapwrap" id="mapwrap">
       <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="scale"><i id="scalebar"></i><span>1 格 = 0.5 m（4 格 = 1 m²，約 13 格 = 1 坪）</span></div>
     </div>
+    <div class="pane ruse" id="ruseMap" hidden></div>
     <aside class="pane side">
       <h2 id="sideTitle">場地說明</h2>
       <div class="info" id="info"></div>
@@ -467,8 +475,9 @@ let state = {v:2, mapId:'classroom', layouts:{classroom:[],health:[],underground
 // 一般關與第三類（BORP）關各存一份配置；BORP 那份第一次打開時複製一般關的配置
 const LK=id=>id+(state.borp?'@b':'');
 function ensureState(){state.tents=state.tents||{};['classroom','health','underground','hall','strip','custom'].flatMap(id=>[id,id+'@b']).forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.tents[id]=state.tents[id]||[];
-    // 軟體配置改成不綁功能區（焜哥 2026-11-20）：舊存檔放在區塊裡的器材搬到整張圖的清單
+    // 設備配置改成不綁功能區（焜哥 2026-11-20）：舊存檔放在區塊裡的器材搬到整張圖的清單
     state.items=state.items||{};state.items[id]=state.items[id]||[];state.layouts[id].forEach(z=>{if(z.items&&z.items.length)state.items[id].push(...z.items);delete z.items})})}
+const fcords=()=>{const k=LK(state.mapId);state.cords=state.cords||{};return state.cords[k]=state.cords[k]||[]};
 const fitems=()=>{const k=LK(state.mapId);state.items=state.items||{};return state.items[k]=state.items[k]||[]};
 let selected = null;     // zone id
 let infoFunc = null;     // 點卡片時顯示說明
@@ -634,7 +643,7 @@ function editChecks(){const m=MAPBY.custom,W=m.W,H=m.H,g=m.g0,N=W*H,out={block:[
   out.info.unshift(fAll?`室內地板約 ${ping(fAll)} 坪；各功能區建議合計約 ${need} 坪，不夠可以在空地搭帳篷`:'沒有室內空間：佈置時先在空地搭帳篷，再把功能區擺進帳篷');
   if(!Object.values(m.feats).includes('outlet'))out.info.push('沒有插座：要擺發電機，從發電機拉延長線供電');
   return out}
-function editEnter(){if(mode==='sim')stopSim();state.custom.editing=true;edUndo=[];edMeasure=null;selected=null;selTent=null;selTape=null;infoFunc=null;tentMode=false;tapeMode=false;itemMode=null;
+function editEnter(){if(mode==='sim')stopSim();state.custom.editing=true;edUndo=[];edMeasure=null;selected=null;selTent=null;selTape=null;infoFunc=null;tentMode=false;tapeMode=false;itemMode=null;cordMode=false;cordCur=null;
   rebuildCustom();drawBase();drawZones();if(zones().length||tents().length)toast('改完後，壓到牆或超出場地的區塊、帳篷會被拿掉')}
 function editFinish(){const ch=editChecks();if(ch.block.length){toast(ch.block[0]);renderInfo();return}
   state.custom.editing=false;edMeasure=null;rebuildCustom();const m=map(),n0=zones().length+tents().length;
@@ -890,6 +899,8 @@ function drawZones(){renderRad();
     const d=outlinePath(cells,W);
     el('path',{d,class:'gline',stroke:FUNCS[G.lead.funcs[0]].color},zoneLayer)});
   fitems().forEach(it=>{const I=ITEMS[it.k];el('rect',{x:it.x+.06,y:it.y+.06,width:I.w-.12,height:I.h-.12,rx:.12,fill:I.color,stroke:'#0b1d30','stroke-width':.08,'pointer-events':'none'},zoneLayer);const t=el('text',{x:it.x+I.w/2,y:it.y+.75,'font-size':'.72px',style:'fill:#0b1d30;stroke:none','pointer-events':'none'},zoneLayer);t.textContent=I.ch});
+  fcords().forEach(c=>{const ok=cordValid(c)||c===cordCur;el('polyline',{points:c.map(([x,y])=>`${x+.5},${y+.5}`).join(' '),fill:'none',stroke:ok?'var(--hl)':'var(--bad)','stroke-width':.2,'stroke-dasharray':'.5 .3','stroke-linejoin':'round','pointer-events':'none'},zoneLayer);
+    const [tx,ty]=c[c.length-1];el('circle',{cx:tx+.5,cy:ty+.5,r:.35,fill:ok?'var(--hl)':'var(--bad)',stroke:'#0b1d30','stroke-width':.06,'pointer-events':'none'},zoneLayer)});
   if(selItem&&!fitems()[selItem.i])selItem=null;
   renderCards(); renderInfo(); save(); drawItemFx(); if(mode==='layout') scheduleCheck();
   if(selected!==lastSelM){lastSelM=selected;if(selected!=null&&isMobile())setMTab('side')}   // 手機：點了區塊就翻到說明分頁看器材
@@ -900,7 +911,7 @@ const COARSE=window.matchMedia('(pointer:coarse)');
 const HANDLE_R=()=>{if(!COARSE.matches)return .75;const cs=(+svg.getAttribute('width')||1)/((map().vw??map().W-map().vx)+2*(map().pad||0));return Math.max(.75,Math.min(1.5,22/cs))};
 function applyZoom(){
   const m=map(); const availW=wrap.clientWidth-2, availH=wrap.clientHeight-2;
-  const narrow=window.matchMedia('(max-width:1100px) and (min-width:701px)').matches;   // 手機版地圖區高度固定，用整張塞進去
+  const narrow=false;   // 手機版地圖區高度固定，用整張塞進去
   const pd=2*(m.pad||0),vw=(m.vw??m.W-m.vx)+pd,vh=(m.vh??m.H-m.vy)+pd,fit=narrow?availW/vw:Math.min(availW/vw, availH/vh);
   const cs=Math.max(3,fit*state.zoom);
   svg.setAttribute('width',Math.round(vw*cs)); svg.setAttribute('height',Math.round(vh*cs));
@@ -1003,13 +1014,13 @@ function renderInfo(){
     ${list.length?`<ul class="placed">${list.map(z=>`<li><span class="sw" style="background:${FUNCS[z.funcs[0]].color}"></span>${zoneLabel(z).join('＋')}<span class="a">${ping(z.w*z.h)} 坪</span></li>`).join('')}</ul>`:'<p class="desc">還沒有擺任何區塊。從上方拖一張卡片到平面圖上開始。</p>'}`;
 }
 
-// ===== 區內配置（Sprint 7）=====
+// ===== 設備配置（Sprint 7 起；11-20 改為整張圖共用的 fitems()）=====
 const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
   monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:3,eff:'範圍內的留觀床，惡化機率減半'},
   drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，重症處置時間 ×0.8'},
   cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
-  light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；停電時範圍內的床不受影響'},
-  fan:{name:'風扇',ch:'扇',w:1,h:1,color:'#b6f0c8',r:3,eff:'範圍內的診療床，處置時間 ×0.95（比較涼快）'},
+  light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；停電時範圍內的床不受影響。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
+  fan:{name:'冷氣',ch:'冷',w:1,h:1,color:'#b6e3f0',r:3,eff:'範圍內的診療床，處置時間 ×0.95（比較涼快）。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
   sink:{name:'流動洗手台',ch:'洗',w:1,h:1,color:'#7fe0ff',r:0,eff:'擺在手術室 3 m 內：每台刀省下 10 分刷手、清洗器械'}};
 // 器材一區可以擺多個、不設上限；同一張床旁邊多台不疊加（焜哥 2026-11-18）。範圍＝器材到床最近的距離 3 m 內（直線距離），可以跨到隔壁區（11-20）
 const gapCells=(a,b)=>{const dx=Math.max(a.x-(b.x+b.w),b.x-(a.x+a.w),0),dy=Math.max(a.y-(b.y+b.h),b.y-(a.y+a.h),0);return Math.hypot(dx,dy)};
@@ -1018,33 +1029,63 @@ const inRange=(it,r)=>gapCells(itemRect(it),r)*CELL_M<=ITEMS[it.k].r;
 // 手術室有洗手台：區內擺流動洗手台，或場地水槽在手術室 3 m 內（附件五：手術區專用流動洗手台 1 座）
 function orSink(z){if(fitems().some(i=>i.k==='sink'&&gapCells(itemRect(i),z)*CELL_M<=3))return true;const m=map();
   return Object.keys(m.feats).some(k=>{if(m.feats[k]!=='sink')return false;const [x,y]=k.split(',').map(Number),dx=Math.max(z.x-x,x-(z.x+z.w-1),0),dy=Math.max(z.y-y,y-(z.y+z.h-1),0);return (dx+dy)*CELL_M<=3})}
-let itemMode=null,selItem=null,itemHover=null;
+let itemMode=null,selItem=null,itemHover=null,cordMode=false,cordCur=null;
+// 手動延長線（焜哥 2026-11-20）：從插座或發電機起拉，最多 5 條、每條 30 m；只有線尾 1.5 m（3 格）內能插冷氣、照明；可穿過功能區，不能穿牆
+const CORD_MAX=5,CORD_M=30;
+// 8 方向（焜哥 2026-11-20）：斜走一格約 0.7 m，照實際距離算長度
+const cordM=c=>{let d=0;for(let i=1;i<c.length;i++)d+=(c[i][0]!==c[i-1][0]&&c[i][1]!==c[i-1][1]?Math.SQRT2:1)*CELL_M;return d};
+const cordCellOK=(x,y)=>{const m=map();return x>=0&&y>=0&&x<m.W&&y<m.H&&WALKABLE.has(m.g[y][x])&&!isStair(m.g[y][x])};
+function cordSrcs(){const m=map(),c=[];Object.keys(m.feats).forEach(k=>{if(m.feats[k]==='outlet')c.push(k.split(',').map(Number))});zones().filter(z=>z.funcs.includes('gen')).forEach(z=>c.push(...zoneCells(z)));return c}
+const nearSrc=(x,y)=>cordSrcs().some(([u,v])=>Math.abs(u-x)<=1&&Math.abs(v-y)<=1);
+function cordValid(c){return c.length>1&&nearSrc(c[0][0],c[0][1])}
+function cordStep(x,y){const c=cordCur;if(!c){if(fcords().length>=CORD_MAX){toast(`延長線最多 ${CORD_MAX} 條`);return}
+    if(!cordCellOK(x,y)||!nearSrc(x,y)){toast('延長線要從插座或發電機旁邊開始拉');return}
+    cordCur=[[x,y]];fcords().push(cordCur);drawZones();return}
+  const [lx,ly]=c[c.length-1];if(lx===x&&ly===y){cordEnd();return}
+  // 先斜走、再直走；斜走不能切牆角
+  const add=[];let px=lx,py=ly,bad=false;while(px!==x||py!==y){const dx=Math.sign(x-px),dy=Math.sign(y-py);
+    if(dx&&dy&&!(cordCellOK(px+dx,py)&&cordCellOK(px,py+dy)))bad=true;px+=dx;py+=dy;add.push([px,py])}
+  if(bad||!add.every(([u,v])=>cordCellOK(u,v))){toast('延長線不能穿牆、樓梯或切牆角；可以分段點，繞過去');return}
+  if(cordM([...c,...add])>CORD_M+1e-6){toast(`一條延長線最長 ${CORD_M} m（已用 ${cordM(c).toFixed(1)} m）`);return}
+  c.push(...add);drawZones()}
+function cordEnd(){if(cordCur&&cordCur.length<2){const l=fcords();l.splice(l.indexOf(cordCur),1)}cordCur=null;drawZones()}
+function cordPanel(){const l=fcords();
+  return (cordMode?`<div class="itemfx"><b>拉延長線中</b><br>先點插座或發電機旁邊當起點，再一段一段點路線（直、橫、斜 45° 都可以；可穿過功能區，不能穿牆）；點最後一格或按 Esc 結束這條。只有<b>線尾</b> 1.5 m 內能放冷氣、照明燈光；功能區要碰到線尾，或離插座、發電機 2 m 內才有電。</div>`:'')+
+  (l.length?`<div class="items">${l.map((c,i)=>`<button class="tbtn" type="button" data-cdel="${i}">刪除第 ${i+1} 條（${cordM(c).toFixed(1)} m）</button>`).join('')}</div>`:'')}
 // 範圍內的床（佈置檢查排出來的床位；同一區才算）
-function bedsInRange(z,it){if(!ITEMS[it.k].r||!lastCheck)return null;return lastCheck.plan.filter(r=>r.bed&&inRange(it,r)).length}
+function bedsInRange(it){if(!ITEMS[it.k].r||!lastCheck)return null;return lastCheck.plan.filter(r=>r.bed&&inRange(it,r)).length}
 function itemPanel(){const its=fitems(),cnt=k=>its.filter(i=>i.k===k).length;
   const intro='選一項後點地圖上的地板就能擺，不用先選功能區；可以連續擺好幾個，點區塊外的牆或再按一次按鈕結束。點地圖上已擺的器材可以看範圍、移除。效果看器材到床的距離（3 m 內，可以跨區）；同一張床旁邊擺好幾台不會疊加。物資櫃不管擺在哪，整個站都能用；流動洗手台擺在手術室 3 m 內。';
   let fx='';
-  if(itemMode){const I=ITEMS[itemMode];fx=`<div class="itemfx"><b>擺放中：${I.name}</b><br>${I.eff}${I.r?`<br>虛線圈＝效果範圍（${I.r} m 內）`:''}</div>`}
-  else if(selItem&&its[selItem.i]){const it=its[selItem.i],I=ITEMS[it.k],n=bedsInRange(null,it);
+  if(itemMode){const I=ITEMS[itemMode];fx=`<div class="itemfx"><b>擺放中：${I.name}</b>${itemMode==='light'?'<br>地圖上黃色＝停電時已經有光的地方（有電的燈 3 m 內、發電機供電的區）；紅框＝沒插到電的燈':''}<br>${I.eff}${I.r?`<br>虛線圈＝效果範圍（${I.r} m 內）`:''}</div>`}
+  else if(selItem&&its[selItem.i]){const it=its[selItem.i],I=ITEMS[it.k],n=bedsInRange(it);
     fx=`<div class="itemfx"><b>${I.name}</b><br>${I.eff}${I.r?`<br>範圍：${I.r} m 內${n!=null?`，目前涵蓋 ${n} 張床`:''}`:''}<div class="acts"><button class="tbtn danger" type="button" id="itemDel">移除這個</button></div></div>`}
-  return `<p class="desc">${intro}</p><div class="items">${Object.keys(ITEMS).map(k=>{const n=cnt(k);return `<button class="tbtn${itemMode===k?' on':''}" type="button" data-item="${k}">${ITEMS[k].name}${n?`（已擺 ${n} 個）`:''}</button>`}).join('')}</div>${fx}${its.length?'<button class="tbtn" type="button" id="itemClr">清除所有器材</button>':''}`}
-// 左欄第 4 段：區內配置（焜哥 2026-11-20）。選了診療、留觀區或手術室才能擺
+  return `<p class="desc">${intro}</p><div class="items">${Object.keys(ITEMS).filter(k=>!PLUG_I.includes(k)).map(k=>{const n=cnt(k);return `<button class="tbtn${itemMode===k?' on':''}" type="button" data-item="${k}">${ITEMS[k].name}${n?`（已擺 ${n} 個）`:''}</button>`}).join('')}</div>${fx}${its.length?'<button class="tbtn" type="button" id="itemClr">清除所有器材</button>':''}`+
+  `<div class="pwrgrp"><b>電力需求區</b><span>要插電的設備：擺在插座、發電機或延長線尾巴 1.5 m 內才有作用</span><div class="items"><button class="tbtn${cordMode?' on':''}" type="button" id="cordBtn">延長線${fcords().length?`（已拉 ${fcords().length}／${CORD_MAX} 條）`:''}</button>${PLUG_I.map(k=>{const n=cnt(k);return `<button class="tbtn${itemMode===k?' on':''}" type="button" data-item="${k}">${ITEMS[k].name}${n?`（已擺 ${n} 個）`:''}</button>`}).join('')}</div>${cordPanel()}</div>`}
+// 設定區「設備配置」段與「加派人力」段的畫面
 function renderXStaff(){const X=state.extra||{};document.querySelectorAll('.xstaff input').forEach(i=>{if(document.activeElement!==i)i.value=X[i.dataset.x]||0});
   const n=(X.doc||0)+(X.nurse||0)+(X.vol||0);$('#xHint').textContent=n?`共加派 ${n} 人（醫師、護理師輪流派到重傷區、中傷區；替代役、志工輪流派到庫房、公共空間）`:''}
 document.querySelector('.xstaff').addEventListener('change',ev=>{const k=ev.target.dataset.x;if(!k)return;const v=Math.max(0,Math.min(10,Math.round(+ev.target.value||0)));
   state.extra={...(state.extra||{}),[k]:v};ev.target.value=v;if(mode==='sim')stopSim();save();renderXStaff()});
 function renderItemSec(){renderXStaff();const box=$('#itemSec');if(!box)return;box.innerHTML=itemPanel()}
 $('#itemSec').addEventListener('click',ev=>{if(mode!=='layout')return;
-  const ik=ev.target.dataset.item; if(ik){itemMode=itemMode===ik?null:ik;selItem=null;itemHover=null;renderInfo();renderItemSec();drawItemFx();return}
+  if(ev.target.id==='cordBtn'){if(cordMode)cordEnd();cordMode=!cordMode;itemMode=null;selItem=null;renderInfo();renderItemSec();return}
+  const cd=ev.target.dataset.cdel;if(cd!=null){const l=fcords(),c=l[+cd];if(c===cordCur)cordCur=null;l.splice(+cd,1);drawZones();return}
+  const ik=ev.target.dataset.item; if(ik){if(cordMode){cordEnd();cordMode=false}itemMode=itemMode===ik?null:ik;selItem=null;itemHover=null;renderInfo();renderItemSec();drawItemFx();return}
   if(ev.target.id==='itemDel'&&selItem){fitems().splice(selItem.i,1);selItem=null;drawZones();return}
   if(ev.target.id==='itemClr'){fitems().length=0;selItem=null;itemMode=null;drawZones();return}});
 // 效果範圍：選取的器材、擺放中的預覽；範圍可以跨到隔壁區
 let fxLayer=null;
 function drawItemFx(){if(!svg)return;if(!fxLayer||!fxLayer.isConnected)fxLayer=el('g',{'pointer-events':'none'},svg);fxLayer.innerHTML='';if(mode!=='layout')return;
   const list=[],its=fitems();
+  // 選照明燈光時：先把「停電時已經有光」的範圍塗成黃色（有電的燈 3 m 內＋發電機供電的區），方便對照還缺哪裡（焜哥 2026-11-20）
+  if(itemMode==='light'){const m=map(),W=m.W,lit=litSet();
+    let f='';lit.forEach(i=>{const x=i%W,y=(i/W)|0;f+=`M${x} ${y}h1v1h-1z`});
+    el('path',{d:f,fill:'#ffe066','fill-opacity':.28,stroke:'none'},fxLayer);if(lit.size)el('path',{d:outlinePath(lit,W),class:'fxline',stroke:'#e0b000'},fxLayer);
+    its.filter(i=>i.k==='light'&&!plugOK(i)).forEach(it=>el('rect',{x:it.x-.08,y:it.y-.08,width:1.16,height:1.16,rx:.2,fill:'none',stroke:'var(--bad)','stroke-width':.16},fxLayer))}
   if(selItem&&its[selItem.i])list.push({it:its[selItem.i],ghost:false});
   if(itemMode&&itemHover){const it={k:itemMode,x:itemHover.x,y:itemHover.y};if(itemSpotOK(it))list.push({it,ghost:true})}
-  if(itemMode)its.filter(i=>i.k===itemMode).forEach(it=>list.push({it,ghost:false,dim:true}));
+  if(itemMode&&itemMode!=='light')its.filter(i=>i.k===itemMode).forEach(it=>list.push({it,ghost:false,dim:true}));
   for(const {it,ghost,dim} of list){const I=ITEMS[it.k];
     if(I.r){const m=map(),W=m.W,cells=new Set(),R=Math.ceil(I.r/CELL_M);for(let y=Math.max(0,it.y-R);y<Math.min(m.H,it.y+I.h+R);y++)for(let x=Math.max(0,it.x-R);x<Math.min(W,it.x+I.w+R);x++)if(WALKABLE.has(m.g[y][x])&&inRange(it,{x,y,w:1,h:1}))cells.add(y*W+x);
       const d=outlinePath(cells,W);
@@ -1059,7 +1100,7 @@ function itemSpotOK(it){const m=map();return itemCells(it).every(([x,y])=>x>=0&&
 function placeItem(k,cx,cy){const it={k,x:cx,y:cy};if(!itemSpotOK(it)){toast('這裡不能擺：要在地板上，也不能疊在別的器材上');return false}
   fitems().push(it);selItem=null;drawZones();return true}   // 擺完不跳出，可以接著擺
 // 器材效果可以跨區：隔壁區的床在 3 m 內也算（焜哥 2026-11-20）
-function nearItem(pl,k){return fitems().some(it=>it.k===k&&inRange(it,pl.r))}
+function nearItem(pl,k){return fitems().some(it=>it.k===k&&itemOn(it)&&inRange(it,pl.r))}
 
 // ===== 互動 =====
 let drag=null; const floating=document.createElement('div'); floating.className='floating'; floating.hidden=true; document.body.appendChild(floating);
@@ -1081,6 +1122,7 @@ document.querySelector('.palette').addEventListener('pointerdown',ev=>{
 svg.addEventListener('pointerdown',ev=>{
   if(isEditing()){edDown(ev);return}
   if(mode==='sim'){drag={kind:'pan',sx:ev.clientX,sy:ev.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop,moved:false};return}
+  if(cordMode){const c=toCell(ev);if(c)cordStep(c.cx,c.cy);ev.preventDefault();return}
   if(!itemMode){const c=toCell(ev),i=c?fitems().findIndex(it=>itemCells(it).some(([x,y])=>x===c.cx&&y===c.cy)):-1;
     if(i>=0){selItem={i};renderInfo();drawItemFx();ev.preventDefault();return}}
   if(selItem){selItem=null;renderInfo();drawItemFx()}
@@ -1263,7 +1305,7 @@ window.addEventListener('keydown',ev=>{
   if((ev.key==='Delete'||ev.key==='Backspace')&&selTent&&!typing){const t=tents().find(q=>q.id===selTent);if(t)deleteTent(t);return}
   if((ev.key==='Delete'||ev.key==='Backspace')&&selTape&&!/input|textarea/i.test(document.activeElement.tagName)){state.tapes[LK(state.mapId)]=tapes().filter(t=>t.id!==selTape);selTape=null;drawZones();return}
   if((ev.key==='Delete'||ev.key==='Backspace')&&selected&&!/input|textarea/i.test(document.activeElement.tagName)){state.layouts[LK(state.mapId)]=zones().filter(q=>q.id!==selected);selected=null;drawZones()}
-  if(ev.key==='Escape'){selected=null;infoFunc=null;itemMode=null;selItem=null;selTent=null;tentMode=false;drawZones()}
+  if(ev.key==='Escape'){if(cordMode){cordEnd();cordMode=false;renderItemSec();return}selected=null;infoFunc=null;itemMode=null;selItem=null;selTent=null;tentMode=false;drawZones()}
 });
 
 // ===== 模擬（Sprint 2：患者流動）=====
@@ -1283,7 +1325,7 @@ const P = {
   obsCheck:120, postAmb:[900,2700], // 術後在留觀等救護車 15–45 分隨機（焜哥 2026-11-18，數字為遊戲假設）
    needDur:{toilet:180,food:300,water:60}, overdue:1800, // 留觀護理評估 2 分；生理需求拖超過 30 分就離崗
   stock:{med:6,mat:8,crit:2}, use:{g:{mat:1},y:{med:1,mat:1},r:{med:1,mat:1,crit:1},obs:{mat:1}}, lowRatio:.34,
-  directM:2, cordMax:30, cords:5, outletLoad:2, genLoad:4, darkMul:1.3, cordWalk:.85, cordStr:.6, // 電力：插座 2 m 內直接插；延長線最多 5 條、每條 30 m、每插座 2 區
+  regTime:120, directM:2, cordMax:30, cords:5, outletLoad:2, genLoad:4, darkMul:1.3, cordWalk:.85, cordStr:.6, // 電力：插座 2 m 內直接插；延長線最多 5 條、每條 30 m、每插座 2 區
   loadTime:30, improvise:180, bagLimit:3, triHelp:300,     // 檢傷護理師協助重症最多 5 分鐘；庫房取物 30 秒；沒補給時 3 分鐘後臨時變通；每區 3 袋廢棄物就清運
 };
 const PARAM_TEXT = [
@@ -1308,7 +1350,7 @@ const PARAM_TEXT = [
   '躺床患者處置時，志工或替代役到藥局、庫備品區各領物資 30 秒後送到床邊；處置做到一半物資還沒到就暫停。走路的輕症自己到藥局領藥',
   '每人上廁所 1 次（3 分）、行動糧 1 次（5 分）、喝水 2 次（1 分），拖超過 30 分就先離崗',
   '患者動線：遺體、庫備品、廢棄物區不能穿越；其他功能區有走道就繞走道，只有要去該區或沒有別的路才走進去；公共空間與救護車區可通行；人員不受限',
-  '電力：每區接最近插座，2 m 內直接插，否則拉延長線（最多 5 條、每條 30 m、每個插座接 2 區）；沒電的區處置時間 ×1.3（照明與設備不足）；延長線經過處擔架速度 ×0.6、步行 ×0.85；插座不夠或太遠時改接發電機（每台供 4 區，一樣要拉延長線）',
+  '電力：功能區離插座或發電機 2 m 內直接插；其他要自己拉延長線（從插座或發電機起拉，最多 5 條、每條 30 m，線尾碰到區塊才有電）；沒電的區處置時間 ×1.3（照明與設備不足）；延長線經過處擔架速度 ×0.6、步行 ×0.85',
   '帳篷：方形或圓形（正圓、橢圓），大小自由、數量不限；外圍 0.5 m 是帳篷布與營釘，不能擺東西也不能走；門寬可設 0.5 m 起，預設 1 m，開在每邊中間',
   '各區起始物資：藥品 6、衛材 8、重症設備 2；低於三分之一補貨；斷貨時 3 分鐘後臨時變通',
   'BORP 關：MCI 的 4 名重症中，先到的 3 名需要損傷控制手術，一次開一台、依序開刀；4 小時到就結束，第 2 台可能開到一半。開刀流程：檢傷 → 重傷區醫師判斷要開刀 5 分 → BORP 檢傷分類區術前評估 10 分 → 手術 80 分 → 術後恢復 10 分 → 留觀區等救護車（進留觀後 15–45 分隨機到）→ 後送；沒擺 BORP 檢傷分類區就直接進手術室，沒擺術後恢復區就直接進留觀區，沒擺留觀區就在術後恢復區等救護車',
@@ -1517,7 +1559,8 @@ function gridBest(z,bed,needStr){let best=null;
   for(const horiz of [true,false])for(const gap of [2,1])for(const lead of [false,true])for(const end of [false,true]){
     const t=gridTry(gridRects(z,bed,horiz,gap,lead,end,head),needStr);grids.push(t);if(!best||t.score>best.score)best=t}
   if(!bed)return best;
-  if(z.w*z.h>200)return tidyBest(z,z.funcs.includes('major'),needStr,best);
+  if(z.w*z.h>200)return tidyBest(   // 大區（> 約 15 坪）混擺搜尋太慢，只比整齊排法（舊有效能限制）
+    z,z.funcs.includes('major'),needStr,best);
   // 床位：①先整齊排好，再在剩下的空間補床 ②整區直橫混著擺；床多的贏，一樣多時整齊排的床多的贏（焜哥 2026-11-18）。每張床都要推得到擔架
   const major=z.funcs.includes('major'),
     tidy=t=>t.kept.filter(r=>t.kept.some(o=>o!==r&&(o.w>o.h)===(r.w>r.h)&&(o.x===r.x||o.y===r.y))).length,   // 整齊度：跟別張床同方向、對齊同一排或同一列的床數
@@ -1668,23 +1711,33 @@ function computePower(){
   const m=map(),W=m.W,outs=Object.keys(m.feats).filter(k=>m.feats[k]==='outlet').map(k=>k.split(',').map(Number)).map(([x,y])=>({x,y,load:0}));
   const gens=zones().filter(z=>z.funcs.includes('gen')).map(z=>({x:z.x+(z.w>>1),y:z.y+(z.h>>1),load:0}));
   sim.cord=new Uint8Array(W*m.H);sim.dark=new Set();sim.cordsUsed=0;sim.cordLen=0;
-  zones().filter(z=>z.funcs.some(f=>POWER_F.includes(f))).sort((a,b)=>POWER_F.indexOf(a.funcs[0])-POWER_F.indexOf(b.funcs[0])).forEach(z=>{
-    const fd=getField(around(z).filter(([x,y])=>sim.walk[y*W+x]),false),u=z.funcs.includes('or')?P.orLoad:1; // 手術室冷氣耗電大，佔 2 份
-    const pick=(l,cap)=>l.filter(q=>q.load+u<=cap&&fd[q.y*W+q.x]<Infinity).sort((a,b)=>fd[a.y*W+a.x]-fd[b.y*W+b.x])[0];
-    let o=pick(outs,P.outletLoad);
-    let inside=o&&o.x>=z.x-1&&o.x<=z.x+z.w&&o.y>=z.y-1&&o.y<=z.y+z.h,lenM=o?(inside?0:fd[o.y*W+o.x]*CELL_M):Infinity;
-    // 插座不夠或太遠時改接發電機（空地、帳篷的主要電源）
-    if(!o||lenM>P.cordMax){const q=pick(gens,P.genLoad);if(q){o=q;inside=false;lenM=fd[o.y*W+o.x]*CELL_M}}
-    if(!o||lenM>P.cordMax){sim.dark.add(z.id);return}
-    if(lenM<=P.directM){o.load+=u;return}
-    if(sim.cordsUsed>=P.cords){sim.dark.add(z.id);return}
-    o.load+=u;sim.cordsUsed++;sim.cordLen+=lenM;
-    const pts=[];let x=o.x,y=o.y;for(let g=0;g<400&&fd[y*W+x]>0;g++){pts.push(`${x+.5},${y+.5}`);sim.cord[y*W+x]=1;let bx=x,by=y,bv=fd[y*W+x];
-      for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=(y+v)*W+x+u;if(fd[n]<bv){bv=fd[n];bx=x+u;by=y+v}}if(bx===x&&by===y)break;x=bx;y=by}
-    if(fpLayer) el('polyline',{points:pts.join(' '),fill:'none',stroke:'var(--hl)','stroke-width':.16,'stroke-dasharray':'.5 .3','stroke-opacity':.8},fpLayer);
-  });
+  // 全部手拉（焜哥 2026-11-20）：功能區離插座、發電機 2 m 內，或線尾碰到區塊（1 格內），才有電
+  const cs=fcords().filter(cordValid),tails=cs.map(c=>c[c.length-1]),srcs=outs.map(o=>[o.x,o.y]),gcells=zones().filter(z=>z.funcs.includes('gen')).flatMap(z=>zoneCells(z));
+  cs.forEach(c=>{sim.cordsUsed++;sim.cordLen+=cordM(c);c.forEach(([x,y])=>sim.cord[y*W+x]=1)});
+  const D=Math.round(P.directM/CELL_M),near=(z,pts,d)=>pts.some(([x,y])=>x>=z.x-d&&x<z.x+z.w+d&&y>=z.y-d&&y<z.y+z.h+d);
+  zones().filter(z=>z.funcs.some(f=>POWER_F.includes(f))).forEach(z=>{if(!(near(z,srcs,D)||near(z,gcells,D)||near(z,tails,1)))sim.dark.add(z.id)});
   sim.fields.clear();
+  // 插電設備（照明燈光、冷氣）：要在插座、發電機或延長線尾巴 3 格（1.5 m）內，插頭才夠長（焜哥 2026-11-20）
+  sim.itemOff=new Set(fitems().filter(it=>PLUG_I.includes(it.k)&&!plugOK(it)));
 }
+// 停電時有光的室內格子：有電的燈 3 m 內＋發電機供電的功能區
+function litSet(){const m=map(),W=m.W,lit=new Set(),on=fitems().filter(i=>i.k==='light'&&plugOK(i)),gz=genLitZones();
+  for(let y=0;y<m.H;y++)for(let x=0;x<W;x++){if(m.g[y][x]!=='F')continue;const z=zoneOfRect({x,y});
+    if((z&&gz.has(z.id))||on.some(it=>inRange(it,{x,y,w:1,h:1})))lit.add(y*W+x)}return lit}
+// 結算畫面「顯示停電照明範圍」按鈕（焜哥 2026-11-20）：亮的塗黃、暗的塗深色
+let litView=null;
+function toggleLitView(){if(litView){litView.remove();litView=null}else{const m=map(),W=m.W,lit=litSet();let a='',b='';
+    for(let y=0;y<m.H;y++)for(let x=0;x<W;x++){if(m.g[y][x]!=='F')continue;const c=`M${x} ${y}h1v1h-1z`;if(lit.has(y*W+x))a+=c;else b+=c}
+    litView=el('g',{'pointer-events':'none'},svg);el('path',{d:b,fill:'#05080d','fill-opacity':.6},litView);el('path',{d:a,fill:'#ffe066','fill-opacity':.35},litView);
+    if(lit.size)el('path',{d:outlinePath(lit,W),class:'fxline',stroke:'#e0b000'},litView)}
+  const bt=document.getElementById('litBtn');if(bt){bt.classList.toggle('on',!!litView);bt.setAttribute('aria-pressed',!!litView)}}
+document.addEventListener('click',ev=>{if(ev.target.id==='litBtn')toggleLitView()});
+// 插得到電嗎：插座、發電機區塊、有效延長線的線尾 2 格內（佈置畫面也能用，不需要先跑模擬）
+function plugOK(it){const m=map(),W=m.W,pw=new Uint8Array(W*m.H);Object.keys(m.feats).forEach(k=>{if(m.feats[k]==='outlet'){const [x,y]=k.split(',').map(Number);pw[y*W+x]=1}});
+  zones().filter(z=>z.funcs.includes('gen')).forEach(z=>zoneCells(z).forEach(([x,y])=>pw[y*W+x]=1));
+  fcords().filter(cordValid).forEach(c=>{const [x,y]=c[c.length-1];pw[y*W+x]=1});   // 只有線尾能插
+  return itemCells(it).some(([x,y])=>{for(let v=y-3;v<=y+3;v++)for(let u=x-3;u<=x+3;u++)if(u>=0&&v>=0&&u<W&&v<m.H&&pw[v*W+u])return true;return false})}
+const PLUG_I=['light','fan'],itemOn=it=>!(sim&&sim.itemOff&&sim.itemOff.has(it));
 const zoneOfRect=r=>zones().find(z=>r.x>=z.x&&r.x<z.x+z.w&&r.y>=z.y&&r.y<z.y+z.h);
 function firstZone(f){return zones().find(z=>z.funcs.includes(f))}
 function goPost(s){if(s.post==='xray'){s.task={k:'post'};setGoal(s,sim.xrCells,'staff');return}
@@ -1742,6 +1795,12 @@ function dispatch(){
       if(s.role==='pharm'&&role==='dn'){a.timer*=P.pharmSlow;sim.stats.pharmHelp=(sim.stats.pharmHelp||0)+1}
       a.await.splice(i,1);a.crew.push(s);a.coming++;send(s,a,'bedside');s.task.role=role;if(s.post==='triage'&&a.useF!=='triage'){s.task.help=true;s.task.idle=!redHelp(a)||triEmpty();sim.stats.triHelp++;if(s.task.idle)sim.stats.triIdle=(sim.stats.triIdle||0)+1}}
   }
+  // 行政登錄（焜哥 2026-11-20）：進站在檢傷區、離站在行政區，各 2 分鐘；不擋患者流程，排隊等行政有空再做
+  const rq=sim.regQ||(sim.regQ=[]);while(rq.length){const ad=sim.staff.filter(s=>s.role==='admin'&&s.state==='idle'&&!overdue(s));if(!ad.length)break;startJob(ad[0],rq.shift())}
+  // 回答家屬：志工、替代役 → 行政 → 放射師 → 藥師 → 護理師 → 醫師，找第一個有空的人
+  const aq=sim.askQ||(sim.askQ=[]);for(let i=0;i<aq.length;){const q=aq[i];if(q.f.gone||q.f.mode==='out'){aq.splice(i,1);sim.stats.askMiss=(sim.stats.askMiss||0)+1;continue}
+    let who=null;for(const tier of ASK_ORDER){const c=sim.staff.filter(s=>tier.includes(s.role)&&s.state==='idle'&&!overdue(s));if(c.length){who=c.sort((p,r)=>dist(p,q.f)-dist(r,q.f))[0];break}}
+    if(!who)break;aq.splice(i,1);startJob(who,q)}
   while(sim.jobs.length){const free=idleOf(JOBBERS);if(!free.length)break;startJob(free[0],sim.jobs.shift())}
 }
 // 人力極度緊繃時藥師支援輕症（焜哥 2026-11-18）：沒有空閒醫師、護理師，而且沒人等領藥、沒有後勤工作（補貨、清運、領物資）時才來；處置時間是護理師的 2 倍
@@ -1776,6 +1835,8 @@ function fetchNext(s){const j=s.task,a=j.a,W=map().W;if(a.gone||a.fetchAt==null)
   if(to.length)setGoal(s,to,'staff');else staffArrived(s)}
 function startJob(s,j){s.state='busy';s.task=j;const W=map().W,store=storeZone();
   if(j.k==='fetch'){fetchNext(s);return}
+  if(j.k==='ask'){const f=j.f,t=around({x:f.cx,y:f.cy,w:1,h:1}).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);if(t.length)setGoal(s,t,'staff');else staffArrived(s);return}
+  if(j.k==='reg'){const z=firstZone(j.in?'triage':'admin')||firstZone('admin');if(z)setGoal(s,around(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');else staffArrived(s);return}
   if(j.k==='restock'){if(store)setGoal(s,around(store).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');else{j.pending=false;if(j.cab)j.cab.pend=false;freeStaff(s)}}
   else setGoal(s,around(firstZone(j.f)).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff')}
 function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
@@ -1783,6 +1844,8 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='bedside'){t.a.coming--;if(t.help)t.t0=sim.t;return}
   if(t.k==='carry'){const a=t.a,c=a.carry;c.coming--;if(!c.coming){a.carried=true;a.waitTotal+=sim.t-a.cs;a.wl=(a.wl||0)+sim.t-a.cs;a.cs=null;
       c.crew.forEach(p=>{sim.occ[p.cy*W+p.cx]-=1;p.follow=a})}return}
+  if(t.k==='ask'){s.timer=t.dur;s.onDone=()=>{const st=sim.stats;st.ask=(st.ask||0)+1;st.askMin=(st.askMin||0)+t.dur/60;if(s.role==='doc'||s.role==='nurse')st.askMed=(st.askMed||0)+1;freeStaff(s)};return}
+  if(t.k==='reg'){s.timer=P.regTime;s.onDone=()=>{sim.stats.reg=(sim.stats.reg||0)+1;freeStaff(s)};return}
   if(t.k==='calm'){s.timer=t.sec||0;s.onDone=()=>freeStaff(s);return}
   if(t.k==='need'){s.timer=P.needDur[t.n.k];s.onDone=()=>freeStaff(s);return}
   if(t.k==='fetch'){if(t.back){t.a.fetchAt=null;freeStaff(s)}else{s.timer=P.loadTime;s.onDone=()=>fetchNext(s)}return}
@@ -1793,6 +1856,23 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
     const z=firstZone('waste'); if(z){setGoal(s,around(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff')}else{sim.stats.wasteLeft+=n;freeStaff(s)} return}
   if(t.k==='waste'){sim.stats.wasteDone+=t.n||0;freeStaff(s);return}
 }
+// ---- 各職能 4 小時的時間分配（焜哥 2026-11-20）：每個時間步記下每人在做什麼，結算時按職能加總 ----
+const USE_CAT=[['care','床邊處置','#e5534b'],['station','駐點工作','#f0a030'],['carry','搬運患者','#8e6bd8'],['supply','物資補給','#3a9ad9'],['waste','垃圾處置','#9c8460'],['event','處理事件','#d94f8a'],['reg','登錄資料','#2bb5a0'],['ask','回答家屬','#c77dff'],['rest','休息','#5cb85c'],['standby','駐點待命','#9aa5b1'],['out','離開','#555c66']];
+const ASK_ORDER=[['vol','sub'],['admin'],['rad'],['pharm'],['nurse'],['doc']];
+const STATION_F=['triage','pharm','xray','borpTri'];   // 在自己的定點（檢傷、藥局、X 光、BORP 檢傷）處理患者＝駐點工作
+const useGrp=r=>['surg','ortho','anes','aide'].includes(r)?'borp':r;
+function useCat(s){if(s.state==='out')return 'out';const t=s.task,k=t&&t.k;
+  if(k==='bedside')return t.a&&STATION_F.includes(t.a.useF)?'station':'care';
+  if(k==='carry')return 'carry';if(k==='fetch'||k==='restock')return 'supply';if(k==='waste')return 'waste';if(k==='calm')return 'event';if(k==='reg')return 'reg';if(k==='ask')return 'ask';if(k==='need')return 'rest';return 'standby'}
+function useAdd(s,dt){const u=sim.use||(sim.use={}),g=u[useGrp(s.role)]||(u[useGrp(s.role)]={}),c=useCat(s);g[c]=(g[c]||0)+dt}
+function useHTML(){const u=sim.use||{},order=['doc','nurse','pharm','rad','admin','vol','sub','borp'],name=g=>g==='borp'?'BORP 手術組':ROLES[g].name;
+  const rows=order.filter(g=>u[g]).map(g=>{const n=sim.staff.filter(s=>useGrp(s.role)===g).length,tot=Object.values(u[g]).reduce((a,b)=>a+b,0)||1;
+    const parts=USE_CAT.filter(([k])=>u[g][k]>=30).map(([k,l,c])=>({l,c,p:u[g][k]/tot*100,m:u[g][k]/60}));
+    return `<div class="urow"><div class="uh"><b>${name(g)}</b><small>${n} 人・共 ${Math.round(tot/60)} 人分</small></div><div class="ubar">${parts.map(q=>`<i style="width:${q.p}%;background:${q.c}" title="${q.l} ${Math.round(q.p)}%"></i>`).join('')}</div>
+      <div class="ulist">${parts.map(q=>`<span><i style="background:${q.c}"></i>${q.l} ${Math.round(q.p)}%（${Math.round(q.m)} 分）</span>`).join('')}</div></div>`}).join('');
+  return `<div class="lh">各職能時間分配（4 小時）</div>${rows}<p class="desc">「人分」＝人數 × 分鐘。駐點工作＝在檢傷、藥局、X 光等定點處理患者；駐點待命＝在崗位上等候（志工、替代役的定點業務遊戲沒有細算，也算在這裡）；行政每位患者進站、離站各登錄 2 分鐘。</p>`}
+function renderUse(){const h=useHTML();['#ruseMap','#ruseLeft'].forEach(id=>{const b=$(id);if(b){b.innerHTML=h;b.hidden=false}})}
+function hideUse(){['#ruseMap','#ruseLeft'].forEach(id=>{const b=$(id);if(b){b.hidden=true;b.innerHTML=''}})}
 function tickStaff(s,dt){
   if(s.follow){const a=s.follow,w=Math.hypot(a.x-s.x,a.y-s.y);s.x=a.x;s.y=a.y;s.cx=a.cx;s.cy=a.cy;sim.stats.staffWalk+=w*CELL_M;return}
   if(s.goal){moveAgent(s,dt);return}
@@ -1800,7 +1880,7 @@ function tickStaff(s,dt){
 }
 // 工作人員走不到目的地超過 1 分鐘（例如帳篷門被擋住）：跳過這一站，不要整站卡死
 function staffGiveUp(s){const t=s.task;s.noWay=0;s.goal=null;if(!t)return;sim.stats.staffBlocked=(sim.stats.staffBlocked||0)+1;
-  if(t.k==='need'||t.k==='post'||t.k==='calm'){staffArrived(s);return}
+  if(t.k==='need'||t.k==='post'||t.k==='calm'||t.k==='reg'||t.k==='ask'){staffArrived(s);return}
   if(t.k==='fetch'){if(t.back){t.a.fetchAt=null;freeStaff(s)}else fetchNext(s);return}
   if(t.k==='restock'&&t.cab){t.cab.pend=false;freeStaff(s);return}
   if(t.k==='restock'||t.k==='waste'){sim.pend[t.f+(t.k==='restock'?'r':'w')]=false;freeStaff(s)}}
@@ -1823,6 +1903,8 @@ function addBag(f){if(!(f in sim.bags))return;sim.bags[f]++;if(sim.bags[f]>=P.ba
 const NOFAM=['major','iso','borpTri','or','pacu'];
 function addFamily(a){const r=sim.famRnd(),n=a.cat==='b'?0:r<.4?0:r<.8?1:2;
   for(let k=0;k<n;k++){const f={fam:true,p:a,k,x:a.x,y:a.y,cx:a.cx,cy:a.cy,cat:'g',str:false,lying:false,mode:'follow',spot:null};
+    // 家屬提問（焜哥 2026-11-20）：每人 1–2 個問題，進站後 2–32 分鐘內陸續問，每次佔用工作人員 1–3 分鐘
+    f.asks=Array.from({length:sim.famRnd()<.5?1:2},()=>sim.t+120+sim.famRnd()*1800).sort((p,q)=>p-q);
     sim.fams.push(f);sim.occ[f.cy*map().W+f.cx]++;sim.stats.famIn++}
   a.trail=[[a.cx,a.cy]]}
 function famPut(f,x,y){const W=map().W;sim.occ[f.cy*W+f.cx]--;f.cx=x;f.cy=y;sim.occ[y*W+x]++}
@@ -1866,7 +1948,7 @@ function spawn(s){
   if(s.str&&amb) start=[amb.x+Math.floor(amb.w/2),amb.y+Math.floor(amb.h/2)];
   const a={id:sim.nextId++,cat:s.cat,str:s.str,lying:s.lying,mci:!!s.mci,ev:!!s.ev,worsen:!!s.worsen,surg:!!s.surg&&sim.borp,x:start[0],y:start[1],cx:start[0],cy:start[1],triaged:false,
     goal:null,goalKind:null,timer:0,svc:null,slot:null,spot:null,waitFor:null,waitSince:null,waitTotal:0,blocked:0,stuck:false,gone:false,next:null};
-  a.t0=sim.t;sim.agents.push(a); sim.occ[a.cy*m.W+a.cx]+=a.str?2:1; sim.stats.arrived++; addFamily(a);
+  a.t0=sim.t;sim.agents.push(a); sim.occ[a.cy*m.W+a.cx]+=a.str?2:1; sim.stats.arrived++; addFamily(a); (sim.regQ||(sim.regQ=[])).push({k:'reg',a,in:true});
   if(has('triage')) want(a,'triage'); else {a.triaged=true; route(a)}
 }
 function svcTime(a,f,slot){
@@ -1966,7 +2048,7 @@ function arrived(a){
   if(k==='wait'&&a.spot&&a.spot.kind==='seat') settle(a,a.spot.s);
   // 'wait'：到等候位置，靜待叫號
 }
-function leave(a,why){a.gone=true;a.tOut=sim.t; dropCarry(a); releaseCrew(a); if(a.slot){const s=a.slot;a.slot=null;freeSlot(s)} freeSpot(a);
+function leave(a,why){if(!a.gone)(sim.regQ||(sim.regQ=[])).push({k:'reg',a,in:false});a.gone=true;a.tOut=sim.t; dropCarry(a); releaseCrew(a); if(a.slot){const s=a.slot;a.slot=null;freeSlot(s)} freeSpot(a);
   sim.occ[a.cy*map().W+a.cx]-=a.str?2:1; sim.stats[why]++; sim.stats.waits.push(a.waitTotal); if(a.node){a.node.remove();a.node=null} if(a.tempNode){a.tempNode.remove();a.tempNode=null}}
 
 // 服務完成後下一步
@@ -2127,7 +2209,9 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
   if(sim.evKey&&!sim.evFired&&sim.t>=EV_T) fireEvent();
-  const rate=sim.t<(sim.outUntil||0)&&!firstZone('gen')?1/OUT_MUL:1;   // 停電：沒有發電機時處置變慢
+  // 每個情境預設：第 90 分鐘停電 10 分鐘（焜哥 2026-11-20）
+  if(!sim.autoOut&&sim.t>=5400){sim.autoOut=true;sim.outUntil=Math.max(sim.outUntil||0,sim.t+600);outageStart();toast(firstZone('gen')?'停電 10 分鐘：只有發電機供電的區和照明燈光旁有光':'停電 10 分鐘：沒有發電機，只有照明燈光旁有光')}
+  const outage=sim.t<(sim.outUntil||0);if(!outage&&sim.darkOn)outageEnd();
   const W=map().W;
   for(const a of sim.agents){ if(a.gone) continue;
     if(a.goal){if(a.str&&!a.carried){askCarry(a);continue} moveAgent(a,dt);continue}
@@ -2139,14 +2223,14 @@ function tick(dt){
     if(a.noStock!=null){const late=sim.t-a.noStock>=P.improvise;if(!late&&!takeStock(a,a.useF))continue;sim.stats.supplyDelay+=Math.min(sim.t-a.noStock,P.improvise);a.noStock=null}
     if(a.fetchAt!=null&&a.svc!=='xray'&&a.timer<=a.fetchAt){sim.stats.supplyDelay+=dt;continue}
     if(a.xrAt!=null&&a.timer>0&&a.timer<=a.xrAt){goXray(a);continue}
-    if(a.timer>0){const rt=rate<1&&a.slot&&a.slot.s.rect&&nearItem(a.slot.s,'light')?1:rate;   // 停電時照明燈光範圍內的床照常處置
+    if(a.timer>0){const rt=outage&&!litFor(a)?OUT_RATE:1;   // 停電：沒有燈光的地方處置效率 0.6 倍
       a.timer-=dt*rt;if(a.svc==='xray'&&!sim.radOn)sim.stats.xrDoc+=dt*rt;
       if(a.crewUntil!=null&&a.timer<=a.crewUntil){releaseCrew(a);a.crewUntil=null}
       if(a.timer<=0){a.timer=0;releaseCrew(a);done(a)}}
   }
   for(const a of sim.agents) if(!a.gone) trackTrail(a);
-  for(const f of sim.fams) if(!f.gone) tickFam(f,dt);
-  for(const s of sim.staff) tickStaff(s,dt);
+  for(const f of sim.fams) if(!f.gone){tickFam(f,dt);if(f.asks&&f.asks.length&&sim.t>=f.asks[0]&&!f.gone&&f.mode!=='out'){f.asks.shift();(sim.askQ||(sim.askQ=[])).push({k:'ask',f,dur:60+sim.famRnd()*120})}}
+  for(const s of sim.staff){tickStaff(s,dt);useAdd(s,dt)}
   dispatch();
   {const n=sim.fams.filter(f=>!f.gone&&f.mode==='wait').length;if(n>sim.stats.famPeak)sim.stats.famPeak=n}
   if(sim.t>=sim.nextScan){sim.nextScan=sim.t+15;scanAlerts()}
@@ -2165,7 +2249,7 @@ function scanAlerts(){
   if(dn.length)hit('wdoc','warn',dn.length,`${dn.length} 名輕、中症等醫師超過 10 分`,'醫師都在處置重症，輕症要先安撫、定時回頭評估',dn[0].useF);
   const rn=live.filter(a=>a.cat==='r'&&need(a,'nurse')&&!need(a,'doc')&&sim.t-a.ss>120);
   if(rn.length)hit('rnur','bad',rn.length,`${rn.length} 名重症在等護理師`,'床邊護理人力不足，留意檢傷以外的調度','major');
-  if(sim.t<(sim.outUntil||0)&&!firstZone('gen'))hit('out','bad',1,'停電中，處置變慢','發電機放室外並接到醫療區（指引附件五）','major');
+  if(sim.t<(sim.outUntil||0)){const n=live.filter(a=>a.timer>0&&!litFor(a)).length;if(n)hit('out','bad',n,`停電中，${n} 名患者在暗處處置，效率只剩 0.6 倍`,'發電機放室外並接到醫療區、床邊擺照明燈光（指引附件五）','major')}
   const cs=live.filter(a=>a.cs!=null&&sim.t-a.cs>180);
   if(cs.length)hit('carry','bad',cs.length,`${cs.length} 名擔架患者等人抬，最久 ${old(Math.max(...cs.map(a=>sim.t-a.cs)))} 分`,'擔架一趟要 2 人；救護車區、檢傷、重傷區靠近一點，每趟就短','amb');
   const nw=live.filter(a=>a.noWay&&sim.t-a.noWay>60);
@@ -2260,7 +2344,7 @@ function markGroups(a,k){const add=g=>{let r=sim.lineR.get(g);if(!r){r=new Map()
   add('p'+(a.exposure?'i':a.cat));
   if(a.carried&&a.carry)a.carry.crew.forEach(s=>{const g=STAFF_LINE[s.role];if(g)add(g)})}
 function renderLines(){const box=$('#lines');box.hidden=mode!=='sim';if(mode!=='sim')return;
-  box.innerHTML='<div class="lh">動線篩選（可複選）</div>'+LINE_GROUPS.map(g=>g.h?`<div class="lh">${g.h}</div>`:`<button class="tbtn${sim.lines.has(g.k)?' on':''}" type="button" data-line="${g.k}" aria-pressed="${sim.lines.has(g.k)}"><i style="background:${g.c}"></i>${g.n}</button>`).join('')}
+  box.innerHTML='<div class="lh">動線篩選（可複選）</div>'+LINE_GROUPS.map(g=>g.h?`<div class="lh">${g.h}</div>`:`<button class="tbtn${sim.lines.has(g.k)?' on':''}" type="button" data-line="${g.k}" aria-pressed="${sim.lines.has(g.k)}"><i style="background:${g.c}"></i>${g.n}</button>`).join('')+'<div class="lh">照明</div><button class="tbtn'+(litView?' on':'')+'" type="button" id="litBtn" aria-pressed="'+!!litView+'">停電照明範圍</button>'}
 function groupLines(){const W=map().W,on=LINE_GROUPS.filter(g=>g.k&&sim.lines.has(g.k));
   on.forEach((g,n)=>{const r=sim.lineR.get(g.k);if(!r)return;let mx=1;r.forEach(v=>mx=Math.max(mx,v));const off=(n-(on.length-1)/2)*.12;
     for(const [k,v] of r){const [i,j]=k.split('-').map(Number),c=Math.log(1+v)/Math.log(1+mx);
@@ -2283,7 +2367,8 @@ function scheduleCheck(){clearTimeout(checkT);
   if(mode!=='layout'||isEditing()||!zones().length){lastCheck=null;if(alertLayer)alertLayer.innerHTML='';if(fpLayer)fpLayer.innerHTML='';return}
   checkT=setTimeout(()=>{if(mode!=='layout'||isEditing())return;lastCheck=layoutCheck();drawCheck();renderInfo()},350)}
 function layoutCheck(){const keep=sim,out={items:[],cap:[],plan:[],borp:[]};
-  try{buildWorld();const m=map(),W=m.W,add=(lvl,text,z,ref)=>out.items.push({lvl,text,ref:ref||'',z:z?z.id:null});
+  try{buildWorld();computePower();const m=map(),W=m.W,add=(lvl,text,z,ref)=>out.items.push({lvl,text,ref:ref||'',z:z?z.id:null});
+    out.off=fitems().filter(it=>sim.itemOff.has(it));out.off.forEach(it=>add('warn',`${ITEMS[it.k].name}離插座、發電機或延長線尾巴超過 1.5 m，插頭不夠長，沒有作用`,zoneOfRect(itemRect(it)),'插電設備要擺在插座、發電機或延長線尾巴 3 格（1.5 m）內'));
     const grp=zoneGroups(),seen=new Set(),UNIT={triage:'個檢傷位',pharm:'個領藥窗口',morgue:'床',borpTri:'床',or:'台手術台',pacu:'床'};
     zones().forEach(z=>{const G=grp.get(z.id);if(seen.has(G.lead.id))return;seen.add(G.lead.id);
       const name=zoneLabel(G.lead).join('＋'),inG=sp=>G.m.some(q=>sp.x>=q.x&&sp.y>=q.y&&sp.x<q.x+q.w&&sp.y<q.y+q.h),parts=[];let zero=false;
@@ -2312,6 +2397,7 @@ function layoutCheck(){const keep=sim,out={items:[],cap:[],plan:[],borp:[]};
   }catch(e){console.error(e)}finally{sim=keep}
   out.items.sort((p,q)=>(p.lvl==='bad'?0:1)-(q.lvl==='bad'?0:1));return out}
 function drawCheck(){if(!alertLayer||!fpLayer)return;alertLayer.innerHTML='';fpLayer.innerHTML='';drawItemFx();if(!lastCheck||mode!=='layout')return;
+  (lastCheck.off||[]).forEach(it=>{const I=ITEMS[it.k];el('rect',{x:it.x-.15,y:it.y-.15,width:I.w+.3,height:I.h+.3,rx:.2,fill:'none',stroke:'var(--bad)','stroke-width':.18,'stroke-dasharray':'.3 .2'},alertLayer)});   // 沒接到電的插電設備
   lastCheck.borp.concat(lastCheck.plan).forEach(r=>el('rect',{x:r.x+.06,y:r.y+.06,width:r.w-.12,height:r.h-.12,rx:.2,class:r.f==='or'?'plan ortable':'plan'},fpLayer));
   const by=new Map();lastCheck.items.forEach(it=>{if(it.z==null)return;by.set(it.z,(by.get(it.z)||false)||it.lvl==='bad')});
   by.forEach((bad,id)=>{const z=zones().find(q=>q.id===id);if(!z)return;const col=bad?'var(--bad)':'var(--hl)',x=z.x+z.w-.6,y=z.y+.6;
@@ -2323,6 +2409,7 @@ function checkHTML(zid){if(!lastCheck)return '';const G=zid!=null?zoneGroups().g
     ${cap.length?`<div class="sub">${ids?'容量':'各區容量（模擬開始時的排法）'}</div><ul class="capl">${cap.map(c=>`<li><span>${c.name}</span><b class="${c.bad?'bad':''}">${c.text}</b></li>`).join('')}</ul>`:''}`}
 // 建立模擬世界到排好床位為止；開始模擬與佈置檢查共用
 function buildWorld(){
+  document.querySelectorAll('.outdark').forEach(e=>e.remove());
   const m=map();
   sim={t:0,speed:2,borp:!!state.borp,xrRnd:mulberry32(31),xrUser:null,xrFree:0,orUsed:0,alerts:new Map(),seen:{},nextScan:0,running:true,ended:false,nextId:1,agents:[],fams:[],famRnd:mulberry32(53),sched:makeSchedule(),fields:new Map(),rnd:mulberry32(7),
     occ:new Int16Array(m.W*m.H),stand:new Int32Array(m.W*m.H),routes:new Map(),staffRoutes:new Map(),lineR:new Map(),lines:new Set(),block:new Float32Array(m.W*m.H),
@@ -2353,14 +2440,14 @@ function buildWorld(){
   {computeWide();reach(true,sim.rs);sim.gates=sim.gates.filter(l=>l.some(i=>sim.rs[i]));sim.anchors=sim.anchors.filter(i=>sim.rs[i])}
   buildPlan();
 }
-function startSim(){
+function startSim(){if(litView){litView.remove();litView=null}hideUse();
   if(!zones().length){toast('先擺幾個功能區再開始模擬');return}
   if(isEditing()) return;
-  mode='sim'; selected=null; infoFunc=null; itemMode=null; tapeMode=false; selTape=null; tentMode=false; selTent=null; document.body.classList.add('simming');
+  mode='sim'; selected=null; infoFunc=null; itemMode=null; cordMode=false; cordCur=null; tapeMode=false; selTape=null; tentMode=false; selTent=null; document.body.classList.add('simming');
   clearTimeout(checkT);buildWorld();const m=map(),N=m.W*m.H,W=m.W;
   sim.toilets=[];for(let y=1;y<m.H-1;y++)for(let x=1;x<m.W-1;x++)if('FGR'.includes(m.g[y][x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>m.g[y+v][x+u]==='T'))sim.toilets.push([x,y]);
   sim.staffStart=m.staffStart||autoStaffStart(m);
-  sim.evKey=evPick();sim.evFired=false;sim.evMsg='';sim.extra=0;sim.outUntil=0;sim.noAmb=false;sim.storeLost=false;
+  sim.evKey=evPick();sim.evFired=false;sim.evMsg='';sim.extra=0;sim.outUntil=0;sim.litZ=new Set();sim.darkOn=null;sim.noAmb=false;sim.storeLost=false;
   sim.jobs=[];sim.pend={};sim.stock={};['major','mid','minor','obs'].forEach(f=>{sim.stock[f]=Object.fromEntries(Object.keys(P.stock).map(k=>[k,P.stock[k]]))});
   // 物資櫃：每個存 5 人份，整個站共用、不管擺在哪（焜哥 2026-11-20）；補貨時工作人員從庫房拿到第一個櫃子旁
   {const cs=fitems().filter(i=>i.k==='cabinet');const c=cs.length?{n:5*cs.length,max:5*cs.length,pend:false,z:itemRect(cs[0])}:null;sim.cabOf=()=>c}sim.bags={major:0,mid:0,minor:0,obs:0,iso:0};
@@ -2370,6 +2457,12 @@ function startSim(){
   computePower(); makeStaff();
   drawZones(); renderSimBar(); drawAgents(); lastFrame=performance.now(); cancelAnimationFrame(rafId); rafId=requestAnimationFrame(loop);
 }
+// 跳到結束（焜哥 2026-11-20）：不畫動畫、分小段一路算到第 4 小時；每段約 50 ms，中間讓畫面更新進度，不會像當機
+function skipToEnd(){if(!sim||sim.ended||sim.skipping)return;const me=sim;me.skipping=true;me.running=false;renderSimBar();
+  const step=()=>{if(sim!==me)return;const t0=performance.now();
+    while(performance.now()-t0<50){tick(P.dt);if(sim.t>=P.duration){sim.skipping=false;drawAgents();endSim();return}}
+    renderSimBar();setTimeout(step,0)};
+  setTimeout(step,30)}
 function loop(now){
   const real=Math.min(.1,(now-lastFrame)/1000); lastFrame=now;
   if(sim.running&&!sim.ended){
@@ -2380,8 +2473,9 @@ function loop(now){
   if(now-lastPanel>250&&!sim.ended){lastPanel=now;renderInfo();renderSimBar()}
   if(mode==='sim') rafId=requestAnimationFrame(loop);
 }
-function endSim(){sim.ended=true;sim.running=false;if(!sim.lines.size)sim.showPat=sim.showStaff=true;alertLayer.innerHTML='';drawHeat();renderInfo();renderSimBar();if(isMobile())setMTab('side')}
-function stopSim(){
+function endSim(){sim.ended=true;renderUse();sim.running=false;if(!sim.lines.size)sim.showPat=sim.showStaff=true;alertLayer.innerHTML='';drawHeat();renderInfo();renderSimBar();if(isMobile())setMTab('side')}
+function stopSim(){if(litView){litView.remove();litView=null}hideUse();
+  document.querySelectorAll('.outdark').forEach(e=>e.remove());
   cancelAnimationFrame(rafId); mode='layout'; sim=null; document.body.classList.remove('simming');
   if(agentLayer) agentLayer.innerHTML=''; if(alertLayer) alertLayer.innerHTML=''; if(heatLayer) heatLayer.innerHTML=''; if(fpLayer) fpLayer.innerHTML='';
   renderSimBar(); drawZones();
@@ -2392,13 +2486,28 @@ function renderSimBar(){
   bar.innerHTML=`<span class="clk">${clock(sim.t)}</span><span class="prog2"><i style="width:${pct}%"></i></span>
     <button class="tbtn" type="button" data-sim="toggle"${sim.ended?' disabled':''}>${sim.running?'暫停':'繼續'}</button>
     ${[1,2,4,8].map(s=>`<button class="tbtn${sim.speed===s?' on':''}" type="button" data-sim="speed" data-v="${s}">${s}×</button>`).join('')}
+    <button class="tbtn" type="button" data-sim="skip"${sim.ended||sim.skipping?' disabled':''}>${sim.skipping?`計算中… ${Math.round(sim.t/P.duration*100)}%`:'⏭ 跳到結束'}</button>
     <button class="tbtn${sim.showPat?' on':''}" type="button" data-sim="heat" data-v="showPat">患者動線</button><button class="tbtn${sim.showStaff?' on':''}" type="button" data-sim="heat" data-v="showStaff">工作人員動線</button>
     <button class="tbtn" type="button" data-sim="restart">重新開始</button>
     <button class="tbtn" type="button" data-sim="back">回到佈置</button>`;
 }
 function queueLen(f){return sim.R[f]?sim.R[f].queue.filter(a=>!a.gone).length:0}
 // ---- 事件卡（Sprint 6）：選了就在第 100 分鐘發生 ----
-const EV_T=6000, OUT_MUL=1.5;
+const EV_T=6000, OUT_RATE=.6;
+// ---- 停電（焜哥 2026-11-20）：室內變暗，只有發電機供電的功能區與照明燈光 3 m 內有光；沒光的地方處置效率 0.6 倍 ----
+// 發電機供電：停電時只有離發電機 2 m 內、或碰到「從發電機拉出的延長線」線尾的功能區有電（全部手拉，焜哥 2026-11-20）
+function genLitZones(){const lit=new Set(),gz=zones().filter(z=>z.funcs.includes('gen'));if(!gz.length)return lit;const gc=gz.flatMap(z=>zoneCells(z));
+  const fromGen=c=>gc.some(([u,v])=>Math.abs(u-c[0][0])<=1&&Math.abs(v-c[0][1])<=1),tails=fcords().filter(c=>cordValid(c)&&fromGen(c)).map(c=>c[c.length-1]);
+  const D=Math.round(P.directM/CELL_M),near=(z,pts,d)=>pts.some(([x,y])=>x>=z.x-d&&x<z.x+z.w+d&&y>=z.y-d&&y<z.y+z.h+d);
+  zones().filter(z=>z.funcs.some(f=>POWER_F.includes(f))).forEach(z=>{if(near(z,gc,D)||near(z,tails,1))lit.add(z.id)});
+  gz.forEach(z=>lit.add(z.id));return lit}
+function litCell(x,y){const z=zoneOfRect({x,y});if(z&&sim.litZ.has(z.id))return true;return fitems().some(it=>it.k==='light'&&itemOn(it)&&inRange(it,{x,y,w:1,h:1}))}
+function litFor(a){if(!a.slot)return true;const s=a.slot.s,z=s.rect?zoneOfRect(s.r):zones().find(q=>q.id===s.zone);if(z&&sim.litZ.has(z.id))return true;
+  return s.rect?nearItem(s,'light'):fitems().some(it=>it.k==='light'&&itemOn(it)&&inRange(it,{x:s.x,y:s.y,w:1,h:1}))}
+function outageStart(){outageEnd();sim.litZ=genLitZones();const m=map(),W=m.W;let d='';
+  for(let y=0;y<m.H;y++)for(let x=0;x<W;x++)if(m.g[y][x]==='F'&&!litCell(x,y))d+=`M${x} ${y}h1v1h-1z`;
+  sim.darkOn=el('path',{d,class:'outdark',fill:'#05080d','fill-opacity':.62,'pointer-events':'none'});agentLayer.parentNode.insertBefore(sim.darkOn,agentLayer)}
+function outageEnd(){if(sim.darkOn){sim.darkOn.remove();sim.darkOn=null}}
 function tie(s,sec){s.state='busy';s.task={k:'calm'};s.goal=null;s.timer=sec;s.onDone=()=>freeStaff(s)}
 // 被拉去處理事件的人走到現場再開始算時間（焜哥 2026-11-18：事件後果要看得到）
 function tieAt(s,sec,to){const W=map().W,t=to.filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);s.state='busy';s.task={k:'calm',sec};s.timer=0;
@@ -2418,19 +2527,15 @@ const EVENTS={
       inR=ps.filter(a=>!a.gone&&a.cat==='r').length;
       return `15 人中已到 ${arr} 人，處置完離站 ${out} 人，還在站內 ${arr-out} 人（其中紅色 ${inR} 人）；這批人等最久 ${mx} 分。`};
     return '15 名傷患（紅 3、黃 4、綠 8）在 10 分鐘內陸續抵達'}},
-  infect:{name:'疑似傳染病患 2 名',ref:'指引 p.14：隔離動線與穿脫防護裝備',run(){addP([['i',0],['i',0]]);return '2 名疑似傳染患者進站'}},
+  infect:{name:'疑似傳染病患 4 名',ref:'指引 p.14：隔離動線與穿脫防護裝備',run(){addP([['i',0],['i',0],['i',0],['i',0]]);return '4 名疑似傳染患者進站'}},
   noamb:{name:'救護車 2 小時到不了',ref:'指引 p.13：留觀區延長照護',run(){sim.noAmb=true;return '重症無法轉出，留觀床被長期占用'}},
-  death:{name:'一名死亡、家屬在場',ref:'指引 p.16：遺體動線',run(){addP([['b',1]]);const [x,y]=map().arrive;evMark({x,y,text:'家屬在場',col:'var(--hl)'});sim.evBase={cross:sim.stats.crossBody};
-    sim.evLoss=()=>!firstZone('morgue')?'沒有遺體區，遺體只能留在檢傷區，家屬一直看得到。':sim.stats.crossBody>sim.evBase.cross?'遺體經過公共空間被家屬看見，家屬情緒失控，志工被拉去安撫 5 分鐘。':'遺體動線避開了公共空間，家屬情緒穩定。';
-    return '遺體要送往罹難遺體管理區，路線會被家屬看見'}},
-  outage:{name:'停電 90 分鐘',ref:'指引附件五',run(){sim.outUntil=sim.t+5400;return firstZone('gen')?'發電機接手，處置不受影響':'沒有發電機，90 分鐘內處置時間 ×1.5（照明燈光範圍內的床不受影響）'}},   // 11-20 焜哥要求恢復
+  death:{name:'3 名重症死亡、家屬崩潰',ref:'指引 p.16：遺體動線；遊戲假設：安撫 20 分',run(){addP([['b',1],['b',1],['b',1]]);const [x,y]=map().arrive;evMark({x,y,text:'家屬崩潰',col:'var(--hl)'});sim.evBase={cross:sim.stats.crossBody};
+    // 其中一位的家屬們在場崩潰：拉 1 名工作人員專門處置 20 分鐘（焜哥 2026-11-20）
+    const v=anyPorter();if(v){tieAt(v,1200,around({x,y,w:1,h:1}));evMark({who:v,text:'安撫家屬',col:'var(--hl)',until:sim.t+1500})}
+    sim.evLoss=()=>(v?`${ROLES[v.role].name} 1 人被拉去安撫崩潰的家屬 20 分鐘，這段時間少 1 人抬擔架、補貨。`:'當下沒有空閒人手安撫家屬。')+(!firstZone('morgue')?'沒有遺體區，遺體只能留在檢傷區，家屬一直看得到。':sim.stats.crossBody>sim.evBase.cross?'遺體經過公共空間被家屬看見，又有志工被拉去安撫 5 分鐘。':'遺體動線避開了公共空間。');
+    return '3 具遺體要送往罹難遺體管理區；其中一位的家屬在場崩潰，需要專人安撫 20 分鐘'}},
+  outage:{name:'停電 90 分鐘',ref:'指引附件五',run(){sim.outUntil=sim.t+5400;outageStart();return firstZone('gen')?'室內變暗，只有發電機供電的功能區和照明燈光旁有光；暗處處置效率 0.6 倍':'沒有發電機，室內變暗，只有照明燈光旁有光；暗處處置效率 0.6 倍'}},   // 11-20 焜哥要求恢復
   nurse:{name:'一名護理師受傷下線',ref:'遊戲假設：人力調度',run(){const l=sim.staff.filter(x=>x.role==='nurse'),n=l.find(x=>x.state==='idle')||l[0];n.needs=[];if(n.state==='idle'){n.state='out';n.task={k:'out'};n.goal=null}else n.quit=true;return '護理師少 1 人，直到本輪結束'}},
-  flood:{name:'庫備品區淹水',ref:'指引 p.14–15：物資備援',run(){const z=firstZone('store');if(!z)return '本來就沒有庫備品區';sim.storeLost=true;const b=stockSum(),so=sim.stats.stockouts;
-    for(const f in sim.stock)for(const k in sim.stock[f])sim.stock[f][k]=Math.ceil(sim.stock[f][k]/2);const a=stockSum();evMark({z,text:'淹水',col:'#3d8fe0'});
-    sim.evLoss=()=>`各區物資從 ${b} 件剩 ${a} 件，之後不能再補貨；淹水後斷貨 ${sim.stats.stockouts-so} 次。`;return '庫存全毀，各區現有物資減半，不能再補貨'}},
-  violent:{name:'暴力歹徒企圖闖入',ref:'指引 p.8：出入口管制、安全維護',run(){const t=firstZone('triage'),near=t&&Math.min(...sim.exits.map(([x,y])=>Math.abs(x-t.x)+Math.abs(y-t.y)))*CELL_M<=15,v=anyPorter();const [ax,ay]=map().arrive;evMark({x:ax,y:ay,text:'歹徒闖入',col:'var(--bad)'});
-    if(v){tieAt(v,near?300:900,around({x:ax,y:ay,w:1,h:1}));evMark({who:v,text:'處理中',col:'var(--bad)',until:sim.t+(near?300:900)+300})}
-    sim.evLoss=()=>v?`${ROLES[v.role].name} 1 人被拉去處理 ${near?5:15} 分鐘，這段時間少 1 人抬擔架、補貨。`:'當下沒有空閒人手可以處理。';return near?'檢傷區靠近入口，很快被攔下，1 人被拉去處理 5 分鐘':'入口沒有人管制，1 人被拉去處理 15 分鐘'}},
   thief:{name:'小偷闖入偷竊',ref:'指引 p.8、p.15：庫備與管制藥安全',run(){const st=firstZone('store'),ad=firstZone('admin'),safe=st&&ad&&Math.abs(st.x-ad.x)+Math.abs(st.y-ad.y)<=20;const tz=st||firstZone('pharm');if(tz)evMark({z:tz,text:safe?'小偷被發現':'小偷',col:'var(--bad)'});
     if(safe){sim.evLoss=()=>'庫房就在行政區旁，小偷當場被發現，沒有損失。';return '庫房就在行政區旁，小偷被發現，沒有損失'}
     const b=stockSum('med');for(const f in sim.stock)sim.stock[f].med=Math.floor(sim.stock[f].med/2);const a=stockSum('med');
@@ -2487,6 +2592,8 @@ function evaluate(){
   if(!amb)note('沒有設救護車停車','擔架患者沒有固定接收與轉出點','指引 p.16');
   if(!pub||pub.w*pub.h*PING_PER_CELL<5)note('公共空間不足 5 坪','MCI 時沒有地方轉成檢傷擴充區','指引 p.12、p.15');
   if(sim.dark.size)note(`${[...sim.dark].map(id=>{const z=zones().find(q=>q.id===id);return z?zoneLabel(z).join('＋'):''}).join('、')}沒有接到電`,'插座不夠或太遠，處置變慢','指引附件五');
+  if(s.ask||s.askMiss)note(`家屬提問 ${s.ask||0} 次，佔用工作人員約 ${Math.round(s.askMin||0)} 分鐘${s.askMed?`；其中 ${s.askMed} 次要由護理師、醫師回答`:''}${s.askMiss?`；${s.askMiss} 個問題家屬等不到人就離開了`:''}`,'家屬詢問原則上由志工、替代役回答；他們忙不過來時會拉走行政、醫護的時間','遊戲假設：每位家屬 1–2 個問題、每次 1–3 分鐘')
+  {const n=(sim.regQ||[]).length+sim.staff.filter(x=>x.task&&x.task.k==='reg').length;if(n)note(`行政登錄積壓 ${n} 筆`,'4 小時結束時還有患者資料沒登錄完（進站、離站各 2 分鐘），交班與後續追蹤會漏資料','遊戲假設；可加派行政或讓志工協助')}
   if(sim.cordsUsed>2)note(`拉了 ${sim.cordsUsed} 條延長線，共 ${Math.round(sim.cordLen)} m`,'經過走道時有絆倒風險，也會擋擔架','指引附件五；遊戲假設');
   if(sim.borp)borpNotes(note,walkFrom);
   if(sim.evFired)notes.unshift({what:`事件：${EVENTS[sim.evKey].name}`,why:sim.evMsg+(sim.evLoss?`。結果：${sim.evLoss()}`:''),ref:EVENTS[sim.evKey].ref});
@@ -2555,7 +2662,8 @@ function renderSimInfo(){
 }
 $('#simbar').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-sim]'); if(!b||!sim) return; const k=b.dataset.sim;
-  if(k==='toggle'&&!sim.ended){sim.running=!sim.running;lastFrame=performance.now()}
+  if(k==='skip'){skipToEnd();return}
+  if(k==='toggle'&&!sim.ended&&!sim.skipping){sim.running=!sim.running;lastFrame=performance.now()}
   if(k==='speed') sim.speed=+b.dataset.v;
   if(k==='heat'){sim[b.dataset.v]=!sim[b.dataset.v];drawHeat()}
   if(k==='restart'){startSim();return}
@@ -2573,7 +2681,7 @@ $('#evSel').innerHTML='<option value="">不抽</option><option value="rand">隨�
 let rolled='';function evPick(){const v=$('#evSel').value;if(v!=='rand')return v;if(!rolled){const ks=Object.keys(EVENTS);rolled=ks[Math.floor(Math.random()*ks.length)]}return rolled}
 $('#evSel').onchange=()=>{rolled='';if($('#evSel').value){$('#evHint').hidden=true;$('#evSel').classList.remove('hot')}};$('#evSel').classList.add('hot');
 // 新手教學
-const TUT=[['擺放功能區','點上方卡片，再到平面圖上拖曳畫出範圍；拖右下角黃點調大小。1 格是 0.5 m，4 格是 1 平方公尺。'],['想清楚動線','患者從檢傷進站，紅色到重傷區、黃色到中傷區，疑似傳染要去隔離區。患者是障礙物，一定要留通道。'],['按開始模擬','4 小時壓縮成約 3 分鐘。看誰在等，等的是床位，還是醫師、護理師或擔架人手。'],['哪些區一定要擺','檢傷、診療區（重傷／中傷／輕傷至少一區）、留觀、隔離、藥局、公共空間、遺體、庫備品、廢棄物都要擺；BORP 關還要手術室。少擺任何一區，最多只拿 1 星。封鎖線和帳篷是選用的。'],['第二層：擺器材','點一下已擺好的區塊，右側會出現器材：外傷治療車、生理監視器、急救藥箱、物資櫃、流動洗手台。可以擺進區內，點器材會顯示效果範圍和效果內容。'],['看結算，再抽事件卡','結束後看指標和回饋，改配置後再跑一次。想加難度就從右上角「事件卡」抽一張（停電、大量傷患、救護車到不了、庫房淹水等），看你的配置撐不撐得住。']];
+const TUT=[['擺放功能區','點上方卡片，再到平面圖上拖曳畫出範圍；拖右下角黃點調大小。1 格是 0.5 m，4 格是 1 平方公尺。'],['想清楚動線','患者從檢傷進站，紅色到重傷區、黃色到中傷區，疑似傳染要去隔離區。患者是障礙物，一定要留通道。'],['按開始模擬','4 小時壓縮成約 3 分鐘。看誰在等，等的是床位，還是醫師、護理師或擔架人手。'],['哪些區一定要擺','檢傷、診療區（重傷／中傷／輕傷至少一區）、留觀、隔離、藥局、公共空間、遺體、庫備品、廢棄物都要擺；BORP 關還要手術室。少擺任何一區，最多只拿 1 星。封鎖線和帳篷是選用的。'],['第二層：擺器材','點一下已擺好的區塊，右側會出現器材：外傷治療車、生理監視器、急救藥箱、物資櫃、流動洗手台。可以擺進區內，點器材會顯示效果範圍和效果內容。'],['看結算，再抽事件卡','結束後看指標和回饋，改配置後再跑一次。想加難度就從右上角「事件卡」抽一張（停電、大量傷患、救護車到不了、傳染病患等），看你的配置撐不撐得住。']];
 let tutI=0;function tutShow(){const [t,b]=TUT[tutI];$('#tutN').textContent=`${tutI+1} / ${TUT.length}`;$('#tutT').textContent=t;$('#tutB').textContent=b;$('#tutNext').textContent=tutI===TUT.length-1?'開始佈置':'下一步';$('#tut').hidden=false}
 function tutClose(){$('#tut').hidden=true;try{localStorage.setItem('mrs-tut-v1','1')}catch(e){}}
 $('#tutBtn').onclick=()=>{tutI=0;tutShow()};$('#tutSkip').onclick=tutClose;$('#tutNext').onclick=()=>{if(++tutI>=TUT.length)tutClose();else tutShow()};
@@ -2589,7 +2697,7 @@ $('#borpBtn').onclick=()=>{if(mode==='sim')stopSim();if(isEditing()){toast('先�
   state.borp=!state.borp;
   if(state.borp){const n=allMaps().map(m=>m.id).filter(id=>!(state.layouts[id+'@b']||[]).length&&!(state.tents[id+'@b']||[]).length&&!(state.tapes[id+'@b']||[]).length);
     n.forEach(id=>{const c=v=>JSON.parse(JSON.stringify(v||[]));state.layouts[id+'@b']=c(state.layouts[id]);state.tapes[id+'@b']=c(state.tapes[id]);state.tents[id+'@b']=c(state.tents[id])})}
-  selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;itemMode=null;
+  selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;itemMode=null;cordMode=false;cordCur=null;
   allMaps().forEach(refreshGrid);renderBorp();drawBase();drawZones();applyZoom();save();
   toast(state.borp?'第三類急救站：BORP 進駐，多了 3 張卡片':'回到一般急救站')};
 $('#zoomIn').onclick=()=>{state.zoom=Math.min(3,state.zoom*1.25);applyZoom();save()};
@@ -2599,13 +2707,13 @@ let clearArmed=false,clearT;
 $('#clearMap').onclick=ev=>{
   if(mode==='sim'||isEditing()||!zones().length&&!tents().length&&!tapes().length) return;
   if(!clearArmed){clearArmed=true;ev.target.textContent='再按一次確認清空';clearTimeout(clearT);clearT=setTimeout(()=>{clearArmed=false;ev.target.textContent='清空本圖'},2500);return}
-  clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];state.tents[LK(state.mapId)]=[];fitems().length=0;selItem=null;selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
+  clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];state.tents[LK(state.mapId)]=[];fitems().length=0;fcords().length=0;cordCur=null;selItem=null;selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
 };
 window.addEventListener('resize',()=>applyZoom());
 // 手機版：場地下拉、⋯ 選單、下方抽屜分頁
 $('#mapSel').onchange=e=>$('#tabs').querySelector(`[data-m="${e.target.value}"]`)?.click();
 $('#moreBtn').onclick=()=>{const o=document.body.classList.toggle('more');$('#moreBtn').setAttribute('aria-expanded',o);applyZoom()};
-const isMobile=()=>window.matchMedia('(max-width:700px)').matches;
+const isMobile=()=>window.matchMedia('(max-width:1250px)').matches;
 function setMTab(t){document.body.classList.toggle('mt-side',t==='side');$('#mtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
 $('#mtabs').onclick=e=>{const b=e.target.closest('button');if(b)setMTab(b.dataset.t)};
 // 配色：預設白底；選擇記在本機，和佈置資料分開
