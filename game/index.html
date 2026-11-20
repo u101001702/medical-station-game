@@ -53,7 +53,6 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .tbtn{border:1px solid var(--panel-line);background:var(--panel);border-radius:6px;padding:5px 10px;font-size:13px;min-width:34px}
 .tbtn:hover{border-color:var(--line)}
 .tbtn[disabled]{opacity:.45;cursor:not-allowed}
-.stage{font-family:var(--f-mono);font-size:11px;color:var(--chalk-dim);border:1px dashed var(--panel-line);border-radius:4px;padding:2px 8px}
 
 /* 主區 */
 .main{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"pal side" "map side";gap:10px 12px;min-height:0;padding-block:10px 12px}
@@ -63,10 +62,19 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .pane .hint{font-size:12px;color:var(--chalk-dim);padding:0 12px 6px;margin:0}
 
 /* 卡片匣 */
-.palette{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:8px 10px;overflow:visible}
+.palette{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;padding:8px 10px;overflow:visible}.palette>h2,.palette>.hint{flex:0 0 100%;width:100%;max-width:none;margin:0}
+.psec{flex:0 0 100%}
 .palette h2{position:static;padding:0;background:none;font-size:15px}
-.palette .hint{padding:0;flex:1 1 220px}
+.palette .hint{padding:0;flex:0 0 100%}
 .cards{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.psec{min-width:0;border-top:1px solid var(--panel-line);padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:6px}
+.psec h3{font-size:13px;font-weight:700;margin:0;display:flex;align-items:center;gap:6px;color:var(--chalk)}
+.psec h3 i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--hl);color:#0b1d30;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.psec .tabs{display:flex;flex-wrap:wrap;gap:5px}
+.optrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.opthint{font-size:11.5px;opacity:.7}
+#cardsBorp:empty{display:none}.borprow #cardsBorp{width:auto;flex:1 1 auto}
+.xstaff{display:flex;flex-wrap:wrap;gap:8px}.xstaff label{display:flex;align-items:center;gap:4px;font-size:13px}.xstaff input{width:56px;font:inherit;padding:4px 6px;border:1px solid var(--panel-line);border-radius:6px;background:var(--panel);color:var(--chalk)}
+#itemSec .items{display:flex;flex-wrap:wrap;gap:5px}#itemSec .desc{margin:0}
 .card{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--panel-line);background:var(--blue);border-radius:6px;padding:6px 10px;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none;min-height:36px;box-sizing:border-box}
 .card:hover{border-color:var(--line)}
 .card .sw{width:12px;height:12px;border-radius:3px;flex:none}
@@ -153,11 +161,11 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .prog2 i{display:block;height:100%;background:var(--hl)}
 .tbtn.on{background:var(--chalk);color:var(--blue-deep);border-color:var(--chalk)}
 .tbtn.go{border-color:var(--ok);color:var(--ok)}
-.simming .cards,.simming .palette h2,.simming .palette .hint,.simming #tapeBtn,.simming #tentBtn,.simming #editMap{display:none}
+.simming .psec,.simming .palette h2,.simming .palette .hint,.simming #editMap{display:none}
 .edtools{display:flex;flex-wrap:wrap;gap:5px;width:100%}.edtools[hidden]{display:none}
 .edtools .tbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px}.edtools .sw{width:12px;height:12px;border-radius:3px;border:1px solid var(--sw-line);flex:none}
 .edtools .tbtn.on .sw{border-color:var(--blue-deep)}
-.editing .cards,.editing #tapeBtn,.editing #tentBtn,.editing #clearMap,.editing .evpick,.editing #runSim,.editing #tutBtn{display:none}
+.editing .psec:not(.psec-map),.editing #clearMap,.editing .evpick,.editing #runSim,.editing #tutBtn{display:none}
 .edform label{display:block;font-size:12.5px;color:var(--chalk-dim);margin-top:8px}
 .edform input[type=text],.edform input[type=number],.edform textarea,.scenario input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--chalk);background:var(--blue-deep);border:1px solid var(--panel-line);border-radius:5px;padding:4px 6px;margin-top:3px}
 .edform input[data-room]{margin-top:4px}.edform input[type=range]{width:100%}
@@ -205,12 +213,20 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .stars{font-size:26px;letter-spacing:.1em;color:var(--hl);line-height:1.2}.stars i{font-style:normal;color:var(--panel-line)}
 .res{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.res td{padding:3px 4px;border-top:1px solid var(--panel-line)}.res td:nth-child(2){font-family:var(--f-mono);white-space:nowrap;color:var(--ok)}.res td:nth-child(3){color:var(--chalk-dim);white-space:nowrap}.res tr.no td:nth-child(2){color:var(--bad)}
 .fb{border-left:3px solid var(--hl);padding:2px 0 2px 8px;margin:6px 0;font-size:12.5px}.fb b,.fb span,.fb small{display:block}.fb small{color:var(--chalk-dim)}
+/* 電腦版：設定區由上而下排，整頁可以往下捲；地圖固定 80% 螢幕高，右側說明欄跟著捲動（焜哥 2026-11-20） */
+@media (min-width:1101px){
+  body{overflow:auto}.app{height:auto;min-height:100%}
+  .main{grid-template-rows:auto auto}
+  .mapwrap{height:80vh}
+  .side{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
+}
 @media (max-width:1100px){
   body{overflow:auto}
   .app{height:auto;min-height:100%}
   .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"pal" "map" "side"}
   .mapwrap{max-height:78vh}
   .side{overflow:visible}
+  .palette{flex-direction:row;flex-wrap:wrap;align-items:flex-start;overflow:visible}.palette>h2,.palette>.hint{width:100%}.psec{flex:0 0 100%;width:100%}
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 /* 手機版（≤700px，焜哥 2026-11-18）：地圖在上占大部分；下方抽屜用分頁切換「擺放／控制」和「說明／結果」；次要按鈕收進 ⋯ */
@@ -227,10 +243,10 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
   .msel{display:block;flex:1 1 auto;min-width:0;font:inherit;font-size:14px;color:var(--chalk);background:var(--panel);border:1px solid var(--panel-line);border-radius:6px;padding:5px 6px}
   .mmore{display:inline-block}
   .tools{margin-left:0;width:100%;gap:5px}
-  .tools>*:not(.evpick):not(#runSim):not(#moreBtn):not(#editDone),#borpBtn,#radBtn{display:none}
+  .tools>*:not(.evpick):not(#runSim):not(#moreBtn):not(#editDone){display:none}
+  .psec-map{display:none!important}
   body.more .tools{flex-wrap:wrap}
-  body.more .tools>*:not([hidden]),body.more #borpBtn{display:inline-block!important}
-  body.more #radBtn:not([hidden]){display:inline-block!important}
+  body.more .tools>*:not([hidden]){display:inline-block!important}
   body.more .evpick{display:flex!important;flex-basis:100%}
   body.more .evpick select{width:auto;flex:1 1 auto}
   .res tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--panel-line)}.res td{border-top:none}
@@ -245,6 +261,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
   .palette,.side{grid-area:sheet;overflow:auto;align-content:flex-start}
   .mapwrap{max-height:none}
   body:not(.mt-side) .side,body.mt-side .palette{display:none}
+  .palette{flex-direction:column;flex-wrap:nowrap;overflow:auto}.psec{flex:none;width:100%}
   .mtabs{display:flex;grid-area:mt;gap:4px}
   .mtabs button{flex:1;border:1px solid var(--panel-line);background:var(--panel);border-radius:6px;padding:6px;font-size:14px}
   .mtabs button[aria-selected=true]{background:var(--chalk);color:var(--blue-deep);border-color:var(--chalk);font-weight:700}
@@ -259,10 +276,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 <div class="app">
   <header class="top">
     <div class="brand"><b>急救站佈局挑戰</b><small>FIRST-AID STATION LAYOUT</small></div>
-    <div class="tabs" role="tablist" id="tabs"></div>
     <select class="msel" id="mapSel" aria-label="場地"></select>
-    <button class="tbtn" id="borpBtn" type="button" aria-pressed="false" title="備援手術小組（BORP）進駐，開設手術室">第三類急救站（BORP）</button>
-    <button class="tbtn" id="radBtn" type="button" aria-pressed="false" title="有 X 光機的場地可加派一名放射師；沒有放射師時由醫師操作" hidden>配置放射師</button>
 
     <div class="tools">
       <button class="tbtn" id="themeBtn" type="button" title="切換白底／深藍藍圖配色">藍圖</button>
@@ -270,7 +284,6 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
       <button class="tbtn" id="zoomFit" type="button">符合視窗</button>
       <button class="tbtn" id="zoomIn" type="button" aria-label="放大">＋</button>
       <button class="tbtn" id="clearMap" type="button">清空本圖</button>
-      <label class="evpick">事件卡 <select id="evSel" aria-label="事件卡"></select><span class="evhint" id="evHint">← 可抽事件卡！</span></label>
       <button class="tbtn" id="tutBtn" type="button">教學</button>
       <button class="tbtn go" id="runSim" type="button">開始模擬</button>
       <button class="tbtn mmore" id="moreBtn" type="button" aria-expanded="false" aria-label="更多功能">⋯</button>
@@ -280,12 +293,25 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
   </header>
   <div class="main">
     <aside class="pane palette">
-      <h2 id="palTitle">功能區卡片</h2>
-      <p class="hint" id="palHint">封鎖線擋患者和擔架，工作人員可穿過。點卡片後在平面圖上拖曳畫出範圍，只點一下就用預設大小；也可以把卡片直接拖進平面圖，拖到已擺好的區塊上就是合併。同一張卡片可以擺很多次，相同區塊緊貼在一起就算同一區。</p>
-      <div class="cards" id="cards"></div>
+      <h2 id="palTitle">遊戲設定</h2>
+      <p class="hint" id="palHint">點卡片後在平面圖上拖曳畫出範圍，只點一下就用預設大小；也可以把卡片直接拖進平面圖，拖到已擺好的區塊上就是合併。相同區塊緊貼在一起就算同一區。</p>
+      <section class="psec psec-map"><h3><i>1</i>選地圖</h3><div class="tabs" role="tablist" id="tabs"></div></section>
+      <section class="psec psec-req"><h3><i>2</i>必要功能區</h3><div class="cards" id="cards"></div></section>
+      <section class="psec"><h3><i>3</i>選配</h3>
+        <div class="optrow borprow"><button class="tbtn" id="borpBtn" type="button" aria-pressed="false" title="備援手術小組（BORP）進駐，開設手術室">第三類急救站（BORP）</button><small class="opthint" id="borpHint">打開後多 3 張卡片和 9 名手術小組人力</small><div class="cards" id="cardsBorp"></div></div>
+        <div class="cards" id="cardsOpt"></div>
+        <div class="optrow"><button class="tbtn" id="tentBtn" type="button">搭帳篷</button><button class="tbtn" id="tapeBtn" type="button">封鎖線</button></div>
+      </section>
+      <section class="psec"><h3><i>4</i>設備配置</h3><div id="itemSec"></div></section>
+      <section class="psec"><h3><i>5</i>加派人力</h3><p class="desc" style="margin:0">基本人力：醫師 2、護理師 3、藥師 1、行政 1、志工 1、替代役 1。下面填要再加幾位（0–10）。</p>
+        <div class="xstaff"><label>醫師 <input type="number" min="0" max="10" step="1" data-x="doc" value="0"></label><label>護理師 <input type="number" min="0" max="10" step="1" data-x="nurse" value="0"></label><label>替代役／志工 <input type="number" min="0" max="10" step="1" data-x="vol" value="0"></label></div>
+        <small class="opthint" id="xHint"></small>
+        <div class="optrow"><button class="tbtn" id="radBtn" type="button" aria-pressed="false" title="有 X 光機或 X 光室時可加派一名放射師；沒有放射師時由醫師操作">加派放射師</button><small class="opthint" id="radHint"></small></div>
+      </section>
+      <section class="psec"><h3><i>6</i>事件卡</h3><p class="desc" style="margin:0">想加難度就抽一張，選了會在第 100 分鐘發生。</p>
+        <label class="evpick">事件卡 <select id="evSel" aria-label="事件卡"></select><span class="evhint" id="evHint">← 可抽事件卡！</span></label>
+      </section>
       <div class="edtools" id="edTools" hidden></div>
-      <button class="tbtn" id="tapeBtn" type="button">封鎖線</button>
-      <button class="tbtn" id="tentBtn" type="button">搭帳篷</button>
       <div class="simbar" id="simbar" hidden></div>
       <div class="lines" id="lines" hidden></div>
     </aside>
@@ -322,13 +348,14 @@ const FUNCS = {
   store:{name:'庫備品區',ping:4,src:'指引 p.10',where:'in',color:'#c9d65b',desc:'即庫房：藥品、衛材、重症設備（插管組、胸管組等）的庫存。'},
   public:{name:'公共空間',ping:5,src:'指引 p.10',where:'in',color:'#8fb8e3',desc:'候診、候藥、領藥，也是家屬等候的地方。'},
   waste:{name:'廢棄物處理區',ping:2,src:'指引 p.10',where:'in',color:'#b98a5e',desc:'醫療廢棄物暫存，等待清運。'},
+  xray:{name:'X 光室',ping:3,src:'遊戲假設',where:'in',color:'#9fb4c8',desc:'可移動式 X 光機與照相空間。擺了才會照 X 光（約 4 成診療、隔離患者），也才能加派放射師。'},
   admin:{name:'行政區',ping:5,src:'指引 p.10',where:'in',color:'#a99be6',desc:'指揮中心：任務分派、對外通訊、文件管理。'},
   rest:{name:'人員休息／膳食',ping:3,src:'遊戲假設',where:'in',color:'#d7a6ef',desc:'工作人員休息、吃行動糧、喝水。'},
   morgue:{name:'罹難遺體管理區',ping:5,src:'指引 p.10',where:'any',color:'#8d90a8',desc:'遺體暫存，等待民政單位接手。室內室外都可以。'},
   amb:{name:'救護車停車',ping:null,src:'遊戲假設',where:'out',color:'#ff6b5e',size:[14,6],desc:'救護車停靠、上下患者、迴轉。只能放室外。'},
   gen:{name:'發電機',ping:null,src:'遊戲假設',where:'out',color:'#ffd23f',size:[4,4],desc:'備援電力。只能放室外。'},
 };
-const FUNC_ORDER = ['triage','major','mid','minor','obs','iso','pharm','store','public','waste','admin','rest','morgue','amb','gen'];
+const FUNC_ORDER = ['triage','major','mid','minor','obs','iso','xray','pharm','store','public','waste','admin','rest','morgue','amb','gen'];
 // 第三類急救站：備援手術小組（BORP）進駐（指引 p.24、附件二十三）；開關打開才出現這三張卡片
 Object.assign(FUNCS,{
   borpTri:{name:'BORP 檢傷分類區',ping:4,src:'指引 p.24、附件二十三',where:'in',color:'#f08a6c',borp:true,desc:'BORP 收治需要手術的傷患：建檔、檢傷、量生命徵象，術前評估與復甦。'},
@@ -336,7 +363,6 @@ Object.assign(FUNCS,{
   pacu:{name:'術後恢復區',ping:4,src:'指引 p.24、附件二十三',where:'in',color:'#f3b0b8',borp:true,desc:'術後監測生命徵象，再安排後送。可以和留觀區合併：把卡片拖到留觀區上。'},
 });
 const BORP_ORDER=['borpTri','or','pacu'];
-const cardOrder=()=>state.borp?FUNC_ORDER.concat(BORP_ORDER):FUNC_ORDER;
 
 // ===== 場地 =====
 // 格子代碼：G 室外空地 R 道路 F 室內地板 W 牆 P 柱 D 門 S 樓梯口 M 坡道口 B 後門（台階） T 廁所 X 固定設備
@@ -440,7 +466,10 @@ const allMaps = ()=>MAPBY.custom?[...BUILTIN,MAPBY.custom]:BUILTIN;
 let state = {v:2, mapId:'classroom', layouts:{classroom:[],health:[],underground:[],custom:[]}, tapes:{classroom:[],health:[],underground:[],custom:[]}, tents:{classroom:[],health:[],underground:[],custom:[]}, custom:null, nextId:1, zoom:1};
 // 一般關與第三類（BORP）關各存一份配置；BORP 那份第一次打開時複製一般關的配置
 const LK=id=>id+(state.borp?'@b':'');
-function ensureState(){state.tents=state.tents||{};['classroom','health','underground','hall','strip','custom'].flatMap(id=>[id,id+'@b']).forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.tents[id]=state.tents[id]||[]})}
+function ensureState(){state.tents=state.tents||{};['classroom','health','underground','hall','strip','custom'].flatMap(id=>[id,id+'@b']).forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.tents[id]=state.tents[id]||[];
+    // 軟體配置改成不綁功能區（焜哥 2026-11-20）：舊存檔放在區塊裡的器材搬到整張圖的清單
+    state.items=state.items||{};state.items[id]=state.items[id]||[];state.layouts[id].forEach(z=>{if(z.items&&z.items.length)state.items[id].push(...z.items);delete z.items})})}
+const fitems=()=>{const k=LK(state.mapId);state.items=state.items||{};return state.items[k]=state.items[k]||[]};
 let selected = null;     // zone id
 let infoFunc = null;     // 點卡片時顯示說明
 const $ = s=>document.querySelector(s);
@@ -500,8 +529,8 @@ function tentOK(t,self){const m=map(),f=foot(t);
 function tentDoorToward(t){const a=map().arrive||[t.x+t.w/2,t.y+t.h+9],dx=a[0]-(t.x+t.w/2),dy=a[1]-(t.y+t.h/2);return Math.abs(dx)>Math.abs(dy)?(dx>0?'e':'w'):(dy>0?'s':'n')}
 function tentsChanged(){refreshGrid(map());state.tapes[LK(state.mapId)]=tapes().filter(tapeOK);drawBase();drawZones()}
 // 移動帳篷時，裡面的區塊、區內擺設、封鎖線一起移動
-function moveTent(t,r){const dx=r.x-t.x,dy=r.y-t.y,zs=zones().filter(z=>memberOf(z,t)),tp=tapes().filter(q=>memberOf(q,t));
-  zs.forEach(z=>{z.x+=dx;z.y+=dy;(z.items||[]).forEach(i=>{i.x+=dx;i.y+=dy})});tp.forEach(q=>{q.x+=dx;q.y+=dy});Object.assign(t,r)}
+function moveTent(t,r){const dx=r.x-t.x,dy=r.y-t.y,zs=zones().filter(z=>memberOf(z,t)),tp=tapes().filter(q=>memberOf(q,t)),its=fitems().filter(i=>i.x>=t.x&&i.y>=t.y&&i.x<t.x+t.w&&i.y<t.y+t.h);
+  zs.forEach(z=>{z.x+=dx;z.y+=dy});its.forEach(i=>{i.x+=dx;i.y+=dy});tp.forEach(q=>{q.x+=dx;q.y+=dy});Object.assign(t,r)}
 // 改大小或形狀：裡面的區塊、封鎖線都還在帳篷內才可以
 function tentReshapeOK(t,r){return tentOK(r,t)&&zones().filter(z=>memberOf(z,t)).every(z=>memberOf(z,r))&&tapes().filter(q=>memberOf(q,t)).every(q=>memberOf(q,r))}
 function deleteTent(t){const n=zones().filter(z=>memberOf(z,t)).length;
@@ -539,7 +568,7 @@ const ED_TOOLS=[
   ['M','坡道','擔架可以過；也是患者離站的出入口','var(--ok)'],
   ['P','柱子','不能走，也不能擺東西','var(--m-wall)'],
   ['T','廁所','工作人員會走到廁所旁邊上廁所；可以畫在室外當流動廁所','var(--m-toilet)'],
-  ['X','固定設備','不能移動、不能擺功能區','var(--m-xray)'],
+  ['X','X 光機','拖曳畫出 X 光機（固定設備，不能移動、不能擺功能區）。旁邊要留地板讓患者走到，畫了才會照 X 光，也才能加派放射師','var(--m-xray)'],
   ['outlet','插座','點在靠牆的地板上；再點一次取消。沒有插座就要靠發電機','var(--hl)'],
   ['sink','水槽','點在地板上；再點一次取消','var(--sink)'],
   ['arrive','抵達點','患者和救護車從這裡進場，點在室外空地或道路上（只有一個）','#ff6b5e'],
@@ -702,7 +731,7 @@ function joinZones(list=zones()){let n=0,again=true;
   while(again){again=false;
     for(const z of list){const o=list.find(q=>q!==z&&same(q,z)&&((q.y===z.y&&q.h===z.h&&q.x===z.x+z.w)||(q.x===z.x&&q.w===z.w&&q.y===z.y+z.h)));if(!o)continue;
       if(o.x>z.x)z.w+=o.w;else z.h+=o.h;
-      z.items=[...(z.items||[]),...(o.items||[])];list.splice(list.indexOf(o),1);if(selected===o.id)selected=z.id;n++;again=true;break}}
+list.splice(list.indexOf(o),1);if(selected===o.id)selected=z.id;n++;again=true;break}}
   return n}
 // 功能相同、緊貼在一起的區塊（不論拼成什麼形狀）算同一區：外框畫一圈、名稱與坪數只標一次（焜哥 2026-11-18）
 function zoneGroups(list=zones()){const key=z=>[...z.funcs].sort().join(),par=new Map(list.map(z=>[z.id,z.id]));
@@ -711,6 +740,14 @@ function zoneGroups(list=zones()){const key=z=>[...z.funcs].sort().join(),par=ne
   list.forEach((a,i)=>list.slice(i+1).forEach(b=>{if(key(a)===key(b)&&touch(a,b))par.set(find(a.id),find(b.id))}));
   const g=new Map();list.forEach(z=>{const r=find(z.id);if(!g.has(r))g.set(r,[]);g.get(r).push(z)});
   const of=new Map();g.forEach(m=>{const lead=m.reduce((p,q)=>q.w*q.h>p.w*p.h?q:p);m.forEach(z=>of.set(z.id,{m,lead}))});return of}
+// 合併後的每一區：z＝外接矩形（帶 lead 的功能與 id）、L＝成員區塊、lead＝代表區塊（焜哥 2026-11-20 重構共用）
+function groupUnits(list=zones()){const grp=zoneGroups(list),seen=new Set(),out=[];
+  list.forEach(q=>{const G=grp.get(q.id);if(seen.has(G.lead.id))return;seen.add(G.lead.id);const L=G.m,x=Math.min(...L.map(o=>o.x)),y=Math.min(...L.map(o=>o.y));
+    out.push({z:{...G.lead,x,y,w:Math.max(...L.map(o=>o.x+o.w))-x,h:Math.max(...L.map(o=>o.y+o.h))-y},L,lead:G.lead})});return out}
+// 外接矩形裡不屬於這一區的格子標成不能擺床（可以走）
+function maskUnit(z,L){const W=map().W;for(let v=z.y;v<z.y+z.h;v++)for(let u=z.x;u<z.x+z.w;u++)if(!L.some(q=>u>=q.x&&v>=q.y&&u<q.x+q.w&&v<q.y+q.h))sim.nobed[v*W+u]=1}
+// 一組格子的外框：只畫與組外相鄰的邊
+function outlinePath(cells,W){let d='';cells.forEach(i=>{const x=i%W,y=(i/W)|0;if(!cells.has(i-W))d+=`M${x} ${y}h1`;if(!cells.has(i+W))d+=`M${x} ${y+1}h1`;if(x===0||!cells.has(i-1))d+=`M${x} ${y}v1`;if(x===W-1||!cells.has(i+1))d+=`M${x+1} ${y}v1`});return d}
 function drawJoined(){const n=joinZones();drawZones();if(n)toast('已併成同一區')}
 function defaultSize(f){
   const F=FUNCS[f]; if(F.size) return F.size.slice();
@@ -821,16 +858,15 @@ function drawTapes(){tapeLayer.innerHTML='';
     el('rect',{x:t.x+.12,y:t.y+.12,width:t.w-.24,height:t.h-.24,fill:'#ffd23f',class:t.id===selTape?'sel':''},g);
     el('line',{x1:t.x+(h?.12:.5),y1:t.y+(h?.5:.12),x2:t.x+(h?t.w-.12:.5),y2:t.y+(h?.5:t.h-.12),stroke:'#15181c','stroke-width':.76,'stroke-dasharray':'.7 .7'},g)})}
 const PAL_HINT=$('#palHint').textContent;
-function drawZones(){
+function drawZones(){renderRad();
   const ed=isEditing();document.body.classList.toggle('editing',ed);$('#edTools').hidden=!ed;$('#editDone').hidden=!ed;$('#editMap').hidden=ed||state.mapId!=='custom';
-  $('#palTitle').textContent=ed?'畫場地':'功能區卡片';
+  $('#palTitle').textContent=ed?'畫場地':'遊戲設定';
   if(ed){tapeLayer.innerHTML='';tentLayer.innerHTML='';zoneLayer.innerHTML='';renderEdTools();renderInfo();save();return}
   $('#palHint').textContent=PAL_HINT;
   svg.style.cursor=infoFunc||tapeMode||tentMode?'crosshair':'';
   $('#tapeBtn').classList.toggle('on',tapeMode);$('#tapeBtn').textContent=tapeMode?'結束畫線':'封鎖線';
   $('#tentBtn').classList.toggle('on',tentMode);$('#tentBtn').textContent=tentMode?'取消搭帳篷':'搭帳篷';
   drawTents(); drawTapes();
-  if(!zones().some(q=>q.id===selected)) itemMode=null;
   zoneLayer.innerHTML='';
   const grp=zoneGroups();
   zones().forEach(z=>{
@@ -847,14 +883,14 @@ function drawZones(){
     lines.forEach((t,i)=>{const tx=el('text',{x:cx,y:y0+i*lh,class:'zn'},g);tx.textContent=t;
       const maxw=z.w-.5; tx.setAttribute('font-size',Math.min(1.5,maxw/Math.max(1,t.length)*1.0)+'px')});
     if(z.h>=4) el('text',{x:cx,y:y0+lines.length*lh-.2,class:'za'},g).textContent=ping(G.m.reduce((n,q)=>n+q.w*q.h,0))+' 坪';}
-    (z.items||[]).forEach(it=>{const I=ITEMS[it.k];el('rect',{x:it.x+.06,y:it.y+.06,width:I.w-.12,height:I.h-.12,rx:.12,fill:I.color,stroke:'#0b1d30','stroke-width':.08,'pointer-events':'none'},g);const t=el('text',{x:it.x+I.w/2,y:it.y+.75,'font-size':'.72px',style:'fill:#0b1d30;stroke:none'},g);t.textContent=I.ch});
     if(z.id===selected&&mode==='layout') el('circle',{cx:z.x+z.w-.1,cy:z.y+z.h-.1,r:HANDLE_R(),class:'handle','data-handle':z.id},g);
   });
   // 併成一區的外框：只畫與區外相鄰的邊
   new Set([...grp.values()].filter(G=>G.m.length>1)).forEach(G=>{const W=map().W,cells=new Set();G.m.forEach(z=>zoneCells(z).forEach(([x,y])=>cells.add(y*W+x)));
-    let d='';cells.forEach(i=>{const x=i%W,y=(i/W)|0;if(!cells.has(i-W))d+=`M${x} ${y}h1`;if(!cells.has(i+W))d+=`M${x} ${y+1}h1`;if(x===0||!cells.has(i-1))d+=`M${x} ${y}v1`;if(x===W-1||!cells.has(i+1))d+=`M${x+1} ${y}v1`});
+    const d=outlinePath(cells,W);
     el('path',{d,class:'gline',stroke:FUNCS[G.lead.funcs[0]].color},zoneLayer)});
-  if(selItem&&!(zones().find(q=>q.id===selItem.z)?.items||[])[selItem.i])selItem=null;
+  fitems().forEach(it=>{const I=ITEMS[it.k];el('rect',{x:it.x+.06,y:it.y+.06,width:I.w-.12,height:I.h-.12,rx:.12,fill:I.color,stroke:'#0b1d30','stroke-width':.08,'pointer-events':'none'},zoneLayer);const t=el('text',{x:it.x+I.w/2,y:it.y+.75,'font-size':'.72px',style:'fill:#0b1d30;stroke:none','pointer-events':'none'},zoneLayer);t.textContent=I.ch});
+  if(selItem&&!fitems()[selItem.i])selItem=null;
   renderCards(); renderInfo(); save(); drawItemFx(); if(mode==='layout') scheduleCheck();
   if(selected!==lastSelM){lastSelM=selected;if(selected!=null&&isMobile())setMTab('side')}   // 手機：點了區塊就翻到說明分頁看器材
 }
@@ -872,13 +908,19 @@ function applyZoom(){
 }
 
 // ===== 卡片匣與右側面板 =====
+const OPT_F=['xray','gen'];
 function renderCards(){
-  const box=$('#cards');
-  box.innerHTML=cardOrder().map(f=>{const F=FUNCS[f];const n=zones().filter(z=>z.funcs.includes(f)).length;
-    return `<button type="button" class="card${infoFunc===f?' sel':''}" data-f="${f}"><span class="sw" style="background:${F.color}"></span><span class="nm">${F.name}</span><span class="ct${n?' on':''}">×${n}</span></button>`}).join('');
+  const card=f=>{const F=FUNCS[f];const n=zones().filter(z=>z.funcs.includes(f)).length;
+    return `<button type="button" class="card${infoFunc===f?' sel':''}" data-f="${f}"><span class="sw" style="background:${F.color}"></span><span class="nm">${F.name}</span><span class="ct${n?' on':''}">×${n}</span></button>`};
+  // 必要功能區／選配（X 光室、發電機）／BORP 卡片分開放（焜哥 2026-11-20）
+  $('#cards').innerHTML=FUNC_ORDER.filter(f=>!OPT_F.includes(f)).map(card).join('');
+  $('#cardsOpt').innerHTML=OPT_F.map(card).join('');
+  $('#cardsBorp').innerHTML=state.borp?BORP_ORDER.map(card).join(''):'';$('#borpHint').hidden=!!state.borp;   // BORP 打開後，3 張卡片排在開關右邊
+  renderItemSec();
 }
 function legendRow(svgInner,t){return `<svg viewBox="0 0 22 16" aria-hidden="true">${svgInner}</svg><span>${t}</span>`}
 function renderInfo(){
+  renderItemSec();
   if(isEditing()){renderEditInfo();return}
   if(mode==='sim'){renderSimInfo();return}
   const info=$('#info'), m=map();
@@ -924,7 +966,6 @@ function renderInfo(){
       <div class="sub">包含的功能</div>
       <div class="funcs">${z.funcs.map((f,i)=>`<div class="func"><span class="sw" style="background:${FUNCS[f].color}"></span>${names[i]}${z.funcs.length>1?`<button type="button" data-rmf="${f}" aria-label="移除${names[i]}">移除</button>`:''}</div>`).join('')}</div>
       <p class="desc">${z.funcs.map(f=>FUNCS[f].desc).join('<br>')}</p>
-      ${hasItems(z)?itemPanel(z):''}
       <div class="acts"><button class="tbtn" type="button" id="rot">旋轉 90°</button><button class="tbtn danger" type="button" id="del">刪除區塊</button><button class="tbtn" type="button" id="desel">完成</button></div>
       <p class="desc">拖曳區塊可以移動，拖右下角黃點可以調整大小。</p>`;
     return;
@@ -963,52 +1004,62 @@ function renderInfo(){
 }
 
 // ===== 區內配置（Sprint 7）=====
-const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9（快 1 成）'},
+const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
   monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:3,eff:'範圍內的留觀床，惡化機率減半'},
-  drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，重症處置時間 ×0.95'},
-  cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'這區多存 5 成物資，每多 1 個再多 5 成；不看距離'},
-  sink:{name:'流動洗手台',ch:'洗',w:1,h:1,color:'#7fe0ff',r:0,eff:'手術室有洗手台，每台刀不必多花 10 分刷手、清洗器械'}};
-// 器材一區可以擺多個、不設上限；同一張床旁邊多台不疊加（焜哥 2026-11-18）。範圍＝器材到床最近的距離 3 m 內（直線距離），只算同一區
+  drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，重症處置時間 ×0.8'},
+  cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
+  light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；停電時範圍內的床不受影響'},
+  fan:{name:'風扇',ch:'扇',w:1,h:1,color:'#b6f0c8',r:3,eff:'範圍內的診療床，處置時間 ×0.95（比較涼快）'},
+  sink:{name:'流動洗手台',ch:'洗',w:1,h:1,color:'#7fe0ff',r:0,eff:'擺在手術室 3 m 內：每台刀省下 10 分刷手、清洗器械'}};
+// 器材一區可以擺多個、不設上限；同一張床旁邊多台不疊加（焜哥 2026-11-18）。範圍＝器材到床最近的距離 3 m 內（直線距離），可以跨到隔壁區（11-20）
 const gapCells=(a,b)=>{const dx=Math.max(a.x-(b.x+b.w),b.x-(a.x+a.w),0),dy=Math.max(a.y-(b.y+b.h),b.y-(a.y+a.h),0);return Math.hypot(dx,dy)};
 const itemRect=it=>({x:it.x,y:it.y,w:ITEMS[it.k].w,h:ITEMS[it.k].h});
 const inRange=(it,r)=>gapCells(itemRect(it),r)*CELL_M<=ITEMS[it.k].r;
-const hasItems=z=>z.funcs.some(f=>isTreat(f)||f==='obs'||f==='or');
-const itemsOf=z=>z.funcs.includes('or')?['sink']:['cart','monitor','drug','cabinet'];
 // 手術室有洗手台：區內擺流動洗手台，或場地水槽在手術室 3 m 內（附件五：手術區專用流動洗手台 1 座）
-function orSink(z){if((z.items||[]).some(i=>i.k==='sink'))return true;const m=map();
+function orSink(z){if(fitems().some(i=>i.k==='sink'&&gapCells(itemRect(i),z)*CELL_M<=3))return true;const m=map();
   return Object.keys(m.feats).some(k=>{if(m.feats[k]!=='sink')return false;const [x,y]=k.split(',').map(Number),dx=Math.max(z.x-x,x-(z.x+z.w-1),0),dy=Math.max(z.y-y,y-(z.y+z.h-1),0);return (dx+dy)*CELL_M<=3})}
 let itemMode=null,selItem=null,itemHover=null;
 // 範圍內的床（佈置檢查排出來的床位；同一區才算）
-function bedsInRange(z,it){if(!ITEMS[it.k].r||!lastCheck)return null;return lastCheck.plan.filter(r=>r.bed&&zoneOfRect(r)===z&&inRange(it,r)).length}
-function itemPanel(z){const its=z.items||[],cnt=k=>its.filter(i=>i.k===k).length;
-  const intro=z.funcs.includes('or')?'選一項後點區塊內的格子。手術室要有流動洗手台（或場地水槽在 3 m 內），否則每台刀多 10 分刷手、清洗器械。':'選一項後點區塊內的格子，可以連續擺好幾個；點地圖上已擺的器材可以看範圍、移除。同一張床旁邊擺好幾台，效果不會疊加。';
+function bedsInRange(z,it){if(!ITEMS[it.k].r||!lastCheck)return null;return lastCheck.plan.filter(r=>r.bed&&inRange(it,r)).length}
+function itemPanel(){const its=fitems(),cnt=k=>its.filter(i=>i.k===k).length;
+  const intro='選一項後點地圖上的地板就能擺，不用先選功能區；可以連續擺好幾個，點區塊外的牆或再按一次按鈕結束。點地圖上已擺的器材可以看範圍、移除。效果看器材到床的距離（3 m 內，可以跨區）；同一張床旁邊擺好幾台不會疊加。物資櫃不管擺在哪，整個站都能用；流動洗手台擺在手術室 3 m 內。';
   let fx='';
-  if(itemMode){const I=ITEMS[itemMode];fx=`<div class="itemfx"><b>擺放中：${I.name}</b><br>${I.eff}${I.r?`<br>虛線圈＝效果範圍（${I.r} m 內）`:''}<br><small>點區塊內格子擺放；點區塊外或再按一次按鈕結束</small></div>`}
-  else if(selItem&&selItem.z===z.id&&its[selItem.i]){const it=its[selItem.i],I=ITEMS[it.k],n=bedsInRange(z,it);
+  if(itemMode){const I=ITEMS[itemMode];fx=`<div class="itemfx"><b>擺放中：${I.name}</b><br>${I.eff}${I.r?`<br>虛線圈＝效果範圍（${I.r} m 內）`:''}</div>`}
+  else if(selItem&&its[selItem.i]){const it=its[selItem.i],I=ITEMS[it.k],n=bedsInRange(null,it);
     fx=`<div class="itemfx"><b>${I.name}</b><br>${I.eff}${I.r?`<br>範圍：${I.r} m 內${n!=null?`，目前涵蓋 ${n} 張床`:''}`:''}<div class="acts"><button class="tbtn danger" type="button" id="itemDel">移除這個</button></div></div>`}
-  return `<div class="sub">區內配置</div><p class="desc">${intro}</p><div class="items">${itemsOf(z).map(k=>{const n=cnt(k);return `<button class="tbtn${itemMode===k?' on':''}" type="button" data-item="${k}">${ITEMS[k].name}${n?`（已擺 ${n} 個）`:''}</button>`}).join('')}</div>${fx}${its.length?'<button class="tbtn" type="button" id="itemClr">清除這區所有器材</button>':''}`}
-// 效果範圍：選取的器材、擺放中的預覽；只畫在同一區內
+  return `<p class="desc">${intro}</p><div class="items">${Object.keys(ITEMS).map(k=>{const n=cnt(k);return `<button class="tbtn${itemMode===k?' on':''}" type="button" data-item="${k}">${ITEMS[k].name}${n?`（已擺 ${n} 個）`:''}</button>`}).join('')}</div>${fx}${its.length?'<button class="tbtn" type="button" id="itemClr">清除所有器材</button>':''}`}
+// 左欄第 4 段：區內配置（焜哥 2026-11-20）。選了診療、留觀區或手術室才能擺
+function renderXStaff(){const X=state.extra||{};document.querySelectorAll('.xstaff input').forEach(i=>{if(document.activeElement!==i)i.value=X[i.dataset.x]||0});
+  const n=(X.doc||0)+(X.nurse||0)+(X.vol||0);$('#xHint').textContent=n?`共加派 ${n} 人（醫師、護理師輪流派到重傷區、中傷區；替代役、志工輪流派到庫房、公共空間）`:''}
+document.querySelector('.xstaff').addEventListener('change',ev=>{const k=ev.target.dataset.x;if(!k)return;const v=Math.max(0,Math.min(10,Math.round(+ev.target.value||0)));
+  state.extra={...(state.extra||{}),[k]:v};ev.target.value=v;if(mode==='sim')stopSim();save();renderXStaff()});
+function renderItemSec(){renderXStaff();const box=$('#itemSec');if(!box)return;box.innerHTML=itemPanel()}
+$('#itemSec').addEventListener('click',ev=>{if(mode!=='layout')return;
+  const ik=ev.target.dataset.item; if(ik){itemMode=itemMode===ik?null:ik;selItem=null;itemHover=null;renderInfo();renderItemSec();drawItemFx();return}
+  if(ev.target.id==='itemDel'&&selItem){fitems().splice(selItem.i,1);selItem=null;drawZones();return}
+  if(ev.target.id==='itemClr'){fitems().length=0;selItem=null;itemMode=null;drawZones();return}});
+// 效果範圍：選取的器材、擺放中的預覽；範圍可以跨到隔壁區
 let fxLayer=null;
 function drawItemFx(){if(!svg)return;if(!fxLayer||!fxLayer.isConnected)fxLayer=el('g',{'pointer-events':'none'},svg);fxLayer.innerHTML='';if(mode!=='layout')return;
-  const z=zones().find(q=>q.id===selected);if(!z)return;const list=[];
-  if(selItem&&selItem.z===z.id&&(z.items||[])[selItem.i])list.push({it:z.items[selItem.i],ghost:false});
-  if(itemMode&&itemHover){const I=ITEMS[itemMode],it={k:itemMode,x:itemHover.x,y:itemHover.y};if(it.x>=z.x&&it.y>=z.y&&it.x+I.w<=z.x+z.w&&it.y+I.h<=z.y+z.h)list.push({it,ghost:true})}
-  if(itemMode)(z.items||[]).filter(i=>i.k===itemMode).forEach(it=>list.push({it,ghost:false,dim:true}));
+  const list=[],its=fitems();
+  if(selItem&&its[selItem.i])list.push({it:its[selItem.i],ghost:false});
+  if(itemMode&&itemHover){const it={k:itemMode,x:itemHover.x,y:itemHover.y};if(itemSpotOK(it))list.push({it,ghost:true})}
+  if(itemMode)its.filter(i=>i.k===itemMode).forEach(it=>list.push({it,ghost:false,dim:true}));
   for(const {it,ghost,dim} of list){const I=ITEMS[it.k];
-    if(I.r){const W=map().W,cells=new Set();for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++)if(inRange(it,{x,y,w:1,h:1}))cells.add(y*W+x);
-      let d='';cells.forEach(i=>{const x=i%W,y=(i/W)|0;if(!cells.has(i-W))d+=`M${x} ${y}h1`;if(!cells.has(i+W))d+=`M${x} ${y+1}h1`;if(!cells.has(i-1)||x===0)d+=`M${x} ${y}v1`;if(!cells.has(i+1))d+=`M${x+1} ${y}v1`});
+    if(I.r){const m=map(),W=m.W,cells=new Set(),R=Math.ceil(I.r/CELL_M);for(let y=Math.max(0,it.y-R);y<Math.min(m.H,it.y+I.h+R);y++)for(let x=Math.max(0,it.x-R);x<Math.min(W,it.x+I.w+R);x++)if(WALKABLE.has(m.g[y][x])&&inRange(it,{x,y,w:1,h:1}))cells.add(y*W+x);
+      const d=outlinePath(cells,W);
       let f='';cells.forEach(i=>{const x=i%W,y=(i/W)|0;f+=`M${x} ${y}h1v1h-1z`});
       el('path',{d:f,fill:I.color,'fill-opacity':dim?.08:.18,stroke:'none'},fxLayer);el('path',{d,class:'fxline',stroke:I.color,'stroke-opacity':dim?.5:1},fxLayer);
-      if(lastCheck)lastCheck.plan.filter(r=>r.bed&&zoneOfRect(r)===z&&inRange(it,r)).forEach(r=>el('rect',{x:r.x+.12,y:r.y+.12,width:r.w-.24,height:r.h-.24,rx:.2,fill:'none',stroke:I.color,'stroke-width':.16,'stroke-opacity':dim?.5:1},fxLayer))}
+      if(lastCheck)lastCheck.plan.filter(r=>r.bed&&inRange(it,r)).forEach(r=>el('rect',{x:r.x+.12,y:r.y+.12,width:r.w-.24,height:r.h-.24,rx:.2,fill:'none',stroke:I.color,'stroke-width':.16,'stroke-opacity':dim?.5:1},fxLayer))}
     if(ghost)el('rect',{x:it.x+.06,y:it.y+.06,width:I.w-.12,height:I.h-.12,rx:.12,fill:I.color,'fill-opacity':.6,stroke:'#0b1d30','stroke-width':.08},fxLayer);
     else if(!dim)el('rect',{x:it.x-.08,y:it.y-.08,width:I.w+.16,height:I.h+.16,rx:.2,fill:'none',stroke:'var(--hl)','stroke-width':.18},fxLayer)}}
 function itemCells(it){const I=ITEMS[it.k],c=[];for(let v=0;v<I.h;v++)for(let u=0;u<I.w;u++)c.push([it.x+u,it.y+v]);return c}
-function placeItem(z,k,cx,cy){const I=ITEMS[k],it={k,x:cx,y:cy};
-  if(cx<z.x||cy<z.y||cx+I.w>z.x+z.w||cy+I.h>z.y+z.h){toast('要擺在這個區塊裡面');return}
-  const used=new Set((z.items||[]).flatMap(i=>itemCells(i)).map(c=>c.join()));
-  if(itemCells(it).some(c=>used.has(c.join()))){toast('這格已經有東西');return}
-  (z.items=z.items||[]).push(it);selItem=null;drawZones()}   // 擺完不跳出，可以接著擺；點區塊外結束
-function nearItem(pl,k){const z=zoneOfRect(pl.r);if(!z||!z.items)return false;return z.items.some(it=>it.k===k&&inRange(it,pl.r))}
+// 器材擺在任何走得到的地板上（不用在功能區裡）；不能疊在別的器材、牆、樓梯上
+function itemSpotOK(it){const m=map();return itemCells(it).every(([x,y])=>x>=0&&y>=0&&x<m.W&&y<m.H&&WALKABLE.has(m.g[y][x])&&!isStair(m.g[y][x]))&&!fitems().some(o=>o!==it&&itemCells(o).some(([u,v])=>itemCells(it).some(([x,y])=>x===u&&y===v)))}
+function placeItem(k,cx,cy){const it={k,x:cx,y:cy};if(!itemSpotOK(it)){toast('這裡不能擺：要在地板上，也不能疊在別的器材上');return false}
+  fitems().push(it);selItem=null;drawZones();return true}   // 擺完不跳出，可以接著擺
+// 器材效果可以跨區：隔壁區的床在 3 m 內也算（焜哥 2026-11-20）
+function nearItem(pl,k){return fitems().some(it=>it.k===k&&inRange(it,pl.r))}
 
 // ===== 互動 =====
 let drag=null; const floating=document.createElement('div'); floating.className='floating'; floating.hidden=true; document.body.appendChild(floating);
@@ -1022,7 +1073,7 @@ $('#tentBtn').addEventListener('click',()=>{tentMode=!tentMode;tapeMode=false;se
 let toastT; function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,1800)}
 
 // 卡片：按下後移動超過 6px 才開始拖曳；沒移動就是點擊看說明
-$('#cards').addEventListener('pointerdown',ev=>{
+document.querySelector('.palette').addEventListener('pointerdown',ev=>{
   if(mode==='sim') return;
   const card=ev.target.closest('.card'); if(!card) return;
   drag={kind:'pending',func:card.dataset.f,sx:ev.clientX,sy:ev.clientY,pid:ev.pointerId};
@@ -1030,12 +1081,12 @@ $('#cards').addEventListener('pointerdown',ev=>{
 svg.addEventListener('pointerdown',ev=>{
   if(isEditing()){edDown(ev);return}
   if(mode==='sim'){drag={kind:'pan',sx:ev.clientX,sy:ev.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop,moved:false};return}
-  if(!itemMode&&selected!=null){const c=toCell(ev),z=zones().find(q=>q.id===selected),i=z&&c?(z.items||[]).findIndex(it=>itemCells(it).some(([x,y])=>x===c.cx&&y===c.cy)):-1;
-    if(i>=0){selItem={z:z.id,i};renderInfo();drawItemFx();ev.preventDefault();return}}
-  if(selItem){selItem=null;drawItemFx()}
-  if(itemMode){const c=toCell(ev),z=zones().find(q=>q.id===selected);
-    if(z&&c&&c.cx>=z.x&&c.cy>=z.y&&c.cx<z.x+z.w&&c.cy<z.y+z.h){placeItem(z,itemMode,c.cx,c.cy);ev.preventDefault();return}
-    itemMode=null;renderInfo()}  // 點到區塊外就取消，不要把地圖鎖住
+  if(!itemMode){const c=toCell(ev),i=c?fitems().findIndex(it=>itemCells(it).some(([x,y])=>x===c.cx&&y===c.cy)):-1;
+    if(i>=0){selItem={i};renderInfo();drawItemFx();ev.preventDefault();return}}
+  if(selItem){selItem=null;renderInfo();drawItemFx()}
+  if(itemMode){const c=toCell(ev),m=map();
+    if(c&&WALKABLE.has(m.g[c.cy][c.cx])){placeItem(itemMode,c.cx,c.cy);ev.preventDefault();return}
+    itemMode=null;renderInfo()}  // 點到牆外就取消，不要把地圖鎖住
   selTape=null; selTent=null;
   if(tentMode){const c=toCell(ev);if(c){drag={kind:'tent',ax:c.cx,ay:c.cy,sx:ev.clientX,sy:ev.clientY,moved:false};ev.preventDefault()}return}
   if(tapeMode){const c=toCell(ev);if(c){drag={kind:'tape',ax:c.cx,ay:c.cy,sx:ev.clientX,sy:ev.clientY,moved:false};ev.preventDefault()}return}
@@ -1179,9 +1230,6 @@ $('#info').addEventListener('click',ev=>{
   if(ev.target.id==='del'){state.layouts[LK(state.mapId)]=zones().filter(q=>q!==z);selected=null;drawZones();toast('已刪除');return}
   if(ev.target.id==='desel'){selected=null;drawZones();return}
   if(ev.target.id==='rot'){const r={x:z.x,y:z.y,w:z.h,h:z.w};if(canPlace(r,z.funcs,z.id)){z.w=r.w;z.h=r.h;drawJoined()}else toast('旋轉後放不下');return}
-  const ik=ev.target.dataset.item; if(ik){itemMode=itemMode===ik?null:ik;selItem=null;itemHover=null;renderInfo();drawItemFx();return}
-  if(ev.target.id==='itemDel'&&selItem){z.items.splice(selItem.i,1);selItem=null;drawZones();return}
-  if(ev.target.id==='itemClr'){z.items=[];selItem=null;itemMode=null;drawZones();return}
   const rm=ev.target.dataset.rmf; if(rm){z.funcs=z.funcs.filter(f=>f!==rm);drawJoined()}
 });
 $('#info').addEventListener('change',ev=>{if(ev.target.id!=='tentDw')return;const tt=tents().find(t=>t.id===selTent);if(!tt)return;tt.dw=+ev.target.value;tentsChanged()});
@@ -1309,7 +1357,7 @@ const WALKABLE=new Set(['F','D','S','M','B','G','R']);
 const isStair=c=>c==='S'||c==='B';
 // 走得過嗎：牆與患者佔地都不能過；擔架需要 1 m 寬（整個 2×2 空地才算）
 // 患者動線：管制區不能穿越；其他功能區有走道就繞走道（要去的那一區除外）
-const HARD_F=['morgue','store','waste','or'], SOFT_F=['major','mid','minor','obs','iso','triage','pharm','admin','rest','gen','borpTri','pacu'], AVOID=25;
+const HARD_F=['morgue','store','waste','or'], SOFT_F=['major','mid','minor','obs','iso','xray','triage','pharm','admin','rest','gen','borpTri','pacu'], AVOID=25;
 function buildNoGo(){const W=map().W;sim.pzone=new Int16Array(W*map().H);sim.pkind=new Uint8Array(W*map().H);
   zones().forEach(z=>{if(z.funcs.includes('public')||z.funcs.includes('amb'))return;
     const k=z.funcs.every(f=>HARD_F.includes(f))?2:z.funcs.some(f=>HARD_F.includes(f)||SOFT_F.includes(f))?1:0;
@@ -1397,7 +1445,7 @@ function rectFree(r,ok){for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)
 const stepsIn=r=>{const v=sim.d0[r.y*map().W+r.x];return v<0?1e6:v};
 // 試擺一種排法：近入口的先放，會擋住出入口、定點或前面床位的就不放
 function gridTry(rects,needStr,strict){const W=map().W,kept=[],w=sim.rw,s=sim.rs,near=(r,arr)=>around(r).some(([x,y])=>arr[y*W+x]);let score=0;
-  const m=map(),floor=(x,y)=>m.g[y][x]==='F'&&!sim.fp[y*W+x]&&!sim.slotCell[y*W+x];
+  const m=map(),floor=(x,y)=>m.g[y][x]==='F'&&!sim.fp[y*W+x]&&!sim.slotCell[y*W+x]&&!sim.nobed[y*W+x];
   rects=rects.filter(r=>rectFree(r,floor)).sort((p,q)=>stepsIn(p)-stepsIn(q));
   for(const r of rects){markFp(r,1);computeWide();reach(false,w);reach(true,s);
     const ok=near(r,w)&&kept.every(o=>near(o,w))&&(!strict||near(r,s)&&kept.every(o=>near(o,s)))&&sim.exits.every(([x,y])=>w[y*W+x])&&sim.anchors.every(i=>s[i])&&sim.gates.every(l=>l.some(i=>s[i]));
@@ -1407,7 +1455,7 @@ function gridTry(rects,needStr,strict){const W=map().W,kept=[],w=sim.rw,s=sim.rs
 // 重傷區兩個長邊都留 0.5 m，其他區床與床之間隔 0.5 m（靠區塊邊緣那側可以沒有）。這裡只看區內的格子，擔架到不到得了交給 gridTry 檢查
 function packRects(z,major,fixed=[]){   // fixed：先整齊排好的床，固定不動，只在剩下的空間補床（焜哥 2026-11-18）
 const m=map(),W=m.W,D=2*CM,inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,
-  floor=(x,y)=>m.g[y][x]==='F'&&!sim.fp[y*W+x]&&!sim.slotCell[y*W+x],C=[];
+  floor=(x,y)=>m.g[y][x]==='F'&&!sim.fp[y*W+x]&&!sim.slotCell[y*W+x]&&!sim.nobed[y*W+x],C=[];
   for(const [w,h] of [[CM,D],[D,CM]])for(let y=z.y;y+h<=z.y+z.h;y++)for(let x=z.x;x+w<=z.x+z.w;x++){const r={x,y,w,h};if(!rectFree(r,floor))continue;
     const vert=h>w,line=(f,n)=>[...Array(n).keys()].map(f),
       sides=vert?[line(i=>[x-1,y+i],h),line(i=>[x+w,y+i],h)]:[line(i=>[x+i,y-1],w),line(i=>[x+i,y+h],w)],
@@ -1431,7 +1479,7 @@ const m=map(),W=m.W,D=2*CM,inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,
     for(let h=0;h<q.length;h++){const i=q[h],x=i%W,y=(i/W)|0;for(const [u,v] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){if(u<x0||u>x1||v<y0||v>y1)continue;const j=v*W+u;if(!seen[j]&&wd[j]){seen[j]=1;q.push(j)}}}
     return sel.every(c=>around(c.r).some(([u,v])=>u>=x0&&u<=x1&&v>=y0&&v<=y1&&seen[v*W+u]))};
   // 同一區、周圍格子沒變就沿用上次算好的排法（佈置時每改一下就會重算整站）
-  let sig=`${m.id}|${z.x},${z.y},${z.w},${z.h}|${major?1:0}|${fixed.map(key).join(';')}|`;for(let y=Math.max(0,y0-1);y<=Math.min(m.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(W-1,x1+1);x++){const i=y*W+x;sig+=(base(i)?1:0)+(s0[i]?2:0)+(sim.slotCell[i]?4:0)}
+  let sig=`${m.id}|${z.x},${z.y},${z.w},${z.h}|${major?1:0}|${fixed.map(key).join(';')}|`;for(let y=Math.max(0,y0-1);y<=Math.min(m.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(W-1,x1+1);x++){const i=y*W+x;sig+=(base(i)?1:0)+(s0[i]?2:0)+(sim.slotCell[i]?4:0)+(sim.nobed[i]?8:0)}
   if(PACK_CACHE.has(sig))return PACK_CACHE.get(sig);
   if(fx.length&&!access()){PACK_CACHE.set(sig,[]);return []}
   const ok=c=>{if(hit(c.side))return false;c.cells.forEach(k=>occ[k]=1);
@@ -1442,13 +1490,34 @@ const m=map(),W=m.W,D=2*CM,inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,
       sel.push(c);c.cells.forEach(k=>occ[k]=1);used+=c.cells.length;if(access())dfs(j+1);sel.pop();c.cells.forEach(k=>occ[k]=0);used-=c.cells.length;if(nodes>8000)return}};
   dfs(0);const res=sols.map(b=>b.map((c,i)=>({...c.r,band:i,neat:fx.includes(c)})));if(PACK_CACHE.size>300)PACK_CACHE.clear();PACK_CACHE.set(sig,res);return res}
 const PACK_CACHE=new Map();   // 同樣床數的幾種排法都交給 gridTry 挑擔架推得到的
+// 強迫症排法（焜哥 2026-11-20）：把區塊切成一排一排，每排的床同方向、等距、各排對齊；床數不輸混擺時優先用這種
+// 排的種類：V＝床垂直於排（佔 4 格深、2 格寬，床與床隔 1 格）；H＝床順著排（佔 2 格深、4 格長，床與床隔 1 格）；排與排之間至少隔 1 格（床頭或床邊走道）
+function bandRects(z,major){const m=map(),W=m.W,D=2*CM,inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,
+  floor=(x,y)=>inZ(x,y)&&m.g[y][x]==='F'&&!sim.fp[y*W+x]&&!sim.slotCell[y*W+x]&&!sim.nobed[y*W+x],out=[];
+  for(const across of ['y','x']){const S=across==='y'?z.h:z.w,L=across==='y'?z.w:z.h;
+    const mk=(t,u,type)=>{const dA=type==='V'?D:CM,dL=type==='V'?CM:D;return across==='y'?{x:z.x+u,y:z.y+t,w:dL,h:dA}:{x:z.x+t,y:z.y+u,w:dA,h:dL}};
+    const fill=(t,type,off)=>{const dL=type==='V'?CM:D,r=[];for(let u=off;u+dL<=L;u+=dL+1)r.push(mk(t,u,type));return r};
+    const seqs=[];const rec=(t,cur)=>{if(seqs.length>400)return;if(cur.length)seqs.push(cur.slice());
+      for(let tt=t;tt<S;tt++)for(const type of ['V','H']){const d=type==='V'?D:CM;if(tt+d>S)continue;cur.push([tt,type]);rec(tt+d+1,cur);cur.pop()}};
+    rec(0,[]);
+    for(const sq of seqs)for(const off of [0,1,2]){const rs=sq.flatMap(([t,type])=>fill(t,type,off));if(rs.length)out.push({rs,types:new Set(sq.map(q=>q[1])).size,bands:sq.length})}}
+  // 檢查每張床：佔的格子是地板、床邊（長邊）與床頭（短邊）規則同 packRects
+  const ok=rs=>{const occ=new Set();rs.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)occ.add(y*W+x)});
+    return rs.every(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(!floor(x,y))return false;
+      const vert=r.h>r.w,line=(f,n)=>[...Array(n).keys()].map(f),{x,y,w,h}=r,
+        sides=vert?[line(i=>[x-1,y+i],h),line(i=>[x+w,y+i],h)]:[line(i=>[x+i,y-1],w),line(i=>[x+i,y+h],w)],
+        ends=vert?[line(i=>[x+i,y-1],w),line(i=>[x+i,y+h],w)]:[line(i=>[x-1,y+i],h),line(i=>[x+w,y+i],h)],
+        free=e=>e.every(([u,v])=>floor(u,v)&&!occ.has(v*W+u));
+      if(!ends.some(free))return false;const sf=sides.filter(free).length;return major?sf===2:sf>=1})};
+  return out.filter(c=>ok(c.rs)).sort((p,q)=>q.rs.length-p.rs.length||p.types-q.types||p.bands-q.bands)}
 function gridBest(z,bed,needStr){let best=null;
   // 座位能排幾排就排幾排（焜哥 2026-11-18 取消「窄區只排一列」）；擋住出入口、擔架路線的座位由 gridTry 剔除
   const head=bed;
   const grids=[];
   for(const horiz of [true,false])for(const gap of [2,1])for(const lead of [false,true])for(const end of [false,true]){
     const t=gridTry(gridRects(z,bed,horiz,gap,lead,end,head),needStr);grids.push(t);if(!best||t.score>best.score)best=t}
-  if(!bed||z.w*z.h>200)return best;
+  if(!bed)return best;
+  if(z.w*z.h>200)return tidyBest(z,z.funcs.includes('major'),needStr,best);
   // 床位：①先整齊排好，再在剩下的空間補床 ②整區直橫混著擺；床多的贏，一樣多時整齊排的床多的贏（焜哥 2026-11-18）。每張床都要推得到擔架
   const major=z.funcs.includes('major'),
     tidy=t=>t.kept.filter(r=>t.kept.some(o=>o!==r&&(o.w>o.h)===(r.w>r.h)&&(o.x===r.x||o.y===r.y))).length,   // 整齊度：跟別張床同方向、對齊同一排或同一列的床數
@@ -1456,11 +1525,16 @@ function gridBest(z,bed,needStr){let best=null;
   const seen=new Set(),bases=grids.filter(t=>t.kept.length).sort((p,q)=>q.kept.length-p.kept.length).filter(t=>{const k=t.kept.map(r=>r.x+','+r.y+','+r.w).sort().join(';');if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
   for(const g of bases)for(const rs of packRects(z,major,g.kept)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,needStr);if(better(t))best=t;if(t.kept.length===rs.length)break}
   for(const rs of packRects(z,major)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,needStr);if(better(t))best=t;if(t.kept.length===rs.length)break}
+  return tidyBest(z,major,needStr,best)}
+// 整齊的排法床數不少於目前最好的，就換成整齊的
+function tidyBest(z,major,needStr,best){const n=best?best.kept.length:0;let tried=0;
+  for(const c of bandRects(z,major)){if(c.rs.length<n||tried>=40)break;tried++;const t=gridTry(c.rs,needStr,needStr);if(t.kept.length===c.rs.length&&t.kept.length>=n)return t}
   return best}
 function buildPlan(){const W=map().W,zs=zones().filter(z=>z.funcs.some(f=>GRID_F.includes(f))),rank=z=>Math.min(...z.funcs.map(f=>GRID_F.includes(f)?GRID_F.indexOf(f):9));
-  zs.sort((p,q)=>rank(p)-rank(q));
+  // 相同功能緊貼的區塊合併成一區，用合併後的形狀重新排最多床（焜哥 2026-11-20）；外接矩形裡不屬於這一區的格子不能擺床，但可以走
+  const units=groupUnits(zs).sort((p,q)=>rank(p.z)-rank(q.z));
   const placed=[];
-  for(const z of zs){const wantBed=z.funcs.some(isSpace),needStr=z.funcs.some(f=>BED_F.includes(f));
+  for(const {z,L} of units){maskUnit(z,L);const wantBed=z.funcs.some(isSpace),needStr=z.funcs.some(f=>BED_F.includes(f));
     let g=wantBed?gridBest(z,true,needStr):null,bed=wantBed;
     if(!g||!g.kept.length){g=gridBest(z,false,false);bed=false}
     // 離入口近的那排先編號，同一排依序往下
@@ -1468,7 +1542,8 @@ function buildPlan(){const W=map().W,zs=zones().filter(z=>z.funcs.some(f=>GRID_F
     const slots=g.kept.slice().sort((p,q)=>near[p.band]-near[q.band]||p.band-q.band||p.x-q.x||p.y-q.y);
     slots.forEach((r,i)=>{const sp={x:r.x,y:r.y,w:r.w,h:r.h,bed,no:i+1};
       if(!bed)sp.seats=[sp];else{const u=r.w>r.h?{x:r.x+CM,y:r.y}:{x:r.x,y:r.y+CM},pair=[{x:r.x,y:r.y,w:CM,h:CM},{...u,w:CM,h:CM}];sp.seats=pair.sort((p,q)=>stepsIn(q)-stepsIn(p))}
-      markFp(sp,1);placed.push(sp);z.funcs.forEach(f=>{if(GRID_F.includes(f))sim.R[f].plan.push(sp)})})}
+      markFp(sp,1);placed.push(sp);z.funcs.forEach(f=>{if(GRID_F.includes(f))sim.R[f].plan.push(sp)})});
+    sim.nobed.fill(0)}
   placed.forEach(r=>{markFp(r,0);for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sim.planCell[y*W+x]=1});
   computeWide();sim.plan=placed}
 function drawPlan(){(sim.borpBeds||[]).forEach(r=>{el('rect',{x:r.x+.06,y:r.y+.06,width:r.w-.12,height:r.h-.12,rx:.2,class:r.f==='or'?'plan ortable':'plan'},fpLayer);
@@ -1531,7 +1606,10 @@ function zoneCells(z){const c=[];for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x
 function pickCells(cells,n){if(n>=cells.length)return cells.slice();const out=[],step=cells.length/n;for(let i=0;i<n;i++)out.push(cells[Math.floor(i*step+step/2)]);return out}
 function buildResources(){
   const R={}; ['triage','major','mid','minor','obs','iso','pharm','public','morgue','borpTri','or','pacu'].forEach(k=>R[k]={slots:[],queue:[],zones:[],plan:[]});
-  zones().forEach(z=>{const cells=zoneCells(z).filter(([x,y])=>WALKABLE.has(map().g[y][x])),share=z.funcs.length,area=cells.length*PING_PER_CELL/share;
+  // 相同功能緊貼的區塊合併後一起算位子數（焜哥 2026-11-20）
+  groupUnits().forEach(({lead:z,L})=>{const G={m:L};
+    const cells=G.m.flatMap(q=>zoneCells(q)).filter(([x,y])=>WALKABLE.has(map().g[y][x])),share=z.funcs.length,area=cells.length*PING_PER_CELL/share;
+    G.m.forEach(q=>{if(q!==z)q.funcs.forEach(f=>{if(R[f])R[f].zones.push(q)})});
     z.funcs.forEach(f=>{if(!R[f])return;R[f].zones.push(z);
       if(isSpace(f)||f==='public') return;
       let n,cramped=false;
@@ -1543,8 +1621,10 @@ function buildResources(){
 }
 // BORP 三區＋遺體區的床位（焜哥 2026-11-15）：手術台擺在手術室正中央；BORP 檢傷分類區、術後恢復區照 2 坪 1 床排成一排排的床（1×2 m）
 // 只畫床、患者躺在床中間那格；床不當障礙物（跟其他區開場排的床位一樣），所以不影響通道檢查
-function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])&&!sim.fp[y*W+x];sim.borpBeds=[];  // 室外的遺體區擺在空地（G）上
-  ['or','borpTri','pacu','morgue'].forEach(f=>sim.R[f].zones.forEach(z=>{const sl=sim.R[f].slots.filter(s=>s.zone===z.id);if(!sl.length)return;
+function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])&&!sim.fp[y*W+x]&&!sim.nobed[y*W+x];sim.borpBeds=[];  // 室外的遺體區擺在空地（G）上
+  // 相同功能緊貼的區塊合併後一起排床（手術台擺在合併後範圍的正中央）（焜哥 2026-11-20）
+  ['or','borpTri','pacu','morgue'].forEach(f=>groupUnits(sim.R[f].zones).forEach(({z,L})=>{const sl=sim.R[f].slots.filter(s=>L.some(q=>q.id===s.zone));if(!sl.length)return;
+    maskUnit(z,L);
     let rects;
     if(f==='or'){const horiz=z.w>=z.h,bw=horiz?2*CM:CM,bh=horiz?CM:2*CM,cx=z.x+(z.w-bw)/2,cy=z.y+(z.h-bh)/2,c=[];
       for(let y=z.y;y+bh<=z.y+z.h;y++)for(let x=z.x;x+bw<=z.x+z.w;x++)c.push({x,y,w:bw,h:bh,d:Math.hypot(x-cx,y-cy)});
@@ -1557,7 +1637,7 @@ function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])
         const g=gridRects(z,true,horiz,gap,lead,end,true).filter(r=>rectFree(r,ok));if(g.length>best.length)best=g}
       rects=best.sort((p,q)=>stepsIn(p)-stepsIn(q)).slice(0,sl.length)}
     rects.forEach((r,i)=>{const s=sl[i];sim.slotCell[s.y*W+s.x]=0;s.x=r.x+(r.w>>1);s.y=r.y+(r.h>>1);sim.slotCell[s.y*W+s.x]=1;
-      for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sim.planCell[y*W+x]=1;sim.borpBeds.push({...r,f})})}))}
+      for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sim.planCell[y*W+x]=1;sim.borpBeds.push({...r,f})});sim.nobed.fill(0)}))}
 const has=f=>sim.R[f]&&(isSpace(f)||f==='public'?sim.R[f].zones.length>0:sim.R[f].slots.length>0);
 
 // ---- 人員（Sprint 3）----
@@ -1573,7 +1653,10 @@ const BORP_F=['borpTri','or','pacu'], isBorpTask=a=>BORP_F.includes(a.useF)||(a.
 const PORTERS=['vol','sub','admin'], JOBBERS=[...PORTERS,'rad','pharm'], FETCH_F=['major','mid','minor','iso'];
 function makeStaff(){
   const m=map(),[sx,sy]=sim.staffStart,r=mulberry32(99);
-  const base=ROSTER.concat(sim.radOn?[['rad','xray']]:[]);
+  // 加派人力（焜哥 2026-11-20）：醫師、護理師輪流派重傷區／中傷區；替代役、志工輪流派庫房／公共空間
+  const X=state.extra||{},add=[];for(let i=0;i<(X.doc||0);i++)add.push(['doc',i%2?'mid':'major']);for(let i=0;i<(X.nurse||0);i++)add.push(['nurse',i%2?'mid':'major']);
+  for(let i=0;i<(X.vol||0);i++)add.push(i%2?['vol','public']:['sub','store']);
+  const base=ROSTER.concat(sim.radOn?[['rad','xray']]:[],add);
   sim.staff=base.concat(sim.borp?BORP_ROSTER:[]).map(([role,post],i)=>{const n=[{k:'water',t:1200+r()*4800},{k:'toilet',t:2400+r()*9600},{k:'food',t:4800+r()*6000},{k:'water',t:7200+r()*5600}].sort((p,q)=>p.t-q.t);
     const c=[sx+(i%3),sy+(((i%9)/3)|0)],o={id:i,staff:true,role,post,can:CAN[role]||[role],borp:i>=base.length,needs:n,state:'idle',task:null,x:c[0],y:c[1],cx:c[0],cy:c[1],goal:null,goalKind:null,timer:0,blocked:0,follow:null};
     sim.occ[o.cy*m.W+o.cx]+=1; return o});
@@ -1646,7 +1729,10 @@ function dispatch(){
   const ask=sim.agents.filter(a=>!a.gone&&((a.await&&a.await.length)||(a.carry&&!a.carry.crew.length))).sort((p,q)=>pk(p)-pk(q)||p.id-q.id);
   for(const a of ask){
     if(a.carry&&!a.carry.crew.length){const bt=!!(a.surg&&a.slot&&BORP_F.includes(a.slot.f)),free=idleOf(PORTERS).sort((p,q)=>(p.borp===bt?0:1)-(q.borp===bt?0:1));
-      if(free.length>=2){free.slice(0,2).forEach(s=>{a.carry.crew.push(s);a.carry.coming++;send(s,a,'carry')});sim.stats.carries++}}
+      if(free.length>=2){free.slice(0,2).forEach(s=>{a.carry.crew.push(s);a.carry.coming++;send(s,a,'carry')});sim.stats.carries++}
+      // 人手只剩 1 位：身邊有家屬就請家屬幫忙抬另一邊；一定要有 1 位工作人員，不能只有家屬抬（焜哥 2026-11-20）
+      else if(free.length===1){const fm=sim.fams.find(f=>f.p===a&&!f.gone&&f.mode==='follow'&&Math.hypot(f.cx-a.cx,f.cy-a.cy)<=3);
+        if(fm){const s0=free[0];a.carry.crew.push(s0);a.carry.coming++;a.carry.fam=fm;send(s0,a,'carry');sim.stats.carries++;sim.stats.famCarry++}}}
     if(a.await) for(let i=a.await.length-1;i>=0;i--){const all=idleOf(a.await[i]==='dn'?['doc','nurse']:[a.await[i]]),own=all.filter(s=>s.post!=='triage'),tri=all.filter(s=>s.post==='triage'&&triOK(s,a));
       // BORP 的工作先找 BORP 人員；一般的工作先找一般人員，再由空閒的 BORP 人員支援
       const bt=isBorpTask(a),mine=own.filter(s=>s.borp===bt),other=own.filter(s=>s.borp!==bt);
@@ -1680,14 +1766,17 @@ function goNeed(s){const n=s.needs.shift(),W=map().W;s.state='busy';s.task={k:'n
   // 廁所、休息區走不到（例如帳篷門被擋住）就原地解決，不要整站卡死
   if(!t.length||s.field[s.cy*map().W+s.cx]===Infinity){s.goal=null;staffArrived(s)}}
 // 躺床患者處置時，志工或替代役跑一趟藥局、庫備品區再送到床邊；處置做到一半物資還沒到就暫停
-function askFetch(a){if(!a.lying||!FETCH_F.includes(a.useF))return;const stops=[firstZone('pharm'),storeZone()].filter(Boolean);if(!stops.length)return;
+function askFetch(a){if(!a.lying||!FETCH_F.includes(a.useF))return;
+  {const c=sim.cabOf();if(c&&c.n>0){c.n--;sim.stats.cabUse=(sim.stats.cabUse||0)+1;   // 物資櫃有貨：不必派人取物
+    if(c.n<2&&!c.pend&&storeZone()){c.pend=true;sim.jobs.push({k:'restock',cab:c})}return}}
+  const stops=[firstZone('pharm'),storeZone()].filter(Boolean);if(!stops.length)return;
   a.fetchAt=a.timer/2;sim.jobs.unshift({k:'fetch',a,stops})}
 function fetchNext(s){const j=s.task,a=j.a,W=map().W;if(a.gone||a.fetchAt==null){freeStaff(s);return}
   const z=j.stops.shift(),to=(z?around(z):spotOf(a)).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);j.back=!z;
   if(to.length)setGoal(s,to,'staff');else staffArrived(s)}
 function startJob(s,j){s.state='busy';s.task=j;const W=map().W,store=storeZone();
   if(j.k==='fetch'){fetchNext(s);return}
-  if(j.k==='restock'){if(store)setGoal(s,around(store).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');else{j.pending=false;freeStaff(s)}}
+  if(j.k==='restock'){if(store)setGoal(s,around(store).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');else{j.pending=false;if(j.cab)j.cab.pend=false;freeStaff(s)}}
   else setGoal(s,around(firstZone(j.f)).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff')}
 function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='post'){return}
@@ -1697,7 +1786,8 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='calm'){s.timer=t.sec||0;s.onDone=()=>freeStaff(s);return}
   if(t.k==='need'){s.timer=P.needDur[t.n.k];s.onDone=()=>freeStaff(s);return}
   if(t.k==='fetch'){if(t.back){t.a.fetchAt=null;freeStaff(s)}else{s.timer=P.loadTime;s.onDone=()=>fetchNext(s)}return}
-  if(t.k==='restock'&&!t.got){t.got=true;s.timer=P.loadTime;s.onDone=()=>setGoal(s,around(firstZone(t.f)).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');return}
+  if(t.k==='restock'&&!t.got){t.got=true;s.timer=P.loadTime;s.onDone=()=>setGoal(s,around(t.cab?t.cab.z:firstZone(t.f)).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');return}
+  if(t.k==='restock'&&t.cab){t.cab.n=t.cab.max;t.cab.pend=false;freeStaff(s);return}   // 物資櫃一次補滿
   if(t.k==='restock'){sim.stock[t.f]={...P.stock};t.pending=false;sim.pend[t.f+'r']=false;freeStaff(s);return}
   if(t.k==='waste'&&!t.got){t.got=true;const n=sim.bags[t.f];sim.bags[t.f]=0;t.n=n;sim.pend[t.f+'w']=false;
     const z=firstZone('waste'); if(z){setGoal(s,around(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff')}else{sim.stats.wasteLeft+=n;freeStaff(s)} return}
@@ -1712,6 +1802,7 @@ function tickStaff(s,dt){
 function staffGiveUp(s){const t=s.task;s.noWay=0;s.goal=null;if(!t)return;sim.stats.staffBlocked=(sim.stats.staffBlocked||0)+1;
   if(t.k==='need'||t.k==='post'||t.k==='calm'){staffArrived(s);return}
   if(t.k==='fetch'){if(t.back){t.a.fetchAt=null;freeStaff(s)}else fetchNext(s);return}
+  if(t.k==='restock'&&t.cab){t.cab.pend=false;freeStaff(s);return}
   if(t.k==='restock'||t.k==='waste'){sim.pend[t.f+(t.k==='restock'?'r':'w')]=false;freeStaff(s)}}
 function releaseCrew(a){if(a.crew){a.crew.forEach(freeStaff);a.crew=[]}}
 function dropCarry(a){if(!a.carry)return;const W=map().W;a.carry.crew.forEach(s=>{if(s.follow){sim.occ[a.cy*W+a.cx]+=1;s.cx=a.cx;s.cy=a.cy;s.x=a.cx;s.y=a.cy}freeStaff(s)});a.carry=null;a.carried=false}
@@ -1726,6 +1817,48 @@ function takeStock(a,f){const u=useKinds(a,f);if(!u)return true;const st=sim.sto
   for(const k in u)st[k]-=u[k];checkStock(f);return true}
 function addBag(f){if(!(f in sim.bags))return;sim.bags[f]++;if(sim.bags[f]>=P.bagLimit&&!sim.pend[f+'w']&&firstZone('waste')){sim.pend[f+'w']=true;sim.jobs.push({k:'waste',f})}}
 
+
+// ---- 家屬（焜哥 2026-11-20）：每位患者隨機 0–2 位（0 位 40%、1 位 40%、2 位 20%），跟在患者後面走、會佔走道；
+// 重傷區、隔離區、BORP 不能進，改到公共空間坐，沒座位就站在旁邊；患者離站後家屬從出口離開。只列出、不計星
+const NOFAM=['major','iso','borpTri','or','pacu'];
+function addFamily(a){const r=sim.famRnd(),n=a.cat==='b'?0:r<.4?0:r<.8?1:2;
+  for(let k=0;k<n;k++){const f={fam:true,p:a,k,x:a.x,y:a.y,cx:a.cx,cy:a.cy,cat:'g',str:false,lying:false,mode:'follow',spot:null};
+    sim.fams.push(f);sim.occ[f.cy*map().W+f.cx]++;sim.stats.famIn++}
+  a.trail=[[a.cx,a.cy]]}
+function famPut(f,x,y){const W=map().W;sim.occ[f.cy*W+f.cx]--;f.cx=x;f.cy=y;sim.occ[y*W+x]++}
+// 家屬也佔空間：站著的那一格不能擺床、座位，也不能給別人站
+function famMark(f,on){const W=map().W;if(f.sc!=null&&sim.stand[f.sc]===-2)sim.stand[f.sc]=0;f.sc=null;if(!on)return;const i=f.cy*W+f.cx;if(!sim.stand[i]){sim.stand[i]=-2;f.sc=i}}
+function famFree(f){if(!f.spot)return;const sp=f.spot;f.spot=null;if(sp.kind==='seat')release(sp.s);else sim.stand[sp.c[1]*map().W+sp.c[0]]=0}
+function famGoal(f,t){f.goal=t;f.fv=-1}
+function famWalk(f,dt){const m=map(),W=m.W;if(f.fv!==sim.ver){f.field=getField(f.goal,false,true,0);f.fv=sim.ver}
+  const d=f.field,ci=f.cy*W+f.cx;
+  if(Math.abs(f.x-f.cx)<.02&&Math.abs(f.y-f.cy)<.02){if(d[ci]===0)return true;
+    if(d[ci]===Infinity){f.x=f.goal[0][0];f.y=f.goal[0][1];famPut(f,f.goal[0][0],f.goal[0][1]);return true}   // 走不到：直接到位（家屬不卡死整站）
+    let b=null,bv=d[ci];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=f.cx+dx,ny=f.cy+dy;if((!dx&&!dy)||nx<0||ny<0||nx>=W||ny>=m.H)continue;const v=d[ny*W+nx];if(v<bv-1e-6){bv=v;b=[nx,ny]}}
+    if(!b)return true;famPut(f,b[0],b[1])}
+  famStep(f,f.cx,f.cy,dt);return false}
+function famStep(f,tx,ty,dt){const dx=tx-f.x,dy=ty-f.y,dist=Math.hypot(dx,dy),st=P.walk*1.2*dt;if(dist<=st){f.x=tx;f.y=ty}else{f.x+=dx/dist*st;f.y+=dy/dist*st}}
+function famSeat(f){const pub=has('public')&&sim.R.public;
+  const seat=pub&&fit(f,'public',true);
+  if(seat){commit(seat);f.spot={kind:'seat',s:seat};famGoal(f,around(seat.r));return}
+  sim.stats.famStand++;const c=nearFree(pub?pub.zones:[],false)||nearFree(sim.R.triage&&sim.R.triage.zones.length?sim.R.triage.zones:[],false);
+  if(c){sim.stand[c[1]*map().W+c[0]]=-1;f.spot={kind:'stand',c};famGoal(f,[c])}else famGoal(f,[map().arrive])}
+function tickFam(f,dt){const a=f.p,W=map().W;
+  famMark(f,f.mode==='follow'||f.mode==='back');
+  if(f.mode==='out'){if(famWalk(f,dt)){f.gone=true;famMark(f,false);sim.occ[f.cy*W+f.cx]--;if(f.node){f.node.remove();f.node=null}}return}
+  if(a.gone){famFree(f);f.mode='out';famGoal(f,sim.exits);return}
+  const away=a.slot&&NOFAM.includes(a.slot.f);
+  if(away){if(f.mode!=='wait'){f.mode='wait';sim.stats.famSent++;famSeat(f)}
+    if(famWalk(f,dt)&&f.spot&&f.spot.kind==='seat'&&!f.sat){f.sat=true;const r=f.spot.s.r;f.x=r.x+r.w/2-.5;f.y=r.y+r.h/2-.5}return}
+  if(f.mode==='wait'){famFree(f);f.sat=false;f.mode='back';f.bv=-1}
+  if(f.mode==='back'){if(f.bv!==sim.ver||!f.goal){const c=around({x:a.cx-1,y:a.cy-1,w:3,h:3}).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);famGoal(f,c.length?c:[[a.cx,a.cy]]);f.bv=sim.ver}
+    if(Math.hypot(f.cx-a.cx,f.cy-a.cy)<=2.5||famWalk(f,dt)){f.mode='follow';a.trail=[[f.cx,f.cy],[a.cx,a.cy]]}return}
+  // 跟著走：沿患者走過的格子，第 1 位落後 1 格、第 2 位落後 2 格
+  const t=a.trail,c=t[Math.max(0,t.length-2-f.k)];
+  if(c[0]!==f.cx||c[1]!==f.cy){if(Math.abs(f.x-f.cx)<.02&&Math.abs(f.y-f.cy)<.02)famPut(f,c[0],c[1])}
+  famStep(f,f.cx,f.cy,dt)}
+function trackTrail(a){if(!a.trail)return;const t=a.trail,l=t[t.length-1];if(l[0]!==a.cx||l[1]!==a.cy){if(a.inFp)return;t.push([a.cx,a.cy]);if(t.length>4)t.shift()}}
+
 // ---- 患者流程 ----
 function spawn(s){
   const m=map(); let start=m.arrive;
@@ -1733,7 +1866,7 @@ function spawn(s){
   if(s.str&&amb) start=[amb.x+Math.floor(amb.w/2),amb.y+Math.floor(amb.h/2)];
   const a={id:sim.nextId++,cat:s.cat,str:s.str,lying:s.lying,mci:!!s.mci,ev:!!s.ev,worsen:!!s.worsen,surg:!!s.surg&&sim.borp,x:start[0],y:start[1],cx:start[0],cy:start[1],triaged:false,
     goal:null,goalKind:null,timer:0,svc:null,slot:null,spot:null,waitFor:null,waitSince:null,waitTotal:0,blocked:0,stuck:false,gone:false,next:null};
-  a.t0=sim.t;sim.agents.push(a); sim.occ[a.cy*m.W+a.cx]+=a.str?2:1; sim.stats.arrived++;
+  a.t0=sim.t;sim.agents.push(a); sim.occ[a.cy*m.W+a.cx]+=a.str?2:1; sim.stats.arrived++; addFamily(a);
   if(has('triage')) want(a,'triage'); else {a.triaged=true; route(a)}
 }
 function svcTime(a,f,slot){
@@ -1746,7 +1879,7 @@ function svcTime(a,f,slot){
   else if(BORP_F.includes(f)) t=P.t[f];
   if(f==='or'&&slot){const z=zones().find(q=>q.id===slot.zone);if(z&&!orSink(z))t+=P.noSinkAdd}
   let k=slot&&slot.cramped?P.crampedMul:1;
-  if(slot&&slot.rect&&isTreat(f)){if(nearItem(slot,'cart'))k*=.9;if(a.cat==='r'&&nearItem(slot,'drug'))k*=.95}
+  if(slot&&slot.rect&&isTreat(f)){if(nearItem(slot,'cart'))k*=.9;if(nearItem(slot,'light'))k*=.9;if(nearItem(slot,'fan'))k*=.95;if(a.cat==='r'&&nearItem(slot,'drug'))k*=.8}   // 設備效果（焜哥 2026-11-20）
   if(sim.dark.size){const z=slot&&(slot.rect?zoneOfRect(slot.r):zones().find(q=>q.id===slot.zone));if(z&&sim.dark.has(z.id))k*=P.darkMul}
   return t*k;
 }
@@ -1802,6 +1935,10 @@ function freeSpot(a){
 function nearFree(zs,str){
   const m=map(),W=m.W,seen=new Uint8Array(W*m.H),q=[];
   zs.forEach(z=>zoneCells(z).forEach(([x,y])=>{seen[y*W+x]=1;q.push([x,y])}));
+  // 先在區塊裡面找空格（避開檢傷位、座位、床、走道），裡面站滿了才往外排（焜哥 2026-11-20）
+  {const ok=j=>{const x=j%W,y=(j/W)|0;return WALKABLE.has(m.g[y][x])&&!isStair(m.g[y][x])&&!sim.fp[j]&&!sim.stand[j]&&!sim.slotCell[j]&&!sim.planCell[j]&&!sim.aisle[j]&&!sim.occ[j]&&(!str||sim.wide[j])&&![j-1,j+1,j-W,j+W].some(k=>sim.slotCell[k])};
+   const nb=j=>[j-1,j+1,j-W,j+W].filter(k=>k>=0&&k<W*m.H&&sim.walk[k]&&!sim.fp[k]).length;
+   const c=q.map(([x,y])=>y*W+x).filter(ok).sort((p,r)=>nb(r)-nb(p)||p-r)[0];if(c!=null)return [c%W,(c/W)|0]}
   for(let i=0;i<q.length&&i<20000;i++){const [x,y]=q[i];
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=m.H)continue;const j=ny*W+nx;if(seen[j])continue;seen[j]=1;
       if(!WALKABLE.has(m.g[ny][nx])||isStair(m.g[ny][nx])||sim.fp[j])continue;
@@ -1990,7 +2127,7 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
   if(sim.evKey&&!sim.evFired&&sim.t>=EV_T) fireEvent();
-  const rate=sim.t<(sim.outUntil||0)&&!firstZone('gen')?1/OUT_MUL:1;
+  const rate=sim.t<(sim.outUntil||0)&&!firstZone('gen')?1/OUT_MUL:1;   // 停電：沒有發電機時處置變慢
   const W=map().W;
   for(const a of sim.agents){ if(a.gone) continue;
     if(a.goal){if(a.str&&!a.carried){askCarry(a);continue} moveAgent(a,dt);continue}
@@ -2002,12 +2139,16 @@ function tick(dt){
     if(a.noStock!=null){const late=sim.t-a.noStock>=P.improvise;if(!late&&!takeStock(a,a.useF))continue;sim.stats.supplyDelay+=Math.min(sim.t-a.noStock,P.improvise);a.noStock=null}
     if(a.fetchAt!=null&&a.svc!=='xray'&&a.timer<=a.fetchAt){sim.stats.supplyDelay+=dt;continue}
     if(a.xrAt!=null&&a.timer>0&&a.timer<=a.xrAt){goXray(a);continue}
-    if(a.timer>0){a.timer-=dt*rate;if(a.svc==='xray'&&!sim.radOn)sim.stats.xrDoc+=dt*rate;
+    if(a.timer>0){const rt=rate<1&&a.slot&&a.slot.s.rect&&nearItem(a.slot.s,'light')?1:rate;   // 停電時照明燈光範圍內的床照常處置
+      a.timer-=dt*rt;if(a.svc==='xray'&&!sim.radOn)sim.stats.xrDoc+=dt*rt;
       if(a.crewUntil!=null&&a.timer<=a.crewUntil){releaseCrew(a);a.crewUntil=null}
       if(a.timer<=0){a.timer=0;releaseCrew(a);done(a)}}
   }
+  for(const a of sim.agents) if(!a.gone) trackTrail(a);
+  for(const f of sim.fams) if(!f.gone) tickFam(f,dt);
   for(const s of sim.staff) tickStaff(s,dt);
   dispatch();
+  {const n=sim.fams.filter(f=>!f.gone&&f.mode==='wait').length;if(n>sim.stats.famPeak)sim.stats.famPeak=n}
   if(sim.t>=sim.nextScan){sim.nextScan=sim.t+15;scanAlerts()}
   sim.t+=dt;
 }
@@ -2024,6 +2165,7 @@ function scanAlerts(){
   if(dn.length)hit('wdoc','warn',dn.length,`${dn.length} 名輕、中症等醫師超過 10 分`,'醫師都在處置重症，輕症要先安撫、定時回頭評估',dn[0].useF);
   const rn=live.filter(a=>a.cat==='r'&&need(a,'nurse')&&!need(a,'doc')&&sim.t-a.ss>120);
   if(rn.length)hit('rnur','bad',rn.length,`${rn.length} 名重症在等護理師`,'床邊護理人力不足，留意檢傷以外的調度','major');
+  if(sim.t<(sim.outUntil||0)&&!firstZone('gen'))hit('out','bad',1,'停電中，處置變慢','發電機放室外並接到醫療區（指引附件五）','major');
   const cs=live.filter(a=>a.cs!=null&&sim.t-a.cs>180);
   if(cs.length)hit('carry','bad',cs.length,`${cs.length} 名擔架患者等人抬，最久 ${old(Math.max(...cs.map(a=>sim.t-a.cs)))} 分`,'擔架一趟要 2 人；救護車區、檢傷、重傷區靠近一點，每趟就短','amb');
   const nw=live.filter(a=>a.noWay&&sim.t-a.noWay>60);
@@ -2045,7 +2187,6 @@ function scanAlerts(){
   const ns=live.filter(a=>a.noStock!=null&&!a.await);
   if(ns.length)hit('stock','bad',ns.length,`${FNAME[ns[0].useF]||ns[0].useF}物資斷貨，${ns.length} 位處置受影響`,'庫備品區放近一點，補貨才跟得上（指引 p.14–15）',ns[0].useF);
   if(sim.jobs.length>=3)hit('jobs','warn',sim.jobs.length,`後勤待辦 ${sim.jobs.length} 件`,'志工、替代役都在抬擔架，補貨、清運、領物資只能排隊','store');
-  if(sim.t<(sim.outUntil||0)&&!firstZone('gen'))hit('out','bad',1,'停電中，處置變慢','發電機放室外並接到醫療區（指引附件五）','major');
   const c=sim.stats;
   const fresh=k=>{const n=c[k];if(n>(sim.seen[k]||0)){sim.seen[k]=n;return true}return false};
   if(fresh('crossIso'))hit('xiso','warn',c.crossIso,`疑似傳染患者穿過公共空間 ${c.crossIso} 次`,'隔離區靠近入口，動線不經公共空間（指引 p.14）','iso');
@@ -2053,7 +2194,7 @@ function scanAlerts(){
   if(fresh('crossWaste'))hit('xwaste','warn',c.crossWaste,`廢棄物穿過公共空間或診療區 ${c.crossWaste} 次`,'廢棄物走獨立路線（指引 p.15）','waste');
   drawAlerts()}
 const liveAlerts=()=>[...sim.alerts.values()].filter(o=>sim.t-o.last<=ALERT_HOLD).sort((p,q)=>(p.level==='bad'?0:1)-(q.level==='bad'?0:1)||p.first-q.first);
-const ALERT_TAG={rdoc:'等醫師',wdoc:'等醫師',rnur:'等護理師',carry:'等人抬',noway:'路被擋住',qmajor:'沒有空床',qmid:'沒有空床',qminor:'沒有空位',qobs:'留觀客滿',qiso:'隔離客滿',qor:'等手術',qborpTri:'BORP 客滿',qtriage:'檢傷排隊',qpharm:'藥局排隊',stand:'座位不夠',fetch:'等物資',stock:'斷貨',jobs:'後勤塞車',out:'停電',xiso:'傳染交叉',xbody:'遺體交叉',xwaste:'廢棄物交叉'};
+const ALERT_TAG={rdoc:'等醫師',wdoc:'等醫師',rnur:'等護理師',carry:'等人抬',noway:'路被擋住',qmajor:'沒有空床',qmid:'沒有空床',qminor:'沒有空位',qobs:'留觀客滿',qiso:'隔離客滿',qor:'等手術',qborpTri:'BORP 客滿',qtriage:'檢傷排隊',qpharm:'藥局排隊',stand:'座位不夠',out:'停電',fetch:'等物資',stock:'斷貨',jobs:'後勤塞車',xiso:'傳染交叉',xbody:'遺體交叉',xwaste:'廢棄物交叉'};
 function drawAlerts(){alertLayer.innerHTML='';const by=new Map(),m=map(),fs=1.2;
   liveAlerts().forEach(o=>{const z=firstZone(o.f)||zones().find(q=>q.funcs.some(isTreat));if(!z)return;if(!by.has(z.id))by.set(z.id,{z,l:[]});by.get(z.id).l.push(o)});
   by.forEach(({z,l})=>{const col=l[0].level==='bad'?'var(--bad)':'var(--hl)',x=z.x+z.w-.6,y=z.y+.6;
@@ -2075,25 +2216,37 @@ function alertLog(){const l=[...sim.alerts.values()].sort((p,q)=>p.first-q.first
   return `<ul class="alerts">${l.map(o=>`<li class="${o.level}"><b>${clock(o.first)}–${clock(o.last)}　${o.peakText}</b><span>${o.tip}</span></li>`).join('')}</ul>`}
 
 // ---- 繪製 ----
+// 碰撞體積（焜哥 2026-11-20）：每格 0.5 m 最多 2 人（擔架算 2）、塞 3 秒可硬擠過去，規則不變；
+// 畫面上一格只有 1 人就畫滿一格，2 人左右各半格，硬擠時 4 人各四分之一格，人與人不重疊；擔架順著行進方向畫，2 位抬的人在頭尾
 function drawAgents(){
-  for(const a of sim.agents){ if(a.gone) continue;
+  const items=[],put=(o,x,y)=>items.push({o,x,y});
+  for(const a of sim.agents){if(a.gone)continue;
     if(!a.node){a.node=el('g',{class:'agent'},agentLayer);
       if(a.str) el('rect',{x:-.76,y:-.43,width:1.52,height:.86,rx:.2},a.node); else el('circle',{r:.54},a.node);}
     const col=!a.triaged?'#f4f8ff':(a.stage==='body'?CAT.b.color:CAT[a.exposure?'i':a.cat].color);
-    const sh=a.node.firstChild; sh.setAttribute('fill',col); sh.setAttribute('stroke',a.stage==='body'?'#fff':'#0b1d30');
-    a.node.setAttribute('transform',`translate(${(a.x+.5).toFixed(3)},${(a.y+.5).toFixed(3)})`);
-    a.node.classList.toggle('waiting',(a.waitFor!=null||!!a.await||a.noStock!=null)&&!a.goal);
-  }
-  // 人員重疊時在畫面上錯開（只影響顯示）：走動的人照原位，停著的人找旁邊沒人的地方
-  const drawn=sim.staff.filter(s=>s.goal).map(s=>{s.dx=s.dy=0;return s});
-  sim.staff.filter(s=>!s.goal).forEach(s=>{const hit=(u,v)=>drawn.some(o=>Math.abs(o.x+o.dx-s.x-u)<1.3&&Math.abs(o.y+o.dy-s.y-v)<1.3);
-    [s.dx,s.dy]=[[0,0],[1.7,0],[-1.7,0],[0,1.7],[0,-1.7],[1.7,1.7],[-1.7,1.7],[1.7,-1.7],[-1.7,-1.7]].find(([u,v])=>!hit(u,v))||[0,0];drawn.push(s)});
-  for(const s of sim.staff){
-    if(!s.node){s.node=el('g',{class:'staff'},agentLayer);const R=ROLES[s.role];el('rect',{x:-.8,y:-.8,width:1.6,height:1.6,rx:.3,fill:R.color,stroke:'#0b1d30','stroke-width':.14},s.node);
-      const t=el('text',{x:0,y:.5,'text-anchor':'middle','font-size':'1.3px','font-weight':700,fill:'#0b1d30','font-family':'var(--f-body)'},s.node);t.textContent=R.ch}
-    s.node.setAttribute('transform',`translate(${(s.x+.5+s.dx).toFixed(3)},${(s.y+.5+s.dy).toFixed(3)})`);
-    s.node.style.opacity=s.task&&s.task.k==='need'?.45:1;
-  }
+    const stk=a.stage==='body'?'#fff':'#0b1d30',wt=(a.waitFor!=null||!!a.await||a.noStock!=null)&&!a.goal;   // 顏色、等候狀態有變才寫入畫面
+    if(a._col!==col+stk){const sh=a.node.firstChild;sh.setAttribute('fill',col);sh.setAttribute('stroke',stk);a._col=col+stk}
+    if(a._wt!==wt){a.node.classList.toggle('waiting',wt);a._wt=wt}
+    if(a.str){const dx=a.cx-a.x,dy=a.cy-a.y;if(Math.hypot(dx,dy)>.05)a.hd=Math.abs(dx)>=Math.abs(dy)?0:90;
+      a.node.setAttribute('transform',`translate(${(a.x+.5).toFixed(3)},${(a.y+.5).toFixed(3)}) rotate(${a.hd||0})`);
+      if(a.carried&&a.carry){const v=a.hd===90?[0,1]:[1,0],ends=[-1,1];a.carry.crew.forEach((st,i)=>{st.pos=[a.x+v[0]*ends[i]*1.25,a.y+v[1]*ends[i]*1.25]});
+        if(a.carry.fam&&a.carry.crew.length===1)a.carry.fam.pos=[a.x+v[0]*1.25,a.y+v[1]*1.25]}
+      continue}
+    put(a,a.x,a.y)}
+  for(const f of sim.fams){if(f.gone)continue;
+    if(!f.node){f.node=el('g',{class:'fam'},agentLayer);el('circle',{r:.4,fill:'#b8c2cc',stroke:'#0b1d30','stroke-width':.1},f.node)}
+    if(f.pos){f.node.setAttribute('transform',`translate(${(f.pos[0]+.5).toFixed(3)},${(f.pos[1]+.5).toFixed(3)})`);f.pos=null;continue}
+    put(f,f.x,f.y)}
+  for(const st of sim.staff){
+    if(!st.node){st.node=el('g',{class:'staff'},agentLayer);const R=ROLES[st.role];el('rect',{x:-.8,y:-.8,width:1.6,height:1.6,rx:.3,fill:R.color,stroke:'#0b1d30','stroke-width':.14},st.node);
+      const t=el('text',{x:0,y:.5,'text-anchor':'middle','font-size':'1.3px','font-weight':700,fill:'#0b1d30','font-family':'var(--f-body)'},st.node);t.textContent=ROLES[st.role].ch}
+    st.node.style.opacity=st.task&&st.task.k==='need'?.45:1;
+    if(st.follow&&st.pos){st.node.setAttribute('transform',`translate(${(st.pos[0]+.5).toFixed(3)},${(st.pos[1]+.5).toFixed(3)})`);st.pos=null;continue}
+    put(st,st.x,st.y)}
+  const g=new Map();items.forEach(it=>{const k=Math.round(it.x)+','+Math.round(it.y);if(!g.has(k))g.set(k,[]);g.get(k).push(it)});
+  const OFF={1:[[0,0]],2:[[-.55,0],[.55,0]]},Q=[[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]];
+  g.forEach(l=>{l.sort((p,q)=>(p.o.id??0)-(q.o.id??0));const n=l.length,k=1,off=OFF[n]||Q;
+    l.forEach((it,i)=>{const [u,v]=off[i%off.length];it.o.node.setAttribute('transform',`translate(${(it.x+.5+u).toFixed(3)},${(it.y+.5+v).toFixed(3)}) scale(${k})`)})});
 }
 // 動線圖：每一段路走過幾人次，線越粗走過越多；患者橘紅、工作人員青紫（略偏移，才不會疊在一起）
 // 動線分類（焜哥 2026-11-09）：患者依類別、人員依職類、垃圾處置分開記錄
@@ -2133,7 +2286,7 @@ function layoutCheck(){const keep=sim,out={items:[],cap:[],plan:[],borp:[]};
   try{buildWorld();const m=map(),W=m.W,add=(lvl,text,z,ref)=>out.items.push({lvl,text,ref:ref||'',z:z?z.id:null});
     const grp=zoneGroups(),seen=new Set(),UNIT={triage:'個檢傷位',pharm:'個領藥窗口',morgue:'床',borpTri:'床',or:'台手術台',pacu:'床'};
     zones().forEach(z=>{const G=grp.get(z.id);if(seen.has(G.lead.id))return;seen.add(G.lead.id);
-      const name=zoneLabel(G.lead).join('＋'),inG=sp=>G.m.some(q=>sp.x>=q.x&&sp.y>=q.y&&sp.x+sp.w<=q.x+q.w&&sp.y+sp.h<=q.y+q.h),parts=[];let zero=false;
+      const name=zoneLabel(G.lead).join('＋'),inG=sp=>G.m.some(q=>sp.x>=q.x&&sp.y>=q.y&&sp.x<q.x+q.w&&sp.y<q.y+q.h),parts=[];let zero=false;
       if(z.funcs.some(f=>GRID_F.includes(f))){const pl=sim.plan.filter(inG),beds=pl.filter(p=>p.bed).length,seats=pl.filter(p=>!p.bed).reduce((n,p)=>n+p.seats.length,0);
         if(beds)parts.push(`${beds} 床`);if(seats)parts.push(`${seats} 個座位`);if(!beds&&!seats)zero=true;
         else if(!beds&&z.funcs.some(f=>BED_F.includes(f)))add('warn',`${name}只排得下座位，躺床的患者進不來`,G.lead,'一張床 1 × 2 m，兩側與床頭各要留 0.5 m')}
@@ -2171,15 +2324,16 @@ function checkHTML(zid){if(!lastCheck)return '';const G=zid!=null?zoneGroups().g
 // 建立模擬世界到排好床位為止；開始模擬與佈置檢查共用
 function buildWorld(){
   const m=map();
-  sim={t:0,speed:2,borp:!!state.borp,xrRnd:mulberry32(31),xrUser:null,xrFree:0,orUsed:0,alerts:new Map(),seen:{},nextScan:0,running:true,ended:false,nextId:1,agents:[],sched:makeSchedule(),fields:new Map(),rnd:mulberry32(7),
+  sim={t:0,speed:2,borp:!!state.borp,xrRnd:mulberry32(31),xrUser:null,xrFree:0,orUsed:0,alerts:new Map(),seen:{},nextScan:0,running:true,ended:false,nextId:1,agents:[],fams:[],famRnd:mulberry32(53),sched:makeSchedule(),fields:new Map(),rnd:mulberry32(7),
     occ:new Int16Array(m.W*m.H),stand:new Int32Array(m.W*m.H),routes:new Map(),staffRoutes:new Map(),lineR:new Map(),lines:new Set(),block:new Float32Array(m.W*m.H),
-    stats:{arrived:0,triaged:0,treated:0,supported:0,discharged:0,transferred:0,deteriorated:0,xrDone:0,xrSkip:0,xrDoc:0,xrWait:0,stuck:0,shifted:0,squeezed:0,tempSite:0,noWayOut:0,noTreat:0,patientWalk:0,staffWalk:0,preempted:0,triHelp:0,triHandoff:0,triLeave:0,borpRecall:0,surgStart:0,surgDone:0,surgOut:0,orAt:null,cross:0,crossIso:0,crossBody:0,crossWaste:0,carries:0,stockouts:0,supplyDelay:0,wasteDone:0,wasteLeft:0,waits:[]},showPat:false,showStaff:false};
+    stats:{arrived:0,triaged:0,treated:0,supported:0,discharged:0,transferred:0,deteriorated:0,xrDone:0,xrSkip:0,xrDoc:0,xrWait:0,stuck:0,shifted:0,squeezed:0,tempSite:0,noWayOut:0,noTreat:0,patientWalk:0,staffWalk:0,preempted:0,triHelp:0,triHandoff:0,triLeave:0,borpRecall:0,surgStart:0,surgDone:0,surgOut:0,orAt:null,cross:0,crossIso:0,crossBody:0,crossWaste:0,carries:0,stockouts:0,supplyDelay:0,wasteDone:0,wasteLeft:0,famIn:0,famSent:0,famStand:0,famPeak:0,famCarry:0,waits:[]},showPat:false,showStaff:false};
   sim.R=buildResources();
-  const N=m.W*m.H,W=m.W; Object.assign(sim,{tape:new Uint8Array(N),fp:new Uint8Array(N),aisle:new Uint8Array(N),wide:new Uint8Array(N),walk:new Uint8Array(N),slotCell:new Uint8Array(N),planCell:new Uint8Array(N),rw:new Uint8Array(N),rs:new Uint8Array(N),d0:new Int32Array(N),bq:new Int32Array(N),placed:new Set(),keep:new Uint8Array(N),wideL:null,noFit:{},ver:0,serving:false,again:false});
+  const N=m.W*m.H,W=m.W; Object.assign(sim,{tape:new Uint8Array(N),fp:new Uint8Array(N),aisle:new Uint8Array(N),wide:new Uint8Array(N),walk:new Uint8Array(N),slotCell:new Uint8Array(N),planCell:new Uint8Array(N),rw:new Uint8Array(N),rs:new Uint8Array(N),d0:new Int32Array(N),bq:new Int32Array(N),placed:new Set(),keep:new Uint8Array(N),nobed:new Uint8Array(N),wideL:null,noFit:{},ver:0,serving:false,again:false});
   for(let i=0;i<N;i++) sim.walk[i]=WALKABLE.has(m.g[(i/W)|0][i%W])?1:0;
-  zones().forEach(z=>(z.items||[]).forEach(it=>itemCells(it).forEach(([x,y])=>{sim.walk[y*W+x]=0;sim.fp[y*W+x]=1})));
+  fitems().forEach(it=>itemCells(it).forEach(([x,y])=>{sim.walk[y*W+x]=0;sim.fp[y*W+x]=1}));
   // X 光機旁邊站得到的格子；有才啟用照 X 光
   sim.xrCells=[];for(let y=1;y<m.H-1;y++)for(let x=1;x<m.W-1;x++)if(m.g[y][x]==='F'&&sim.walk[y*W+x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>m.g[y+v][x+u]==='X'))sim.xrCells.push([x,y]);
+  zones().filter(z=>z.funcs.includes('xray')).forEach(z=>zoneCells(z).forEach(([x,y])=>{if(sim.walk[y*W+x]&&!sim.fp[y*W+x]&&m.g[y][x]==='F')sim.xrCells.push([x,y])}));   // X 光室卡片（焜哥 2026-11-20）
   sim.xr=sim.xrCells.length>0;sim.radOn=sim.xr&&!!state.rad;
   for(const k in sim.R) sim.R[k].slots.forEach(s=>sim.slotCell[s.y*W+s.x]=1);
   computeWide();
@@ -2207,7 +2361,9 @@ function startSim(){
   sim.toilets=[];for(let y=1;y<m.H-1;y++)for(let x=1;x<m.W-1;x++)if('FGR'.includes(m.g[y][x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>m.g[y+v][x+u]==='T'))sim.toilets.push([x,y]);
   sim.staffStart=m.staffStart||autoStaffStart(m);
   sim.evKey=evPick();sim.evFired=false;sim.evMsg='';sim.extra=0;sim.outUntil=0;sim.noAmb=false;sim.storeLost=false;
-  sim.jobs=[];sim.pend={};sim.stock={};['major','mid','minor','obs'].forEach(f=>{const z=firstZone(f),nc=z?(z.items||[]).filter(i=>i.k==='cabinet').length:0;sim.stock[f]=Object.fromEntries(Object.keys(P.stock).map(k=>[k,Math.ceil(P.stock[k]*(1+.5*nc))]))});sim.bags={major:0,mid:0,minor:0,obs:0,iso:0};
+  sim.jobs=[];sim.pend={};sim.stock={};['major','mid','minor','obs'].forEach(f=>{sim.stock[f]=Object.fromEntries(Object.keys(P.stock).map(k=>[k,P.stock[k]]))});
+  // 物資櫃：每個存 5 人份，整個站共用、不管擺在哪（焜哥 2026-11-20）；補貨時工作人員從庫房拿到第一個櫃子旁
+  {const cs=fitems().filter(i=>i.k==='cabinet');const c=cs.length?{n:5*cs.length,max:5*cs.length,pend:false,z:itemRect(cs[0])}:null;sim.cabOf=()=>c}sim.bags={major:0,mid:0,minor:0,obs:0,iso:0};
   agentLayer.innerHTML=''; alertLayer.innerHTML=''; heatLayer.innerHTML=''; fpLayer.innerHTML=''; drawPlan();
   sim.total=sim.sched.length;
   sim.zbit=new Uint8Array(N);zones().forEach(z=>{const b=(z.funcs.includes('public')?1:0)|(z.funcs.some(isTreat)?2:0);if(b)zoneCells(z).forEach(([x,y])=>sim.zbit[y*W+x]|=b)});
@@ -2241,7 +2397,7 @@ function renderSimBar(){
     <button class="tbtn" type="button" data-sim="back">回到佈置</button>`;
 }
 function queueLen(f){return sim.R[f]?sim.R[f].queue.filter(a=>!a.gone).length:0}
-// ---- 事件卡（Sprint 6）：第二輪抽一張，第 100 分鐘發生 ----
+// ---- 事件卡（Sprint 6）：選了就在第 100 分鐘發生 ----
 const EV_T=6000, OUT_MUL=1.5;
 function tie(s,sec){s.state='busy';s.task={k:'calm'};s.goal=null;s.timer=sec;s.onDone=()=>freeStaff(s)}
 // 被拉去處理事件的人走到現場再開始算時間（焜哥 2026-11-18：事件後果要看得到）
@@ -2263,11 +2419,11 @@ const EVENTS={
       return `15 人中已到 ${arr} 人，處置完離站 ${out} 人，還在站內 ${arr-out} 人（其中紅色 ${inR} 人）；這批人等最久 ${mx} 分。`};
     return '15 名傷患（紅 3、黃 4、綠 8）在 10 分鐘內陸續抵達'}},
   infect:{name:'疑似傳染病患 2 名',ref:'指引 p.14：隔離動線與穿脫防護裝備',run(){addP([['i',0],['i',0]]);return '2 名疑似傳染患者進站'}},
-  outage:{name:'停電 30 分鐘',ref:'指引附件五',run(){sim.outUntil=sim.t+1800;return firstZone('gen')?'發電機接手，處置不受影響':'沒有發電機，30 分鐘內處置時間 ×1.5'}},
   noamb:{name:'救護車 2 小時到不了',ref:'指引 p.13：留觀區延長照護',run(){sim.noAmb=true;return '重症無法轉出，留觀床被長期占用'}},
   death:{name:'一名死亡、家屬在場',ref:'指引 p.16：遺體動線',run(){addP([['b',1]]);const [x,y]=map().arrive;evMark({x,y,text:'家屬在場',col:'var(--hl)'});sim.evBase={cross:sim.stats.crossBody};
     sim.evLoss=()=>!firstZone('morgue')?'沒有遺體區，遺體只能留在檢傷區，家屬一直看得到。':sim.stats.crossBody>sim.evBase.cross?'遺體經過公共空間被家屬看見，家屬情緒失控，志工被拉去安撫 5 分鐘。':'遺體動線避開了公共空間，家屬情緒穩定。';
     return '遺體要送往罹難遺體管理區，路線會被家屬看見'}},
+  outage:{name:'停電 90 分鐘',ref:'指引附件五',run(){sim.outUntil=sim.t+5400;return firstZone('gen')?'發電機接手，處置不受影響':'沒有發電機，90 分鐘內處置時間 ×1.5（照明燈光範圍內的床不受影響）'}},   // 11-20 焜哥要求恢復
   nurse:{name:'一名護理師受傷下線',ref:'遊戲假設：人力調度',run(){const l=sim.staff.filter(x=>x.role==='nurse'),n=l.find(x=>x.state==='idle')||l[0];n.needs=[];if(n.state==='idle'){n.state='out';n.task={k:'out'};n.goal=null}else n.quit=true;return '護理師少 1 人，直到本輪結束'}},
   flood:{name:'庫備品區淹水',ref:'指引 p.14–15：物資備援',run(){const z=firstZone('store');if(!z)return '本來就沒有庫備品區';sim.storeLost=true;const b=stockSum(),so=sim.stats.stockouts;
     for(const f in sim.stock)for(const k in sim.stock[f])sim.stock[f][k]=Math.ceil(sim.stock[f][k]/2);const a=stockSum();evMark({z,text:'淹水',col:'#3d8fe0'});
@@ -2296,7 +2452,7 @@ function evaluate(){
   const CN={r:'紅',y:'黃',g:'綠'},GW=GOALS.wait,wOk=['r','y','g'].every(k=>dw[k]==null||dw[k]<=GW[k]),
     wTxt=['r','y','g'].map(k=>`${CN[k]} ${dw[k]==null?'—':Math.round(dw[k])}`).join('・'),sTxt=['r','y','g'].map(k=>`${CN[k]} ${ds[k]==null?'—':Math.round(ds[k])}`).join('・');
   const ind=[['人員總步行距離',Math.round(s.staffWalk),'m',GOALS.staffWalk],
-    ['物資斷貨次數',s.stockouts,'次',GOALS.stockouts],['物資斷貨次數',s.stockouts,'次',GOALS.stockouts],
+    ['物資斷貨次數',s.stockouts,'次',GOALS.stockouts],
     ['患者移動距離',Math.round(s.patientWalk),'m',GOALS.patientWalk],['患者被搬運次數',s.carries,'趟',GOALS.carries],['處置因取物資延誤',Math.round(s.supplyDelay/60),'分',GOALS.supplyDelay],['動線交叉次數',s.cross,'次',GOALS.cross]].map(([n,v,u,g])=>({n,v,u,g,ok:v<=g}));
   ind.splice(1,0,{n:'各色等床位、擔架（最久）',v:wTxt,u:'分',gt:`紅 ${GW.r}・黃 ${GW.y}・綠 ${GW.g} 分內`,ok:wOk});
   // BORP 關多 2 項：進站到開刀（遊戲假設 30 分內）、4 小時內完成 1 台刀
@@ -2314,6 +2470,7 @@ function evaluate(){
   if(s.xrSkip)note(`${s.xrSkip} 名患者走不到 X 光室，沒照到 X 光`,'X 光室的路被區塊或封鎖線堵住','遊戲假設');
   if(s.shifted||s.squeezed)note(`路被患者擋住：挪動患者 ${s.shifted} 次、硬擠過去 ${s.squeezed} 次`,'床位、座位擺太滿，走道被佔走','擔架要 1 m 寬的走道（遊戲假設）');
   for(const k of ['r','y','g'])if(dw[k]!=null&&dw[k]>GW[k])note(`${CN[k]}色患者開始處置前，等床位、擔架最久 ${Math.round(dw[k])} 分`,`超過 ${GW[k]} 分；診療區床位不夠、借床規則用不上，或擔架抬得太遠`,'遊戲假設：紅 15 分、黃 60 分、綠 110 分內');
+  if(s.famIn)note(`家屬 ${s.famIn} 人；被請到外面等 ${s.famSent} 人次，同時最多 ${s.famPeak} 人${s.famStand?`，其中 ${s.famStand} 人次沒座位只能站著`:''}${s.famCarry?`；人手不夠時家屬幫忙抬擔架 ${s.famCarry} 趟`:''}`,'重傷區、隔離區、手術區家屬不能進，要在公共空間預留家屬座位；站在走道上會擋到擔架。不計入星等','遊戲假設');
   if(['r','y','g'].some(k=>ds[k]>=1))note(`開始處置前等醫師、護理師最久：${sTxt} 分`,'人力只有醫師 2、護理師 3，同時湧入時一定要排隊；這是人力不足，改佈局解決不了，不計入星等','遊戲假設');
   if(!tri) note('沒有設檢傷掛號區','患者進站後沒有分流，重症沒有優先處置','指引 p.12：檢傷區靠近入口、單一入口');
   else{const d=Math.min(...sim.exits.map(([x,y])=>Math.abs(x-tri.x)+Math.abs(y-tri.y)))*CELL_M;if(d>15)note(`檢傷區離出入口約 ${Math.round(d)} m`,'患者要先穿過站內才能分流','指引 p.12：檢傷區靠近入口')}
@@ -2387,6 +2544,7 @@ function renderSimInfo(){
     <div class="sub">圖例</div>
     <div class="legend">
       ${legendRow('<circle cx="11" cy="8" r="5" fill="#f4f8ff" stroke="#0b1d30"/>','尚未檢傷')}
+      ${legendRow('<circle cx="11" cy="8" r="3.5" fill="#b8c2cc" stroke="#0b1d30"/>','家屬（重傷、隔離、手術區不能進，會到公共空間等）')}
       ${['g','y','r','i'].map(k=>legendRow(`<circle cx="11" cy="8" r="5" fill="${CAT[k].color}" stroke="#0b1d30"/>`,CAT[k].name)).join('')}
       ${legendRow('<circle cx="11" cy="8" r="5" fill="#15181c" stroke="var(--soft)"/>','死亡')}
       ${legendRow('<rect x="3" y="4" width="16" height="9" rx="2" fill="#f2c230" stroke="#0b1d30"/>','擔架患者')}
@@ -2410,12 +2568,12 @@ $('#lines').addEventListener('click',ev=>{const b=ev.target.closest('[data-line]
   if(sim.lines.has(k))sim.lines.delete(k);else{sim.lines.add(k);if(k[0]==='p')sim.showPat=false;else sim.showStaff=false}
   drawHeat();renderLines();renderSimBar()});
 $('#runSim').onclick=()=>startSim();
-$('#evSel').innerHTML='<option value="">不抽（第一輪）</option><option value="rand">隨機抽一張</option>'+Object.keys(EVENTS).map(k=>`<option value="${k}">${EVENTS[k].name}</option>`).join('');
+$('#evSel').innerHTML='<option value="">不抽</option><option value="rand">隨機抽一張</option>'+Object.keys(EVENTS).map(k=>`<option value="${k}">${EVENTS[k].name}</option>`).join('');
 // 重新開始時沿用同一張牌，才能比較改版前後
 let rolled='';function evPick(){const v=$('#evSel').value;if(v!=='rand')return v;if(!rolled){const ks=Object.keys(EVENTS);rolled=ks[Math.floor(Math.random()*ks.length)]}return rolled}
 $('#evSel').onchange=()=>{rolled='';if($('#evSel').value){$('#evHint').hidden=true;$('#evSel').classList.remove('hot')}};$('#evSel').classList.add('hot');
 // 新手教學
-const TUT=[['擺放功能區','點上方卡片，再到平面圖上拖曳畫出範圍；拖右下角黃點調大小。1 格是 0.5 m，4 格是 1 平方公尺。'],['想清楚動線','患者從檢傷進站，紅色到重傷區、黃色到中傷區，疑似傳染要去隔離區。患者是障礙物，一定要留通道。'],['按開始模擬','4 小時壓縮成約 3 分鐘。看誰在等，等的是床位，還是醫師、護理師或擔架人手。'],['哪些區一定要擺','檢傷、診療區（重傷／中傷／輕傷至少一區）、留觀、隔離、藥局、公共空間、遺體、庫備品、廢棄物都要擺；BORP 關還要手術室。少擺任何一區，最多只拿 1 星。封鎖線和帳篷是選用的。'],['第二層：擺器材','點一下已擺好的區塊，右側會出現器材：外傷治療車、生理監視器、急救藥箱、物資櫃、流動洗手台。可以擺進區內，點器材會顯示效果範圍和效果內容。'],['看結算，再抽事件卡','結束後看指標和回饋，改配置後再跑一次。第一輪先不抽；第二輪從右上角「事件卡」抽一張（停電、大量傷患、物資延誤等），看你的配置撐不撐得住。']];
+const TUT=[['擺放功能區','點上方卡片，再到平面圖上拖曳畫出範圍；拖右下角黃點調大小。1 格是 0.5 m，4 格是 1 平方公尺。'],['想清楚動線','患者從檢傷進站，紅色到重傷區、黃色到中傷區，疑似傳染要去隔離區。患者是障礙物，一定要留通道。'],['按開始模擬','4 小時壓縮成約 3 分鐘。看誰在等，等的是床位，還是醫師、護理師或擔架人手。'],['哪些區一定要擺','檢傷、診療區（重傷／中傷／輕傷至少一區）、留觀、隔離、藥局、公共空間、遺體、庫備品、廢棄物都要擺；BORP 關還要手術室。少擺任何一區，最多只拿 1 星。封鎖線和帳篷是選用的。'],['第二層：擺器材','點一下已擺好的區塊，右側會出現器材：外傷治療車、生理監視器、急救藥箱、物資櫃、流動洗手台。可以擺進區內，點器材會顯示效果範圍和效果內容。'],['看結算，再抽事件卡','結束後看指標和回饋，改配置後再跑一次。想加難度就從右上角「事件卡」抽一張（停電、大量傷患、救護車到不了、庫房淹水等），看你的配置撐不撐得住。']];
 let tutI=0;function tutShow(){const [t,b]=TUT[tutI];$('#tutN').textContent=`${tutI+1} / ${TUT.length}`;$('#tutT').textContent=t;$('#tutB').textContent=b;$('#tutNext').textContent=tutI===TUT.length-1?'開始佈置':'下一步';$('#tut').hidden=false}
 function tutClose(){$('#tut').hidden=true;try{localStorage.setItem('mrs-tut-v1','1')}catch(e){}}
 $('#tutBtn').onclick=()=>{tutI=0;tutShow()};$('#tutSkip').onclick=tutClose;$('#tutNext').onclick=()=>{if(++tutI>=TUT.length)tutClose();else tutShow()};
@@ -2423,8 +2581,8 @@ $('#tutBtn').onclick=()=>{tutI=0;tutShow()};$('#tutSkip').onclick=tutClose;$('#t
 // 頂列
 function renderTabs(){const L=[...BUILTIN,{id:'custom',tab:'自訂場地'}];$('#mapSel').innerHTML=L.map(m=>`<option value="${m.id}"${m.id===state.mapId?' selected':''}>${m.tab}</option>`).join('');$('#tabs').innerHTML=[...BUILTIN,{id:'custom',tab:'自訂場地'}].map(m=>`<button class="tab" role="tab" type="button" aria-selected="${m.id===state.mapId}" data-m="${m.id}">${m.tab}</button>`).join('')}
 $('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(!b)return;if(mode==='sim')stopSim();state.mapId=b.dataset.m;if(state.mapId==='custom'&&!state.custom){newCustom();rebuildCustom()}selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;edMeasure=null;edUndo=[];renderTabs();drawBase();drawZones();applyZoom()});
-const hasXray=m=>m.g.some(r=>r.includes('X'));
-function renderRad(){const b=$('#radBtn');if(!b)return;b.hidden=!hasXray(map());b.classList.toggle('on',!!state.rad);b.setAttribute('aria-pressed',String(!!state.rad))}
+const hasXray=m=>m.g.some(r=>r.includes('X'))||zones().some(z=>z.funcs.includes('xray'));
+function renderRad(){const b=$('#radBtn');if(!b)return;const x=hasXray(map());b.disabled=!x;const h=$('#radHint');if(h)h.textContent=x?'沒有放射師時由醫師操作 X 光':'要先擺 X 光室（或場地有 X 光機）';b.classList.toggle('on',!!state.rad);b.setAttribute('aria-pressed',String(!!state.rad))}
 $('#radBtn')&&($('#radBtn').onclick=()=>{if(mode==='sim')stopSim();state.rad=!state.rad;renderRad();save();toast(state.rad?'加派放射師：X 光由放射師照':'沒有放射師：X 光由醫師操作')});
 function renderBorp(){const b=$('#borpBtn');b.classList.toggle('on',!!state.borp);b.setAttribute('aria-pressed',String(!!state.borp))}
 $('#borpBtn').onclick=()=>{if(mode==='sim')stopSim();if(isEditing()){toast('先完成場地再切換');return}
@@ -2441,7 +2599,7 @@ let clearArmed=false,clearT;
 $('#clearMap').onclick=ev=>{
   if(mode==='sim'||isEditing()||!zones().length&&!tents().length&&!tapes().length) return;
   if(!clearArmed){clearArmed=true;ev.target.textContent='再按一次確認清空';clearTimeout(clearT);clearT=setTimeout(()=>{clearArmed=false;ev.target.textContent='清空本圖'},2500);return}
-  clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];state.tents[LK(state.mapId)]=[];selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
+  clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];state.tents[LK(state.mapId)]=[];fitems().length=0;selItem=null;selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
 };
 window.addEventListener('resize',()=>applyZoom());
 // 手機版：場地下拉、⋯ 選單、下方抽屜分頁
