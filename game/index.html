@@ -1020,7 +1020,7 @@ function renderInfo(){
 
 // ===== 設備配置（Sprint 7 起；11-20 改為整張圖共用的 fitems()）=====
 const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
-  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:3,eff:'範圍內的留觀床，惡化機率減半'},
+  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的留觀床，惡化機率減半'},
   drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，重症處置時間 ×0.8'},
   cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
   light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；停電時範圍內的床不受影響。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
@@ -1068,7 +1068,7 @@ function cordPanel(){const l=fcords();
 // 範圍內的床（佈置檢查排出來的床位；同一區才算）
 function bedsInRange(it){if(!ITEMS[it.k].r||!lastCheck)return null;return lastCheck.plan.filter(r=>r.bed&&inRange(it,r)).length}
 function itemPanel(){const its=fitems(),cnt=k=>its.filter(i=>i.k===k).length;
-  const intro='選一項後點地圖上的地板就能擺，不用先選功能區；可以連續擺好幾個，點區塊外的牆或再按一次按鈕結束。點地圖上已擺的器材可以看範圍、移除。效果看器材到床的距離（3 m 內，可以跨區）；同一張床旁邊擺好幾台不會疊加。物資櫃不管擺在哪，整個站都能用；流動洗手台擺在手術室 3 m 內。';
+  const intro='選一項後點地圖上的地板就能擺，不用先選功能區；可以連續擺好幾個，點區塊外的牆或再按一次按鈕結束。點地圖上已擺的器材可以看範圍、移除。效果看器材到床的距離（生理監視器 1 m 內、其他 3 m 內，可以跨區）；同一張床旁邊擺好幾台不會疊加。物資櫃不管擺在哪，整個站都能用；流動洗手台擺在手術室 3 m 內。';
   let fx='';
   if(itemMode){const I=ITEMS[itemMode];fx=`<div class="itemfx"><b>擺放中：${I.name}</b>${itemMode==='light'?'<br>地圖上黃色＝停電時已經有光的地方（有電的燈 3 m 內、發電機供電的區）；紅框＝沒插到電的燈':''}<br>${I.eff}${I.r?`<br>虛線圈＝效果範圍（${I.r} m 內）`:''}</div>`}
   else if(selItem&&its[selItem.i]){const it=its[selItem.i],I=ITEMS[it.k],n=bedsInRange(it);
@@ -1357,7 +1357,7 @@ const PARAM_TEXT = [
   '面積連一個位子都不夠時，仍運作 1 個位子，但處置時間 ×1.8',
   '人員 6 角色 9 人：醫師 2、護理師 3、藥師 1、行政 1、志工 1、替代役 1',
   '重症插隊：沒有空閒人手時，中斷綠、黃患者的處置先救重症，先調綠再調黃；被中斷的患者暫停，等人回來再接著做',
-  '輕症需 1 醫師或 1 護理師（誰先空誰來）；人力極度緊繃（沒有空閒醫師、護理師）時藥師也可以處置輕症，但要先顧發藥、再顧後勤，都沒事才來，處置時間是護理師的 2 倍；紅、黃與隔離需 1 醫師＋1 護理師全程；檢傷、留觀評估 2 分各需 1 護理師；領藥需藥師',
+  '輕症需 1 醫師或 1 護理師（誰先空誰來）；人力極度緊繃（沒有空閒醫師、護理師）時藥師、放射師也可以處置輕症（兩人可同時各看一位，派離患者最近的），但要先顧本業（發藥、照 X 光）、再顧後勤，都沒事才來，處置時間是護理師的 2 倍；紅、黃與隔離需 1 醫師＋1 護理師全程；檢傷、留觀評估 2 分各需 1 護理師；領藥需藥師',
   '檢傷護理師優先順序：①檢傷重症 ②重症區沒有空閒護理師時，先去協助重症初步處置，有人來交接或滿 5 分鐘就回檢傷 ③沒有重症需要她時，才檢傷其餘患者；她離崗時由其他空閒護理師代班檢傷。檢傷區沒人在等時，她也進診療區協助任何顏色的患者、不限時；這時有紅色來檢傷就立刻回，黃、綠色等她做完手上這位',
   '擔架每次移動需 2 人，由志工、替代役、行政負責；補貨、廢棄物清運與領物資另外放射師、藥師也可以做，忙不過來就要等',
   '躺床患者處置時，志工或替代役到藥局、庫備品區各領物資 30 秒後送到床邊；處置做到一半物資還沒到就暫停。走路的輕症自己到藥局領藥',
@@ -1808,7 +1808,7 @@ function dispatch(){
       const order=a.useF==='triage'?[tri,mine,other]:bt?[mine,other]:[mine,other,tri]; // 檢傷先找檢傷護理師；床邊先找其他護理師
       const pool=order.find(l=>l.length),role=a.await[i];
       const home=bt&&pool?pool.filter(x=>x.post===a.useF):[],s=pool?nearest(home.length?home:pool,a):(bt?recall(role,a):null)||(a.cat==='r'?preempt(role,a):null)||(role==='dn'?pharmHelp(a):null);if(!s)continue;
-      if(s.role==='pharm'&&role==='dn'){a.timer*=P.pharmSlow;sim.stats.pharmHelp=(sim.stats.pharmHelp||0)+1}
+      if((s.role==='pharm'||s.role==='rad')&&role==='dn'){a.timer*=P.pharmSlow;const k=s.role==='rad'?'radHelp':'pharmHelp';sim.stats[k]=(sim.stats[k]||0)+1}
       a.await.splice(i,1);a.crew.push(s);a.coming++;send(s,a,'bedside');s.task.role=role;if(s.post==='triage'&&a.useF!=='triage'){s.task.help=true;s.task.idle=!redHelp(a)||triEmpty();sim.stats.triHelp++;if(s.task.idle)sim.stats.triIdle=(sim.stats.triIdle||0)+1}}
   }
   // 行政登錄（焜哥 2026-11-20）：進站在檢傷區、離站在行政區，各 2 分鐘；不擋患者流程，排隊等行政有空再做
@@ -1820,8 +1820,11 @@ function dispatch(){
   while(sim.jobs.length){const free=idleOf(JOBBERS);if(!free.length)break;startJob(free[0],sim.jobs.shift())}
 }
 // 人力極度緊繃時藥師支援輕症（焜哥 2026-11-18）：沒有空閒醫師、護理師，而且沒人等領藥、沒有後勤工作（補貨、清運、領物資）時才來；處置時間是護理師的 2 倍
-function pharmHelp(a){if(sim.jobs.length||sim.agents.some(b=>!b.gone&&b.await&&b.await.includes('pharm')))return null;
-  const l=idleOf(['pharm']);return l.length?nearest(l,a):null}
+function pharmHelp(a){if(sim.jobs.length)return null;
+  const ph=sim.agents.some(b=>!b.gone&&b.await&&b.await.includes('pharm'))?[]:idleOf(['pharm']);
+  // 放射師也可以支援輕症（焜哥 2026-11-30）：設定同藥師；要沒人等照 X 光、沒人在排 X 光機才來。藥師、放射師各看各的，不分先後，派離患者最近的
+  const rd=!sim.radOn||sim.agents.some(b=>!b.gone&&(b.xrQ!=null||(b.await&&b.await.includes('rad'))))?[]:sim.staff.filter(x=>x.role==='rad'&&x.state==='idle'&&!overdue(x));
+  const l=[...ph,...rd];return l.length?nearest(l,a):null}
 // BORP 有病人要處理時，把借去支援的 BORP 人員叫回來（一般區，或在 BORP 做本職以外的事）；原本的患者改等其他人
 function recall(role,a){const s=sim.staff.find(x=>x.borp&&x.can.includes(role)&&x.task&&x.task.k==='bedside'&&x.task.a!==a&&(x.task.role!==x.role||!isBorpTask(x.task.a)));if(!s)return null;const r0=s.task.role;
   const b=s.task.a;b.crew=b.crew.filter(x=>x!==s);if(s.goal)b.coming--;
@@ -1876,17 +1879,18 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
 const USE_CAT=[['care','床邊處置','#e5534b'],['station','駐點工作','#f0a030'],['carry','搬運患者','#8e6bd8'],['supply','物資補給','#3a9ad9'],['waste','垃圾處置','#9c8460'],['event','處理事件','#d94f8a'],['reg','登錄資料','#2bb5a0'],['ask','回答家屬','#c77dff'],['rest','休息','#5cb85c'],['standby','駐點待命','#9aa5b1'],['out','離開','#555c66']];
 const ASK_ORDER=[['vol','sub'],['admin'],['rad'],['pharm'],['nurse'],['doc']];
 const STATION_F=['triage','pharm','xray','borpTri'];   // 在自己的定點（檢傷、藥局、X 光、BORP 檢傷）處理患者＝駐點工作
-const useGrp=r=>['surg','ortho','anes','aide'].includes(r)?'borp':r;
+// 檢傷護理師（固定駐點在檢傷區的那位）單獨一列（焜哥 2026-11-30）
+const useGrp=s=>['surg','ortho','anes','aide'].includes(s.role)?'borp':s.role==='nurse'&&s.post==='triage'?'triNurse':s.role;
 function useCat(s){if(s.state==='out')return 'out';const t=s.task,k=t&&t.k;
-  if(k==='bedside')return t.a&&STATION_F.includes(t.a.useF)?'station':'care';
+  if(k==='bedside')return t.a&&(t.a.svc==='xray'||STATION_F.includes(t.a.useF))?'station':'care';   // 照 X 光算駐點工作（焜哥 2026-11-30）
   if(k==='carry')return 'carry';if(k==='fetch'||k==='restock')return 'supply';if(k==='waste')return 'waste';if(k==='calm')return 'event';if(k==='reg')return 'reg';if(k==='ask')return 'ask';if(k==='need')return 'rest';return 'standby'}
-function useAdd(s,dt){const u=sim.use||(sim.use={}),g=u[useGrp(s.role)]||(u[useGrp(s.role)]={}),c=useCat(s);g[c]=(g[c]||0)+dt}
-function useHTML(){const u=sim.use||{},order=['doc','nurse','pharm','rad','admin','vol','sub','borp'],name=g=>g==='borp'?'BORP 手術組':ROLES[g].name;
-  const rows=order.filter(g=>u[g]).map(g=>{const n=sim.staff.filter(s=>useGrp(s.role)===g).length,tot=Object.values(u[g]).reduce((a,b)=>a+b,0)||1;
+function useAdd(s,dt){const u=sim.use||(sim.use={}),g=u[useGrp(s)]||(u[useGrp(s)]={}),c=useCat(s);g[c]=(g[c]||0)+dt}
+function useHTML(){const u=sim.use||{},order=['doc','triNurse','nurse','pharm','rad','admin','vol','sub','borp'],name=g=>g==='borp'?'BORP 手術組':g==='triNurse'?'檢傷護理師':g==='nurse'?'其他護理師':ROLES[g].name;
+  const rows=order.filter(g=>u[g]).map(g=>{const n=sim.staff.filter(s=>useGrp(s)===g).length,tot=Object.values(u[g]).reduce((a,b)=>a+b,0)||1;
     const parts=USE_CAT.filter(([k])=>u[g][k]>=30).map(([k,l,c])=>({l,c,p:u[g][k]/tot*100,m:u[g][k]/60}));
     return `<div class="urow"><div class="uh"><b>${name(g)}</b><small>${n} 人・共 ${Math.round(tot/60)} 人分</small></div><div class="ubar">${parts.map(q=>`<i style="width:${q.p}%;background:${q.c}" title="${q.l} ${Math.round(q.p)}%"></i>`).join('')}</div>
       <div class="ulist">${parts.map(q=>`<span><i style="background:${q.c}"></i>${q.l} ${Math.round(q.p)}%（${Math.round(q.m)} 分）</span>`).join('')}</div></div>`}).join('');
-  return `<div class="lh">各職能時間分配（4 小時）</div>${rows}<p class="desc">「人分」＝人數 × 分鐘。駐點工作＝在檢傷、藥局、X 光等定點處理患者；駐點待命＝在崗位上等候（志工、替代役的定點業務遊戲沒有細算，也算在這裡）；行政每位患者進站、離站各登錄 2 分鐘。</p>`}
+  return `<div class="lh">各職能時間分配（4 小時）</div>${rows}<p class="desc">「人分」＝人數 × 分鐘。駐點工作＝在檢傷、藥局、X 光等定點處理患者（照 X 光一律算這裡；放射師、藥師支援輕症算床邊處置）；駐點待命＝在崗位上等候（志工、替代役的定點業務遊戲沒有細算，也算在這裡）；行政每位患者進站、離站各登錄 2 分鐘。</p>`}
 function renderUse(){const h=useHTML();['#ruseMap','#ruseLeft'].forEach(id=>{const b=$(id);if(b){b.innerHTML=h;b.hidden=false}})}
 function hideUse(){['#ruseMap','#ruseLeft'].forEach(id=>{const b=$(id);if(b){b.hidden=true;b.innerHTML=''}})}
 function tickStaff(s,dt){
@@ -2615,7 +2619,7 @@ function evaluate(){
   if(!amb)note('沒有設救護車停車','擔架患者沒有固定接收與轉出點','指引 p.16');
   if(!pub||pub.w*pub.h*PING_PER_CELL<5)note('公共空間不足 5 坪','MCI 時沒有地方轉成檢傷擴充區','指引 p.12、p.15');
   if(sim.dark.size)note(`${[...sim.dark].map(id=>{const z=zones().find(q=>q.id===id);return z?zoneLabel(z).join('＋'):''}).join('、')}沒有接到電`,'插座不夠或太遠，處置變慢','指引附件五');
-  if(s.ask||s.askMiss)note(`家屬提問 ${s.ask||0} 次，佔用工作人員約 ${Math.round(s.askMin||0)} 分鐘${s.askMed?`；其中 ${s.askMed} 次要由護理師、醫師回答`:''}${s.askMiss?`；${s.askMiss} 個問題家屬等不到人就離開了`:''}`,'家屬詢問原則上由志工、替代役回答；他們忙不過來時會拉走行政、醫護的時間','遊戲假設：每位家屬 1–2 個問題、每次 1–3 分鐘')
+  if(s.ask||s.askMiss)note(`家屬提問 ${s.ask||0} 次，佔用工作人員約 ${Math.round(s.askMin||0)} 分鐘${s.askMed?`；其中 ${s.askMed} 次要由護理師、醫師回答`:''}${s.askMiss?`；${s.askMiss} 個問題家屬等不到人就離開了`:''}`,'家屬詢問原則上由志工、替代役、行政回答；他們忙不過來時會拉走醫護的時間','遊戲假設：每位家屬 1–2 個問題、每次 1–3 分鐘')
   {const n=(sim.regQ||[]).length+sim.staff.filter(x=>x.task&&x.task.k==='reg').length;if(n)note(`行政登錄積壓 ${n} 筆`,'4 小時結束時還有患者資料沒登錄完（進站、離站各 2 分鐘），交班與後續追蹤會漏資料','遊戲假設；可加派行政或讓志工協助')}
   if(sim.cordsUsed>2)note(`拉了 ${sim.cordsUsed} 條延長線，共 ${Math.round(sim.cordLen)} m`,'經過走道時有絆倒風險，也會擋擔架','指引附件五；遊戲假設');
   if(sim.borp)borpNotes(note,walkFrom);
@@ -2667,7 +2671,7 @@ function renderSimInfo(){
       <dt>單人累計等候最久</dt><dd>${Math.round(maxWait/60)} 分<small style="display:block;color:var(--chalk-dim)">不分顏色；把等床、等人手、等擔架、等領藥全部加總。星等看的是上方「各色等床位、擔架」</small></dd><dt>患者總步行</dt><dd>${Math.round(s.patientWalk)} m</dd>
       ${s.shifted||s.squeezed||s.tempSite?`<dt>路被擋住</dt><dd style="color:var(--bad)">挪動患者 ${s.shifted} 次・硬擠過 ${s.squeezed} 次・臨時醫療點 ${s.tempSite} 處</dd>`:''}</dl>
     <div class="sub">人員</div><ul class="caps">${Object.keys(ROLES).filter(k=>sim.staff.some(x=>x.role===k)).map(k=>{const l=sim.staff.filter(x=>x.role===k),b=l.filter(x=>x.state==='busy'&&x.task&&x.task.k!=='need').length,o=l.filter(x=>x.task&&x.task.k==='need').length;return `<li><span>${ROLES[k].name}</span><b>${l.length} 人</b><span class="q${b+o>=l.length?' on':''}">忙 ${b}${o?`・離崗 ${o}`:''}</span></li>`}).join('')}</ul>
-    <dl class="kv"><dt>人員總步行</dt><dd>${Math.round(s.staffWalk)} m</dd><dt>擔架搬運</dt><dd>${s.carries} 趟</dd>${s.pharmHelp?`<dt>藥師支援輕症</dt><dd>${s.pharmHelp} 人</dd>`:''}${sim.xr?`<dt>X 光</dt><dd>${s.xrDone} 人${sim.radOn?'（放射師）':`（醫師操作 ${Math.round(s.xrDoc/60)} 分）`}${s.xrDone?`・平均等機器 ${Math.round(s.xrWait/s.xrDone/60)} 分`:''}</dd>`:''}${s.preempted?`<dt>重症插隊</dt><dd>${s.preempted} 次</dd>`:''}${sim.borp?`<dt>手術</dt><dd>完成 ${s.surgDone}・開刀中 ${s.surgStart-s.surgDone} / 需要 ${sim.agents.filter(a=>a.surg).length} 人</dd>${s.borpRecall?`<dt>BORP 叫回</dt><dd>${s.borpRecall} 次</dd>`:''}`:''}<dt>物資斷貨</dt><dd>${s.stockouts} 次${s.supplyDelay?`（延誤 ${Math.round(s.supplyDelay/60)} 分）`:''}</dd><dt>廢棄物清運</dt><dd>${s.wasteDone} 袋</dd></dl>
+    <dl class="kv"><dt>人員總步行</dt><dd>${Math.round(s.staffWalk)} m</dd><dt>擔架搬運</dt><dd>${s.carries} 趟</dd>${s.pharmHelp?`<dt>藥師支援輕症</dt><dd>${s.pharmHelp} 人</dd>`:''}${s.radHelp?`<dt>放射師支援輕症</dt><dd>${s.radHelp} 人</dd>`:''}${sim.xr?`<dt>X 光</dt><dd>${s.xrDone} 人${sim.radOn?'（放射師）':`（醫師操作 ${Math.round(s.xrDoc/60)} 分）`}${s.xrDone?`・平均等機器 ${Math.round(s.xrWait/s.xrDone/60)} 分`:''}</dd>`:''}${s.preempted?`<dt>重症插隊</dt><dd>${s.preempted} 次</dd>`:''}${sim.borp?`<dt>手術</dt><dd>完成 ${s.surgDone}・開刀中 ${s.surgStart-s.surgDone} / 需要 ${sim.agents.filter(a=>a.surg).length} 人</dd>${s.borpRecall?`<dt>BORP 叫回</dt><dd>${s.borpRecall} 次</dd>`:''}`:''}<dt>物資斷貨</dt><dd>${s.stockouts} 次${s.supplyDelay?`（延誤 ${Math.round(s.supplyDelay/60)} 分）`:''}</dd><dt>廢棄物清運</dt><dd>${s.wasteDone} 袋</dd></dl>
     <div class="sub">位子與排隊</div><ul class="caps">${cap||'<li>沒有可提供服務的區塊</li>'}</ul>
     ${cramped.length?`<p class="desc">面積不足、處置變慢：${cramped.join('、')}</p>`:''}
     ${missing.length?`<p class="desc">這次沒有擺：${missing.join('、')}</p>`:''}
