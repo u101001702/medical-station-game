@@ -1410,7 +1410,7 @@ const PARAM_TEXT = [
   '各區起始物資：藥品 6、衛材 8、重症設備 2；低於三分之一補貨；斷貨時 3 分鐘後臨時變通',
   'BORP 關：MCI 的 4 名重症中，先到的 3 名需要損傷控制手術，一次開一台、依序開刀；4 小時到就結束，第 2 台可能開到一半。開刀流程：檢傷 → 重傷區醫師判斷要開刀 5 分 → BORP 檢傷分類區術前評估 10 分 → 手術 80 分 → 術後恢復 10 分 → 留觀區等救護車（進留觀後 15–45 分隨機到）→ 後送；沒擺 BORP 檢傷分類區就直接進手術室，沒擺術後恢復區就直接進留觀區，沒擺留觀區就在術後恢復區等救護車',
   '停電：每個情境第 90 分鐘停電 10 分鐘（抽到「停電 90 分鐘」事件卡會再從第 100 分鐘延長到第 190 分鐘）；牆上插座全部斷電，只有接在發電機或「從發電機拉出的延長線」上的照明燈光會亮，3 m 內有光、會被牆擋住；發電機本身不發光；暗處處置效率 0.6 倍',
-  'BORP 關：手術組（外科、骨科、麻醉）3 人全程；術前評估需急診醫師＋急診護理師；術後恢復需 1 名護理師全程。手術室每 7 坪 1 張手術台，BORP 檢傷分類區、術後恢復區每 2 坪 1 床',
+  'BORP 關：手術組（外科、骨科、麻醉）3 人全程；術前評估需急診醫師＋急診護理師；術後恢復需 1 名護理師全程。手術室每 7 坪 1 張手術台，BORP 檢傷分類區、術後恢復區每 2 坪 1 床，床位排在區域正中間',
   'BORP 關：BORP 9 人一開始就在站內（附件二十四）；空閒時可支援一般區（外、骨、麻當醫師用，衛勤抬擔架、做後勤），BORP 有病人時叫回來，原本的患者改等其他人',
   'BORP 關：手術室是無菌區，患者與擔架不能穿過，也不能和其他功能合併',
   'BORP 關：手術室沒接到電，手術時間 ×1.3。手術室要擺流動洗手台或場地水槽在 3 m 內，否則每台刀 +10 分',
@@ -1727,7 +1727,7 @@ function buildResources(){
   });
   return R;
 }
-// BORP 三區＋遺體區的床位（焜哥 2026-11-15）：手術台擺在手術室正中央；BORP 檢傷分類區、術後恢復區照 2 坪 1 床排成一排排的床（1×2 m）
+// BORP 三區＋遺體區的床位（焜哥 2026-11-15）：手術台擺在手術室正中央；BORP 檢傷分類區、術後恢復區照 2 坪 1 床排成一排排的床（1×2 m），挑最靠區域正中間的床位（焜哥 2026-12-01）
 // 只畫床、患者躺在床中間那格；床不當障礙物（跟其他區開場排的床位一樣），所以不影響通道檢查
 function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])&&!sim.fp[y*W+x]&&!sim.nobed[y*W+x];sim.borpBeds=[];  // 室外的遺體區擺在空地（G）上
   // 相同功能緊貼的區塊合併後一起排床（手術台擺在合併後範圍的正中央）（焜哥 2026-11-20）
@@ -1743,7 +1743,14 @@ function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])
       rects=best.sort((p,q)=>stepsIn(p)-stepsIn(q)).slice(0,sl.length)}
     else{let best=[];for(const horiz of [true,false])for(const gap of [2,1])for(const lead of [false,true])for(const end of [false,true]){
         const g=gridRects(z,true,horiz,gap,lead,end,true).filter(r=>rectFree(r,ok));if(g.length>best.length)best=g}
-      rects=best.sort((p,q)=>stepsIn(p)-stepsIn(q)).slice(0,sl.length)}
+      const x0=Math.min(...L.map(q=>q.x)),x1=Math.max(...L.map(q=>q.x+q.w)),y0=Math.min(...L.map(q=>q.y)),y1=Math.max(...L.map(q=>q.y+q.h)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+      const dc=r=>Math.hypot(r.x+r.w/2-cx,r.y+r.h/2-cy);rects=best.sort((p,q)=>dc(p)-dc(q)).slice(0,sl.length)
+      // 整組床再平移到區域正中間（移不過去就退而求其次，找最接近中間、每張床都放得下的位置）
+      if(rects.length){const bx0=Math.min(...rects.map(r=>r.x)),bx1=Math.max(...rects.map(r=>r.x+r.w)),by0=Math.min(...rects.map(r=>r.y)),by1=Math.max(...rects.map(r=>r.y+r.h));
+        const ix=Math.round(cx-(bx0+bx1)/2),iy=Math.round(cy-(by0+by1)/2),cand=[];
+        for(let dy=-Math.abs(iy)-1;dy<=Math.abs(iy)+1;dy++)for(let dx=-Math.abs(ix)-1;dx<=Math.abs(ix)+1;dx++)cand.push([dx,dy,Math.hypot(dx-ix,dy-iy)]);
+        cand.sort((p,q)=>p[2]-q[2]);for(const [dx,dy] of cand){const mv=rects.map(r=>({...r,x:r.x+dx,y:r.y+dy}));
+          if(mv.every(r=>r.x>=x0&&r.y>=y0&&r.x+r.w<=x1&&r.y+r.h<=y1&&rectFree(r,ok))){rects=mv;break}}}}
     rects.forEach((r,i)=>{const s=sl[i];sim.slotCell[s.y*W+s.x]=0;s.x=r.x+(r.w>>1);s.y=r.y+(r.h>>1);sim.slotCell[s.y*W+s.x]=1;
       for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sim.planCell[y*W+x]=1;sim.borpBeds.push({...r,f})});sim.nobed.fill(0)}))}
 const has=f=>sim.R[f]&&(isSpace(f)||f==='public'?sim.R[f].zones.length>0:sim.R[f].slots.length>0);
