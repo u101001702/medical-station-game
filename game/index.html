@@ -319,6 +319,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
       </section>
       <section class="psec"><h3><i>6</i>事件卡</h3>        <label class="evpick">事件卡 <select id="evSel" aria-label="事件卡"></select><span class="evhint" id="evHint">← 可抽事件卡！</span></label>
       </section>
+      <section class="psec"><h3><i>7</i>顯示動線</h3><p class="desc" style="margin:0">不用跑模擬，直接在地圖上畫出這類患者（或垃圾）預計會走的路；改配置會跟著更新。可以複選。</p><div class="optrow" id="rtRow"></div></section>
       <div class="edtools" id="edTools" hidden></div>
       <div class="simbar" id="simbar" hidden></div>
       <div class="lines" id="lines" hidden></div>
@@ -2439,7 +2440,40 @@ const clock=t=>{const mm=Math.floor(t/60),h=8+Math.floor(mm/60);return `${String
 let checkT=0,lastCheck=null;
 function scheduleCheck(){clearTimeout(checkT);
   if(mode!=='layout'||isEditing()||!zones().length){lastCheck=null;if(alertLayer)alertLayer.innerHTML='';if(fpLayer)fpLayer.innerHTML='';return}
-  checkT=setTimeout(()=>{if(mode!=='layout'||isEditing())return;lastCheck=layoutCheck();drawCheck();renderInfo()},350)}
+  checkT=setTimeout(()=>{if(mode!=='layout'||isEditing())return;lastCheck=layoutCheck();drawCheck();renderInfo();drawRoutePreview()},350)}
+// ---- 動線預覽（焜哥 2026-12-01）：佈置時直接畫出各類患者、垃圾預計的路線，不跑模擬 ----
+const RT=[{k:'g',n:'輕症',c:'var(--ln-pg)'},{k:'y',n:'中症',c:'var(--ln-py)'},{k:'r',n:'重症（擔架）',c:'var(--ln-pr)'},{k:'i',n:'疑似傳染',c:'var(--ln-pi)'},{k:'w',n:'垃圾',c:'var(--ln-waste)'}];
+let rtShow=new Set(),rtLayer=null;
+function renderRtRow(){const b=$('#rtRow');if(b)b.innerHTML=RT.map(r=>`<button class="tbtn${rtShow.has(r.k)?' on':''}" type="button" data-rt="${r.k}" aria-pressed="${rtShow.has(r.k)}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:${r.c}"></i>${r.n}</button>`).join('')}
+function rtTrace(start,targets,str,pat){const W=map().W;if(!targets.length)return null;let d=getField(targets,str,pat,0);let [x,y]=start;
+  if(d[y*W+x]===Infinity&&str){d=getField(targets,false,pat,0)}
+  const pts=[[x,y]];
+  // 起點在床上、座位上等走不到的格子：先跨到旁邊最近走得到的格子再接著畫（12-01：讓粗線能一路畫到藥局、離站）
+  if(d[y*W+x]===Infinity){let bst=null;for(let r=1;r<=6&&!bst;r++)for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const nx=x+u,ny=y+v;if(nx<0||ny<0||nx>=W||ny>=map().H)continue;const dv=d[ny*W+nx];if(dv<Infinity&&(!bst||dv<bst[2]))bst=[nx,ny,dv]}
+    if(!bst)return null;x=bst[0];y=bst[1];pts.push([x,y])}for(let n=0;n<3000;n++){const i=y*W+x;if(d[i]===0)break;let bx=x,by=y,bv=d[i];
+    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){if(!u&&!v)continue;const nx=x+u,ny=y+v,j=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=map().H)continue;if(d[j]<bv){bv=d[j];bx=nx;by=ny}}
+    if(bx===x&&by===y)break;x=bx;y=by;pts.push([x,y])}return pts}
+function rtRoutes(){const keep=sim,out={};
+  try{buildWorld();const m=map(),W=m.W;sim.zbit=new Uint8Array(W*m.H);zones().forEach(z=>{const b=(z.funcs.includes('public')?1:0)|(z.funcs.some(isTreat)?2:0);if(b)zoneCells(z).forEach(([x,y])=>sim.zbit[y*W+x]|=b)});
+    const cells=f=>{const z=firstZone(f);return z?zoneCells(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]):null},
+    amb=zones().filter(z=>z.funcs.includes('amb')).flatMap(zoneCells),pick=l=>l.find(f=>firstZone(f));
+    // 診療區那一段分岔到區內每一張床（或座位）：每床一條細線（焜哥 2026-12-01）
+    const beds=f=>{if(!f||!sim.R[f])return null;const l=sim.R[f].plan;return l.length?l.map(r=>{const c=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)c.push([x,y]);return c}):null};
+    const run=(start,stages,str,pat)=>{const segs=[];let cur=start;for(const t of stages){if(!t)continue;
+      if(t.beds){let first=null;for(const c of t.beds){const p=rtTrace(cur,c,str,pat);if(!p)continue;p.thin=true;segs.push(p);if(!first)first=p}if(first)cur=first[first.length-1];continue}
+      if(!t.length)continue;const p=rtTrace(cur,t,str,pat);if(!p)continue;segs.push(p);cur=p[p.length-1]}return segs};
+    const B=f=>{const b=beds(f);return b?{beds:b}:cells(f)};
+    if(rtShow.has('g'))out.g=run(m.arrive,[cells('triage'),B(pick(['minor','mid','major'])),cells('pharm'),sim.exits],false,true);
+    if(rtShow.has('y'))out.y=run(m.arrive,[cells('triage'),B(pick(['mid','minor','major'])),cells('obs'),cells('pharm'),sim.exits],false,true);
+    if(rtShow.has('r')){const st=amb.length?amb[Math.floor(amb.length/2)]:m.arrive;out.r=run(st,[cells('triage'),B(pick(['major','mid'])),cells('obs'),amb.length?amb:sim.exits],true,true)}
+    if(rtShow.has('i'))out.i=run(m.arrive,[cells('triage'),B('iso')||B(pick(['mid','minor'])),[...amb,...sim.exits]],false,'i');
+    if(rtShow.has('w')){const wz=cells('waste');out.w=[];if(wz)['major','mid','minor','obs','iso'].forEach(f=>{const z=firstZone(f);if(!z)return;const c=[z.x+(z.w>>1),z.y+(z.h>>1)];const p=rtTrace(c,wz,false,false);if(p)out.w.push(p)})}
+  }catch(e){console.error(e)}finally{sim=keep}return out}
+function drawRoutePreview(){if(!svg)return;if(!rtLayer||!rtLayer.isConnected)rtLayer=el('g',{'pointer-events':'none'},svg);rtLayer.innerHTML='';
+  if(mode!=='layout'||!rtShow.size||!zones().length)return;const R=rtRoutes();
+  RT.forEach((r,ix)=>{const segs=R[r.k];if(!segs)return;const off=(ix-2)*.14;
+    segs.forEach(p=>{if(p.length<2)return;el('polyline',{points:p.map(([x,y])=>`${x+.5+off},${y+.5+off}`).join(' '),fill:'none',stroke:r.c,'stroke-width':p.thin?.14:.28,'stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':p.thin?.75:.9,...(r.k==='w'?{'stroke-dasharray':'.6 .35'}:{})},rtLayer);
+      const [x,y]=p[p.length-1];el('circle',{cx:x+.5+off,cy:y+.5+off,r:.3,fill:r.c,stroke:'#fff','stroke-width':.06},rtLayer)})})}
 function layoutCheck(){const keep=sim,out={items:[],cap:[],plan:[],borp:[]};
   try{buildWorld();computePower();const m=map(),W=m.W,add=(lvl,text,z,ref)=>out.items.push({lvl,text,ref:ref||'',z:z?z.id:null});
     out.off=fitems().filter(it=>sim.itemOff.has(it));out.off.forEach(it=>add('warn',`${ITEMS[it.k].name}離插座、發電機或延長線尾巴超過 1.5 m，插頭不夠長，沒有作用`,zoneOfRect(itemRect(it)),'插電設備要擺在插座、發電機或延長線尾巴 3 格（1.5 m）內'));
@@ -2514,7 +2548,7 @@ function buildWorld(){
   {computeWide();reach(true,sim.rs);sim.gates=sim.gates.filter(l=>l.some(i=>sim.rs[i]));sim.anchors=sim.anchors.filter(i=>sim.rs[i])}
   buildPlan();
 }
-function startSim(){if(litView){litView.remove();litView=null}hideUse();
+function startSim(){if(rtLayer)rtLayer.innerHTML='';if(litView){litView.remove();litView=null}hideUse();
   if(!zones().length){toast('先擺幾個功能區再開始模擬');return}
   if(isEditing()) return;
   mode='sim'; selected=null; infoFunc=null; itemMode=null; cordMode=false; cordCur=null; tapeMode=false; selTape=null; tentMode=false; selTent=null; document.body.classList.add('simming');
@@ -2766,6 +2800,7 @@ function renderTabs(){const L=[...BUILTIN,{id:'custom',tab:'自訂場地'}];$('#
 $('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(!b)return;if(mode==='sim')stopSim();state.mapId=b.dataset.m;if(state.mapId==='custom'&&!state.custom){newCustom();rebuildCustom()}selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;edMeasure=null;edUndo=[];renderTabs();drawBase();drawZones();applyZoom()});
 const hasXray=m=>m.g.some(r=>r.includes('X'))||zones().some(z=>z.funcs.includes('xray'));
 function renderRad(){const b=$('#radBtn');if(!b)return;const x=hasXray(map());b.disabled=!x;const h=$('#radHint');if(h)h.textContent=x?'沒有放射師時由醫師操作 X 光':'要先擺 X 光室（或場地有 X 光機）';b.classList.toggle('on',!!state.rad);b.setAttribute('aria-pressed',String(!!state.rad))}
+renderRtRow();$('#rtRow').addEventListener('click',ev=>{const b=ev.target.closest('[data-rt]');if(!b)return;const k=b.dataset.rt;rtShow.has(k)?rtShow.delete(k):rtShow.add(k);renderRtRow();drawRoutePreview()});
 $('#radBtn')&&($('#radBtn').onclick=()=>{if(mode==='sim')stopSim();state.rad=!state.rad;renderRad();save();toast(state.rad?'加派放射師：X 光由放射師照':'沒有放射師：X 光由醫師操作')});
 function renderBorp(){const b=$('#borpBtn');b.classList.toggle('on',!!state.borp);b.setAttribute('aria-pressed',String(!!state.borp))}
 $('#borpBtn').onclick=()=>{if(mode==='sim')stopSim();if(isEditing()){toast('先完成場地再切換');return}
