@@ -1470,17 +1470,19 @@ function goalZone(targets){const W=map().W,n={};let best=0;targets.forEach(([x,y
 // lo：硬擠模式，可以從患者床位、座位旁擠過去（牆、固定設備、封鎖線、管制區照樣不能穿）
 function wideL(){if(sim.wideL)return sim.wideL;const m=map(),W=m.W,H=m.H,w=sim.wideL=new Uint8Array(W*H),ok=i=>sim.walk[i]&&!sim.tape[i];
   for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const i=y*W+x;if(ok(i)&&ok(i+1)&&ok(i+W)&&ok(i+W+1)){w[i]=1;w[i+1]=1;w[i+W]=1;w[i+W+1]=1}}return w}
-function cellCost(i,str,ex,fz,lo,iso){const m=map(),c=m.g[(i/m.W)|0][i%m.W];
+function cellCost(i,str,ex,fz,lo,iso,wst){const m=map(),c=m.g[(i/m.W)|0][i%m.W];
+  // 清運垃圾（焜哥 2026-12-01）：盡量走白色走道，經過別的功能區、公共空間成本 ×25；出發區和廢棄物區不算
+  if(wst){if(!WALKABLE.has(c)||(lo?!sim.walk[i]:sim.fp[i]))return Infinity;const z=sim.pzone[i],inZ=(z>0&&z!==ex&&z!==fz)||(sim.zbit&&(sim.zbit[i]&1)&&z!==fz);return (isStair(c)?2:1)*(inZ?AVOID:1)}
   if(!WALKABLE.has(c)||(lo?!sim.walk[i]||(str&&!wideL()[i]):sim.fp[i]||(str&&!sim.wide[i])))return Infinity;
   const k=ex===undefined||sim.pzone[i]===ex||(fz&&sim.pzone[i]===fz)?0:sim.pkind[i];if(k===2)return Infinity;
   return (isStair(c)?(str?6:2):1)*(k?AVOID:1)*(iso&&(sim.zbit[i]&1)&&sim.pzone[i]!==ex?ISO_PUB:1)}
 // 隔離／疑似傳染患者（焜哥 2026-11-22）：公共空間幾乎不能走（成本 ×300，只有完全沒有別條路才會穿過）
-const ISO_PUB=300,isoPat=a=>!a.staff&&!a.fam&&(a.cat==='i'||a.exposure)?'i':!a.staff;
+const ISO_PUB=300,isoPat=a=>a.staff?(a.task&&a.task.k==='waste'&&a.task.got?'w':false):!a.fam&&(a.cat==='i'||a.exposure)?'i':true;
 // fz：患者目前所在的管制區（例如剛開完刀在手術室裡），要走得出來
 function getField(targets,str,pat,fz,lo){
-  const key=(lo?'L':'')+(pat==='i'?'i':pat?'p':'')+(fz?'f'+fz:'')+(str?'s':'w')+'|'+targets.map(t=>t[0]+','+t[1]).join(';');
+  const key=(lo?'L':'')+(pat==='i'?'i':pat==='w'?'w':pat?'p':'')+(fz?'f'+fz:'')+(str?'s':'w')+'|'+targets.map(t=>t[0]+','+t[1]).join(';');
   if(sim.fields.has(key)) return sim.fields.get(key);
-  const m=map(),W=m.W,H=m.H,d=new Float64Array(W*H).fill(Infinity),heap=[],ex=pat?goalZone(targets):undefined,cost=i=>cellCost(i,str,ex,fz,lo,pat==='i');
+  const m=map(),W=m.W,H=m.H,d=new Float64Array(W*H).fill(Infinity),heap=[],ex=pat?goalZone(targets):undefined,cost=i=>cellCost(i,str,ex,fz,lo,pat==='i',pat==='w');
   const push=(v,i)=>{heap.push([v,i]);let k=heap.length-1;while(k>0){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
   const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let s=k;if(l<heap.length&&heap[l][0]<heap[s][0])s=l;if(r<heap.length&&heap[r][0]<heap[s][0])s=r;if(s===k)break;[heap[s],heap[k]]=[heap[k],heap[s]];k=s}}return top};
   targets.forEach(([x,y])=>{const i=y*W+x;if(cost(i)<Infinity){d[i]=0;push(0,i)}});
@@ -2097,7 +2099,7 @@ function nearFree(zs,str){
   return null;
 }
 const hardZoneOf=a=>{if(a.staff)return 0;const i=a.cy*map().W+a.cx;return sim.pkind[i]===2&&sim.pzone[i]>0?sim.pzone[i]:0};
-function setGoal(a,targets,kind){a.goal=targets;a.goalKind=kind;a.fz=hardZoneOf(a);a.field=getField(targets,a.str,isoPat(a),a.fz);a.fv=sim.ver;a.blocked=0;
+function setGoal(a,targets,kind){a.goal=targets;a.goalKind=kind;a.fz=isoPat(a)==='w'?(sim.pzone[a.cy*map().W+a.cx]||0):hardZoneOf(a);a.field=getField(targets,a.str,isoPat(a),a.fz);a.fv=sim.ver;a.blocked=0;
   a.squeeze=false;a.shiftTried=false;a.lfv=-1;if(a.tempNode){a.tempNode.remove();a.tempNode=null}}
 
 // 抵達目標
@@ -2445,7 +2447,7 @@ function scheduleCheck(){clearTimeout(checkT);
 const RT=[{k:'g',n:'輕症',c:'var(--ln-pg)'},{k:'y',n:'中症',c:'var(--ln-py)'},{k:'r',n:'重症（擔架）',c:'var(--ln-pr)'},{k:'i',n:'疑似傳染',c:'var(--ln-pi)'},{k:'w',n:'垃圾',c:'var(--ln-waste)'}];
 let rtShow=new Set(),rtLayer=null;
 function renderRtRow(){const b=$('#rtRow');if(b)b.innerHTML=RT.map(r=>`<button class="tbtn${rtShow.has(r.k)?' on':''}" type="button" data-rt="${r.k}" aria-pressed="${rtShow.has(r.k)}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:${r.c}"></i>${r.n}</button>`).join('')}
-function rtTrace(start,targets,str,pat){const W=map().W;if(!targets.length)return null;let d=getField(targets,str,pat,0);let [x,y]=start;
+function rtTrace(start,targets,str,pat,fz){const W=map().W;if(!targets.length)return null;let d=getField(targets,str,pat,fz||0);let [x,y]=start;
   if(d[y*W+x]===Infinity&&str){d=getField(targets,false,pat,0)}
   const pts=[[x,y]];
   // 起點在床上、座位上等走不到的格子：先跨到旁邊最近走得到的格子再接著畫（12-01：讓粗線能一路畫到藥局、離站）
@@ -2467,7 +2469,7 @@ function rtRoutes(){const keep=sim,out={};
     if(rtShow.has('y'))out.y=run(m.arrive,[cells('triage'),B(pick(['mid','minor','major'])),cells('obs'),cells('pharm'),sim.exits],false,true);
     if(rtShow.has('r')){const st=amb.length?amb[Math.floor(amb.length/2)]:m.arrive;out.r=run(st,[cells('triage'),B(pick(['major','mid'])),cells('obs'),amb.length?amb:sim.exits],true,true)}
     if(rtShow.has('i'))out.i=run(m.arrive,[cells('triage'),B('iso')||B(pick(['mid','minor'])),[...amb,...sim.exits]],false,'i');
-    if(rtShow.has('w')){const wz=cells('waste');out.w=[];if(wz)['major','mid','minor','obs','iso'].forEach(f=>{const z=firstZone(f);if(!z)return;const c=[z.x+(z.w>>1),z.y+(z.h>>1)];const p=rtTrace(c,wz,false,false);if(p)out.w.push(p)})}
+    if(rtShow.has('w')){const wz=cells('waste');out.w=[];if(wz)['major','mid','minor','obs','iso'].forEach(f=>{const z=firstZone(f);if(!z)return;const c=[z.x+(z.w>>1),z.y+(z.h>>1)];const p=rtTrace(c,wz,false,'w',sim.pzone[c[1]*W+c[0]]||0);if(p)out.w.push(p)})}
   }catch(e){console.error(e)}finally{sim=keep}return out}
 function drawRoutePreview(){if(!svg)return;if(!rtLayer||!rtLayer.isConnected)rtLayer=el('g',{'pointer-events':'none'},svg);rtLayer.innerHTML='';
   if(mode!=='layout'||!rtShow.size||!zones().length)return;const R=rtRoutes();
