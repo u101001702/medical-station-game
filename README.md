@@ -11,7 +11,7 @@
 ## 文件
 - `docs/spec_v1.md`：早期規格（v1）＋歷次修改紀錄；細節以程式為準
 - `docs/borp_requirements.md`：第三類急救站（BORP）需求
-- `review/rules_review.html`：規則審核頁（artifact，回饋存在 db `reviews`）
+- `review/`：規則審核頁（只放本機，不上傳公開庫；artifact 回饋存在 db `reviews`）
 
 
 ## 素材
