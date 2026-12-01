@@ -1488,7 +1488,7 @@ const ISO_PUB=300,isoPat=a=>a.staff?(a.task&&a.task.k==='waste'&&a.task.got?'w':
 function getField(targets,str,pat,fz,lo){
   const key=(lo?'L':'')+(pat==='i'?'i':pat==='w'?'w':pat?'p':'')+(fz?'f'+fz:'')+(str?'s':'w')+'|'+targets.map(t=>t[0]+','+t[1]).join(';');
   if(sim.fields.has(key)) return sim.fields.get(key);
-  const m=map(),W=m.W,H=m.H,d=new Float64Array(W*H).fill(Infinity),heap=[],ex=pat?goalZone(targets):undefined,cost=i=>cellCost(i,str,ex,fz,lo,pat==='i',pat==='w');
+  const m=map(),W=m.W,H=m.H,d=new Float64Array(W*H).fill(Infinity),heap=[],ex=pat?goalZone(targets):undefined,cc=new Float64Array(W*H).fill(-1),cost=i=>{let v=cc[i];if(v<0)v=cc[i]=cellCost(i,str,ex,fz,lo,pat==='i',pat==='w');return v};   // 每格成本只算一次（12-02 效能：原本一格會被重算多達 9 次）
   const push=(v,i)=>{heap.push([v,i]);let k=heap.length-1;while(k>0){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
   const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let s=k;if(l<heap.length&&heap[l][0]<heap[s][0])s=l;if(r<heap.length&&heap[r][0]<heap[s][0])s=r;if(s===k)break;[heap[s],heap[k]]=[heap[k],heap[s]];k=s}}return top};
   targets.forEach(([x,y])=>{const i=y*W+x;if(cost(i)<Infinity){d[i]=0;push(0,i)}});
@@ -2152,7 +2152,7 @@ function arrived(a){
   if(k==='slot'){const f=a.slot.f; a.svc=f; a.moving=false; if(a.slot.s.rect) settle(a,a.slot.s);
     if(f==='morgue'){a.stage='body';return}
     a.timer=svcTime(a,f,a.slot.s); a.crew=[]; a.coming=0; a.await=crewFor(a,f); a.ss=sim.t; a.useF=f; a.stocked=false;
-    a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null; if(f==='or'){sim.stats.surgStart++;sim.stats.orAt=sim.t-a.t0};
+    a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null; if(f==='or'){sim.stats.surgStart++;if(sim.stats.orAt==null)sim.stats.orAt=sim.t-a.t0};
     if(sim.xr&&!a.xrHad&&(isTreat(f)||f==='iso')){a.xrHad=true;if(sim.xrRnd()<P.xray.rate)a.xrAt=a.timer*P.xray.at} return}
   if(k==='xray'){a.svc='xray';a.xrQ=sim.t;return}
   if(k==='xrback'){backToBed(a);return}
@@ -2323,7 +2323,7 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
   if(fpLayer)a.tempNode=el('rect',{x:a.cx-.5,y:a.cy-.5,width:2,height:2,rx:.3,class:'fp-temp'},fpLayer);
   a.svc=f;if(f==='morgue'){a.stage='body';return}
   a.timer=svcTime(a,f,null);a.crew=[];a.coming=0;a.await=crewFor(a,f);a.ss=sim.t;a.useF=f;a.stocked=false;
-  a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null;if(f==='or'){sim.stats.surgStart++;sim.stats.orAt=sim.t-a.t0}}
+  a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null;if(f==='or'){sim.stats.surgStart++;if(sim.stats.orAt==null)sim.stats.orAt=sim.t-a.t0}}
 
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
@@ -2722,7 +2722,7 @@ function evaluate(){
     ['患者移動距離',Math.round(s.patientWalk),'m',GOALS.patientWalk],['平均每位躺床患者被搬運',r1(s.carries/nLie),'趟',sim.borp?GOALS.borpCarriesPer:GOALS.carriesPer],['處置因取物資延誤',Math.round(s.supplyDelay/60),'分',GOALS.supplyDelay],['動線交叉次數',s.cross,'次',GOALS.cross]].map(([n,v,u,g])=>({n,v,u,g,ok:v<=g}));
   ind.splice(1,0,{n:'各色等床位、擔架（最久）',v:wTxt,u:'分',gt:`紅 ${GW.r}・黃 ${GW.y}・綠 ${GW.g} 分內`,ok:wOk});
   // BORP 關多 2 項：進站到開刀（遊戲假設 30 分內）、4 小時內完成 1 台刀
-  if(sim.borp){ind.push({n:'需手術者進站到開刀',v:s.orAt==null?'沒開刀':Math.round(s.orAt/60),u:s.orAt==null?'':'分',g:30,ok:s.orAt!=null&&s.orAt/60<=30});
+  if(sim.borp){ind.push({n:'第 1 位需手術者進站到開刀',v:s.orAt==null?'沒開刀':Math.round(s.orAt/60),u:s.orAt==null?'':'分',g:30,ok:s.orAt!=null&&s.orAt/60<=30});
     ind.push({n:'完成手術',v:s.surgDone,u:'台',g:P.orGoal,gt:`目標 ${P.orGoal} 台`,ok:s.surgDone>=P.orGoal})}
   // 缺主要功能區時最多 1 星，否則少擺反而因為走得少而分數高
   const core=['triage','obs','iso','pharm','public','morgue','store','waste'].every(firstZone)&&TREAT_F.some(firstZone)&&(!sim.borp||firstZone('or'));
