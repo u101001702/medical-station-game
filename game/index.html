@@ -1964,7 +1964,7 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='waste'){sim.stats.wasteDone+=t.n||0;freeStaff(s);return}
 }
 // ---- 各職能 4 小時的時間分配（焜哥 2026-11-20）：每個時間步記下每人在做什麼，結算時按職能加總 ----
-const USE_CAT=[['care','床邊處置','#e5534b'],['station','駐點工作','#f0a030'],['round','留觀巡查','#5aa9e6'],['decon','除污協助','#c4e86b'],['clean','污染清潔','#8a9a3a'],['carry','搬運患者','#8e6bd8'],['supply','物資補給','#3a9ad9'],['waste','垃圾處置','#9c8460'],['event','處理事件','#d94f8a'],['reg','登錄資料','#2bb5a0'],['ask','回答家屬','#c77dff'],['rest','休息','#5cb85c'],['standby','駐點待命','#9aa5b1'],['out','離開','#555c66']];
+const USE_CAT=[['care','床邊處置','#e5534b'],['station','駐點工作','#f0a030'],['round','留觀巡查','#5aa9e6'],['decon','除污','#c4e86b'],['clean','污染清潔','#8a9a3a'],['carry','搬運患者','#8e6bd8'],['supply','物資補給','#3a9ad9'],['waste','垃圾處置','#9c8460'],['event','處理事件','#d94f8a'],['reg','登錄資料','#2bb5a0'],['ask','回答家屬','#c77dff'],['rest','休息','#5cb85c'],['standby','駐點待命','#9aa5b1'],['out','離開','#555c66']];
 const ASK_ORDER=[['vol','sub'],['admin'],['rad'],['pharm'],['nurse'],['doc']];
 const HELPER_R=['vol','sub','admin','pharm','rad'];   // 技術除污的協助人員：志工、替代役或其他人員
 const ROUND_ORDER=[['vol','sub','admin'],['pharm','rad'],['doc','nurse']];
