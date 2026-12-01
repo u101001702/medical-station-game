@@ -1021,8 +1021,8 @@ function renderInfo(){
 
 // ===== 設備配置（Sprint 7 起；11-20 改為整張圖共用的 fitems()）=====
 const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
-  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.85'},
-  drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，重症處置時間 ×0.8'},
+  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8'},
+  drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，中症、重症處置時間 ×0.85'},
   cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
   light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；停電時範圍內的床不受影響。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
   fan:{name:'冷氣',ch:'冷',w:1,h:1,color:'#b6e3f0',r:3,eff:'範圍內的診療床，處置時間 ×0.95（比較涼快）。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
@@ -2031,7 +2031,7 @@ function svcTime(a,f,slot){
   else if(BORP_F.includes(f)) t=P.t[f];
   if(f==='or'&&slot){const z=zones().find(q=>q.id===slot.zone);if(z&&!orSink(z))t+=P.noSinkAdd}
   let k=slot&&slot.cramped?P.crampedMul:1;
-  if(slot&&slot.rect&&isTreat(f)){if(nearItem(slot,'cart'))k*=.9;if(nearItem(slot,'light'))k*=.9;if(nearItem(slot,'fan'))k*=.95;if(nearItem(slot,'monitor'))k*=.85;if(a.cat==='r'&&nearItem(slot,'drug'))k*=.8}   // 設備效果（焜哥 2026-11-20）
+  if(slot&&slot.rect&&isTreat(f)){if(nearItem(slot,'cart'))k*=.9;if(nearItem(slot,'light'))k*=.9;if(nearItem(slot,'fan'))k*=.95;if(nearItem(slot,'monitor'))k*=.8;if((a.cat==='r'||a.cat==='y')&&nearItem(slot,'drug'))k*=.85}   // 設備效果（焜哥 2026-11-20）
   if(sim.dark.size){const z=slot&&(slot.rect?zoneOfRect(slot.r):zones().find(q=>q.id===slot.zone));if(z&&sim.dark.has(z.id))k*=P.darkMul}
   return t*k;
 }
