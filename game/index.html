@@ -2714,7 +2714,7 @@ function evaluate(){
   if(!amb)note('沒有設救護車停車','擔架患者沒有固定接收與轉出點','指引 p.16');
   if(!pub||pub.w*pub.h*PING_PER_CELL<5)note('公共空間不足 5 坪','MCI 時沒有地方轉成檢傷擴充區','指引 p.12、p.15');
   if(sim.dark.size)note(`${[...sim.dark].map(id=>{const z=zones().find(q=>q.id===id);return z?zoneLabel(z).join('＋'):''}).join('、')}沒有接到電`,'插座不夠或太遠，處置變慢','指引附件五');
-  if(s.round)note(`留觀巡查 ${s.round} 次${s.roundMed?`，其中 ${s.roundMed} 次由醫師、護理師去`:''}`,'留觀巡查原則上由志工、替代役、行政負責；他們忙不過來時會拉走醫護的時間','遊戲假設：每 15 分鐘 1 次、每次 2 分鐘');
+  if(s.round)note(`留觀巡查 ${s.round} 次${s.roundMed?`，其中 ${s.roundMed} 次由醫師、護理師去`:''}`,'留觀巡查設定上由具有 EMT 資格的志工、替代役、行政負責；他們忙不過來時會拉走醫護的時間','遊戲假設：每 15 分鐘 1 次、每次 2 分鐘');
   if(s.ask||s.askMiss)note(`家屬提問 ${s.ask||0} 次，佔用工作人員約 ${Math.round(s.askMin||0)} 分鐘${s.askMed?`；其中 ${s.askMed} 次要由護理師、醫師回答`:''}${s.askMiss?`；${s.askMiss} 個問題家屬等不到人就離開了`:''}`,'家屬詢問原則上由志工、替代役、行政回答；他們忙不過來時會拉走醫護的時間','遊戲假設：每位家屬 1–2 個問題、每次 1–3 分鐘')
   {const n=(sim.regQ||[]).length+sim.staff.filter(x=>x.task&&x.task.k==='reg').length;if(n)note(`行政登錄積壓 ${n} 筆`,'4 小時結束時還有患者資料沒登錄完（進站、離站各 2 分鐘），交班與後續追蹤會漏資料','遊戲假設；可加派行政或讓志工協助')}
   if(sim.cordsUsed>2)note(`拉了 ${sim.cordsUsed} 條延長線，共 ${Math.round(sim.cordLen)} m`,'經過走道時有絆倒風險，也會擋擔架','指引附件五；遊戲假設');
