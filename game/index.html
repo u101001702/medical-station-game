@@ -291,6 +291,9 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
       <button class="tbtn" id="zoomFit" type="button">符合視窗</button>
       <button class="tbtn" id="zoomIn" type="button" aria-label="放大">＋</button>
       <button class="tbtn" id="clearMap" type="button">清空本圖</button>
+      <button class="tbtn" id="expLayout" type="button" title="把這張圖的配置存成檔案，可以寄給別人或之後匯入">匯出配置</button>
+      <button class="tbtn" id="impLayout" type="button" title="讀入之前匯出的配置檔">匯入配置</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="tbtn" id="tutBtn" type="button">教學</button>
       <button class="tbtn go" id="runSim" type="button">開始模擬</button>
       <button class="tbtn mmore" id="moreBtn" type="button" aria-expanded="false" aria-label="更多功能">⋯</button>
@@ -1019,7 +1022,7 @@ function renderInfo(){
 
 // ===== 設備配置（Sprint 7 起；11-20 改為整張圖共用的 fitems()）=====
 const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
-  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8'},
+  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8；留觀床：巡查改成每 30 分鐘 1 次、中症惡化機率減半'},
   drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，中症、重症處置時間 ×0.85'},
   cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
   light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；接在發電機那一路時，停電範圍內的床不受影響。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
@@ -1118,8 +1121,8 @@ function drawItemFx(){if(!svg)return;if(!fxLayer||!fxLayer.isConnected)fxLayer=e
       let f='';cells.forEach(i=>{const x=i%W,y=(i/W)|0;f+=`M${x} ${y}h1v1h-1z`});
       el('path',{d:f,fill:I.color,'fill-opacity':dim?.08:.18,stroke:'none'},fxLayer);el('path',{d,class:'fxline',stroke:I.color,'stroke-opacity':dim?.5:1},fxLayer);
       if(lastCheck)lastCheck.plan.filter(r=>r.bed&&itemHits(it,r)).forEach(r=>el('rect',{x:r.x+.12,y:r.y+.12,width:r.w-.24,height:r.h-.24,rx:.2,fill:'none',stroke:I.color,'stroke-width':.16,'stroke-opacity':dim?.5:1},fxLayer))}
-    if(ghost){const bad=crit&&itemCells(it).some(([x,y])=>crit.has(y*map().W+x));el('rect',{x:it.x+.06,y:it.y+.06,width:iw(it)-.12,height:ih(it)-.12,rx:.12,fill:I.color,'fill-opacity':.6,stroke:bad?'#e03131':'#0b1d30','stroke-width':bad?.2:.08},fxLayer);
-      if(bad){const t=el('text',{x:it.x+iw(it)/2,y:it.y-.3,'font-size':'.7px','text-anchor':'middle',style:'fill:#e03131;stroke:#fff;stroke-width:.15px;paint-order:stroke;font-weight:700'},fxLayer);t.textContent='會影響床位'}}
+    if(ghost){const W0=map().W,hit=new Set();if(crit)itemCells(it).forEach(([x,y])=>(crit.beds.get(y*W0+x)||[]).forEach(b=>hit.add(b)));const bad=hit.size>0;el('rect',{x:it.x+.06,y:it.y+.06,width:iw(it)-.12,height:ih(it)-.12,rx:.12,fill:I.color,'fill-opacity':.6,stroke:bad?'#e03131':'#0b1d30','stroke-width':bad?.2:.08},fxLayer);
+      if(bad){const t=el('text',{x:it.x+iw(it)/2,y:it.y-.3,'font-size':'.7px','text-anchor':'middle',style:'fill:#e03131;stroke:#fff;stroke-width:.15px;paint-order:stroke;font-weight:700'},fxLayer);t.textContent=`會少 ${hit.size} 床`}}
     else if(!dim)el('rect',{x:it.x-.08,y:it.y-.08,width:iw(it)+.16,height:ih(it)+.16,rx:.2,fill:'none',stroke:'var(--hl)','stroke-width':.18},fxLayer)}
   // 選取的器材旁邊浮一顆紅色 ✕：點了就移除（地圖上直接操作，不用回左邊找按鈕）
   if(selItem&&its[selItem.i]&&!itemMode){const it=its[selItem.i],I=ITEMS[it.k],g=el('g',{class:'itdel',style:'cursor:pointer;pointer-events:all'},fxLayer);
@@ -1129,12 +1132,12 @@ function drawItemFx(){if(!svg)return;if(!fxLayer||!fxLayer.isConnected)fxLayer=e
 // 床位與床邊走道（床兩側、床頭、擔架要靠的那排）的格子：擺器材會讓床變少或用不了
 function bedCrit(){if(!lastCheck||!lastCheck.plan)return null;const m=map(),W=m.W,c=new Set(),fp=new Set();
   fitems().forEach(it=>itemCells(it).forEach(([x,y])=>fp.add(y*W+x)));lastCheck.plan.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)fp.add(y*W+x)});
-  const free=l=>l.every(([x,y])=>x>=0&&y>=0&&x<W&&y<m.H&&m.g[y][x]==='F'&&!fp.has(y*W+x)),add=l=>l.forEach(([x,y])=>{if(x>=0&&y>=0&&x<W&&y<m.H&&m.g[y][x]==='F')c.add(y*W+x)});
+  const free=l=>l.every(([x,y])=>x>=0&&y>=0&&x<W&&y<m.H&&m.g[y][x]==='F'&&!fp.has(y*W+x)),own=new Map(),add=(l,b)=>l.forEach(([x,y])=>{if(x>=0&&y>=0&&x<W&&y<m.H&&m.g[y][x]==='F'){const i=y*W+x;c.add(i);(own.get(i)||own.set(i,new Set()).get(i)).add(b)}});c.beds=own;   // 每格記住會影響哪幾張床，擺器材時算「少幾床」
   // 床本身一定不能擺；兩側（長邊）只剩一側可抬上床時，那一側變紅；頭腳兩端只剩一端空著時，那一端變紅（焜哥 2026-12-01）
-  lastCheck.plan.filter(r=>r.bed).forEach(r=>{const {x,y,w,h}=r,L=(n,f)=>[...Array(n).keys()].map(f),v=h>w;
-    add(L(w*h,i=>[x+i%w,y+((i/w)|0)]));
+  lastCheck.plan.filter(r=>r.bed).forEach((r,b)=>{const {x,y,w,h}=r,L=(n,f)=>[...Array(n).keys()].map(f),v=h>w;
+    add(L(w*h,i=>[x+i%w,y+((i/w)|0)]),b);
     const sides=v?[L(h,i=>[x-1,y+i]),L(h,i=>[x+w,y+i])]:[L(w,i=>[x+i,y-1]),L(w,i=>[x+i,y+h])],ends=v?[L(w,i=>[x+i,y-1]),L(w,i=>[x+i,y+h])]:[L(h,i=>[x-1,y+i]),L(h,i=>[x+w,y+i])];
-    for(const g of [sides,ends]){const ok=g.filter(free);if(ok.length===1)add(ok[0])}});
+    for(const g of [sides,ends]){const ok=g.filter(free);if(ok.length===1)add(ok[0],b)}});
   return c}
 function itemCells(it){const I=ITEMS[it.k],c=[];for(let v=0;v<ih(it);v++)for(let u=0;u<iw(it);u++)c.push([it.x+u,it.y+v]);return c}
 // 器材擺在任何走得到的地板上（不用在功能區裡）；不能疊在別的器材、牆、樓梯上
@@ -1391,7 +1394,7 @@ const PARAM_TEXT = [
   '檢傷每人 1 分；領藥每人 2 分',
   '輕症 10% 於處置後轉重症：改躺、用擔架移到重傷區（等床時留在原位），再照重症處置與轉出',
   '留觀：中症 30 分、重症 20 分後轉出；中症一半需要留觀，留觀中 10% 惡化轉出',
-  '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 2 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）',
+  '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 2 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）；留觀床 1 m 內有生理監視器時改成每 30 分鐘 1 次，中症惡化機率也減半（10% → 5%）',
   '佔地：坐 1 × 1 m，躺 1 × 2 m（可直放橫放）；輕症全坐、重症全躺、中症一半躺；疑似傳染躺',
   '所有躺床：床頭外留 0.5 m 站醫師做頭部處置（頭對頭兩床可共用）。重傷區的床兩個長邊外各留 0.5 m（可與隔壁床共用）；其他區床與床之間都隔 0.5 m，每床至少一側站得了人（靠區塊邊緣的那床可以只有一側）。候診座位不分組，有空位就整排排滿',
   '有 X 光機的場地（衛生所）：約 4 成患者診療中途要離床照 X 光，一次 2 分鐘，照完回原床做完處置；擔架患者來回都要 2 人抬。可加派放射師；沒有就由醫師操作，醫師順序是紅色患者＞紅色 X 光＞黃色患者＞黃色 X 光＞綠色患者＞綠色 X 光（疑似傳染比照黃色，照完機器消毒 5 分鐘）',
@@ -1813,6 +1816,7 @@ function plugOK(it,genOnly){const m=map(),W=m.W,pw=new Uint8Array(W*m.H);if(!gen
   const rt=genOnly?cordRoots():null;fcords().filter(c=>cordValid(c)&&(!rt||rt.get(c)==='gen')).forEach(c=>{const [x,y]=c[c.length-1];pw[y*W+x]=1});   // 只有線尾能插
   return itemCells(it).some(([x,y])=>{for(let v=y-3;v<=y+3;v++)for(let u=x-3;u<=x+3;u++)if(u>=0&&v>=0&&u<W&&v<m.H&&pw[v*W+u])return true;return false})}
 // PLUG_I 的 'fan' 就是畫面上的「冷氣」（舊存檔用這個名字，不改）
+const obsMon=a=>{const s=a.slot&&a.slot.s;return !!s&&a.slot.f==='obs'&&nearItem({r:s.rect?s.r:{x:s.x,y:s.y,w:1,h:1}},'monitor')};   // 留觀床 1 m 內有監視器（焜哥 2026-12-01）
 const PLUG_I=['light','fan'],itemOn=it=>!(sim&&sim.itemOff&&sim.itemOff.has(it));
 const zoneOfRect=r=>zones().find(z=>r.x>=z.x&&r.x<z.x+z.w&&r.y>=z.y&&r.y<z.y+z.h);
 function firstZone(f){return zones().find(z=>z.funcs.includes(f))}
@@ -2126,7 +2130,7 @@ function arrived(a){
   if(k==='slot'){const f=a.slot.f; a.svc=f; a.moving=false; if(a.slot.s.rect) settle(a,a.slot.s);
     if(f==='morgue'){a.stage='body';return}
     a.timer=svcTime(a,f,a.slot.s); a.crew=[]; a.coming=0; a.await=crewFor(a,f); a.ss=sim.t; a.useF=f; a.stocked=false;
-    a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound:null; if(f==='or'){sim.stats.surgStart++;sim.stats.orAt=sim.t-a.t0};
+    a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null; if(f==='or'){sim.stats.surgStart++;sim.stats.orAt=sim.t-a.t0};
     if(sim.xr&&!a.xrHad&&(isTreat(f)||f==='iso')){a.xrHad=true;if(sim.xrRnd()<P.xray.rate)a.xrAt=a.timer*P.xray.at} return}
   if(k==='xray'){a.svc='xray';a.xrQ=sim.t;return}
   if(k==='xrback'){backToBed(a);return}
@@ -2152,7 +2156,7 @@ function done(a){
     toPharmOrExit(a); return}
   if(f==='iso'){sim.stats.treated++; addBag(f); isoOut(a); return}
   if(f==='obs'){ addBag(f);
-    if(a.cat==='r'||sim.rnd()<P.deteriorate){if(a.cat!=='r'){a.cat='r';sim.stats.deteriorated++} transfer(a); return}
+    if(a.cat==='r'||sim.rnd()<P.deteriorate*(obsMon(a)?.5:1)){if(a.cat!=='r'){a.cat='r';sim.stats.deteriorated++} transfer(a); return}
     toPharmOrExit(a); return}
   if(f==='pharm'){exit(a);return}
   // BORP：重傷區判斷 5 分 → 術前評估完佔著床等手術台 → 手術 80 分 → 術後恢復 10 分 → 留觀等救護車 → 後送
@@ -2295,7 +2299,7 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
   if(fpLayer)a.tempNode=el('rect',{x:a.cx-.5,y:a.cy-.5,width:2,height:2,rx:.3,class:'fp-temp'},fpLayer);
   a.svc=f;if(f==='morgue'){a.stage='body';return}
   a.timer=svcTime(a,f,null);a.crew=[];a.coming=0;a.await=crewFor(a,f);a.ss=sim.t;a.useF=f;a.stocked=false;
-  a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound:null;if(f==='or'){sim.stats.surgStart++;sim.stats.orAt=sim.t-a.t0}}
+  a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null;if(f==='or'){sim.stats.surgStart++;sim.stats.orAt=sim.t-a.t0}}
 
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
@@ -2317,7 +2321,7 @@ function tick(dt){
     if(a.timer>0){const rt=outage&&!litFor(a)?OUT_RATE:1;   // 停電：沒有燈光的地方處置效率 0.6 倍
       a.timer-=dt*rt;if(a.svc==='xray'&&!sim.radOn)sim.stats.xrDoc+=dt*rt;
       if(a.crewUntil!=null&&a.timer<=a.crewUntil){releaseCrew(a);a.crewUntil=null}
-      if(a.rndAt!=null&&sim.t>=a.rndAt&&a.slot&&a.slot.f==='obs'){a.rndAt=sim.t+P.obsRound;(sim.rndQ||(sim.rndQ=[])).push({k:'round',a})}
+      if(a.rndAt!=null&&sim.t>=a.rndAt&&a.slot&&a.slot.f==='obs'){a.rndAt=sim.t+P.obsRound*(obsMon(a)?2:1);(sim.rndQ||(sim.rndQ=[])).push({k:'round',a})}
       if(a.timer<=0){a.timer=0;releaseCrew(a);done(a)}}
   }
   for(const a of sim.agents) if(!a.gone) trackTrail(a);
@@ -2833,6 +2837,23 @@ $('#clearMap').onclick=ev=>{
   if(!clearArmed){clearArmed=true;ev.target.textContent='再按一次確認清空';clearTimeout(clearT);clearT=setTimeout(()=>{clearArmed=false;ev.target.textContent='清空本圖'},2500);return}
   clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];state.tents[LK(state.mapId)]=[];fitems().length=0;fcords().length=0;cordCur=null;selItem=null;selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
 };
+// 匯出／匯入配置（焜哥 2026-12-01）：區塊、器材、延長線、帳篷、封鎖線；自訂場地連場地一起存
+$('#expLayout').onclick=()=>{if(isEditing()){toast('先完成場地再匯出');return}const k=LK(state.mapId),m=map();
+  const d={app:'medical-station-layout',v:1,saved:new Date().toISOString(),mapId:state.mapId,borp:!!state.borp,layout:zones(),tents:tents(),tapes:tapes(),items:fitems(),cords:fcords()};
+  if(state.mapId==='custom')d.custom=state.custom;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=`急救站配置_${m.title||m.tab}${state.borp?'_BORP':''}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('已匯出配置檔')};
+$('#impLayout').onclick=()=>{if(isEditing()){toast('先完成場地再匯入');return}$('#impFile').value='';$('#impFile').click()};
+$('#impFile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(txt=>{let d;try{d=JSON.parse(txt)}catch(e){toast('這不是配置檔');return}
+  if(!d||d.app!=='medical-station-layout'||!Array.isArray(d.layout)){toast('這不是急救站配置檔');return}
+  const ids=[...BUILTIN.map(m=>m.id),'custom'];if(!ids.includes(d.mapId)){toast('配置檔的場地不認得');return}
+  if(d.mapId==='custom'&&!d.custom){toast('配置檔缺少自訂場地資料');return}
+  if(mode==='sim')stopSim();state.borp=!!d.borp;state.mapId=d.mapId;if(d.mapId==='custom'){state.custom=d.custom;rebuildCustom()}
+  ensureState();const k=LK(d.mapId),c=v=>Array.isArray(v)?JSON.parse(JSON.stringify(v)):[];
+  state.layouts[k]=c(d.layout);state.tents[k]=c(d.tents);state.tapes[k]=c(d.tapes);state.items=state.items||{};state.items[k]=c(d.items);state.cords=state.cords||{};state.cords[k]=c(d.cords);
+  const mx=Math.max(0,...[...state.layouts[k],...state.tents[k],...state.tapes[k]].map(o=>+o.id||0));state.nextId=Math.max(state.nextId||1,mx+1);
+  selected=null;infoFunc=null;selTent=null;selTape=null;selItem=null;tentMode=false;tapeMode=false;itemMode=null;cordMode=false;cordCur=null;
+  allMaps().forEach(refreshGrid);renderBorp();renderTabs();drawBase();drawZones();applyZoom();save();toast('已匯入配置')})};
 window.addEventListener('resize',()=>applyZoom());
 // 手機版：場地下拉、⋯ 選單、下方抽屜分頁
 $('#mapSel').onchange=e=>$('#tabs').querySelector(`[data-m="${e.target.value}"]`)?.click();
