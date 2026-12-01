@@ -365,9 +365,10 @@ const FUNCS = {
   rest:{name:'人員休息／膳食',ping:3,src:'遊戲假設',where:'in',color:'#d7a6ef',desc:'工作人員休息、吃行動糧、喝水。'},
   morgue:{name:'罹難遺體管理區',ping:5,src:'指引 p.10',where:'any',color:'#8d90a8',desc:'遺體暫存，等待民政單位接手。室內室外都可以。'},
   amb:{name:'救護車停車',ping:null,src:'遊戲假設',where:'out',color:'#ff6b5e',size:[14,6],desc:'救護車停靠、上下患者、迴轉。只能放室外。'},
+  decon:{name:'除污區',ping:4,src:'遊戲假設',where:'any',color:'#c4e86b',desc:'化學災害時，污染患者先在這裡除污再去檢傷。一般除污：會走路、坐輪椅的患者自己做，約 3 分鐘；技術除污：躺床，需要 1 名醫護＋2 名志工、替代役或其他人員協助，約 10 分鐘。室內室外都可以，建議設在入口外。'},
   gen:{name:'發電機',ping:null,src:'遊戲假設',where:'out',color:'#ffd23f',size:[4,4],desc:'備援電力。只能放室外。'},
 };
-const FUNC_ORDER = ['triage','major','mid','minor','obs','iso','xray','pharm','store','public','waste','admin','rest','morgue','amb','gen'];
+const FUNC_ORDER = ['triage','major','mid','minor','obs','iso','xray','pharm','store','public','waste','admin','rest','morgue','amb','gen','decon'];
 // 第三類急救站：備援手術小組（BORP）進駐（指引 p.24、附件二十三）；開關打開才出現這三張卡片
 Object.assign(FUNCS,{
   borpTri:{name:'BORP 檢傷分類區',ping:1.8,src:'指引 p.24、附件二十三',where:'in',color:'#f08a6c',borp:true,desc:'BORP 收治需要手術的傷患：建檔、檢傷、量生命徵象，術前評估與復甦。'},
@@ -925,7 +926,7 @@ function applyZoom(){
 }
 
 // ===== 卡片匣與右側面板 =====
-const OPT_F=['xray','gen'];
+const OPT_F=['xray','gen','decon'];
 function renderCards(){
   const card=f=>{const F=FUNCS[f];const n=zones().filter(z=>z.funcs.includes(f)).length;
     return `<button type="button" class="card${infoFunc===f?' sel':''}" data-f="${f}"><span class="sw" style="background:${F.color}"></span><span class="nm">${F.name}</span><span class="ct${n?' on':''}">×${n}</span></button>`};
@@ -1375,11 +1376,12 @@ const P = {
   cellCap:2, squeezeAfter:3,                  // 每格最多 2 人（擔架算 2）；卡住 3 秒後硬擠過去
   xray:{rate:.4,t:120,at:.6,isoClean:300}, // 有 X 光機的場地（焜哥 2026-11-17）：診療中約 4 成要照 X 光，一次 2 分；照到診療 4 成時離床去照；疑似傳染照完消毒 5 分（遊戲假設）
   jam:{shift:60,squeeze:120,temp:300,shiftAdd:60,slow:.5}, // 路被擋住（焜哥 2026-11-15）：1 分挪動擋路患者（被挪的多花 1 分）→ 2 分硬擠過患者旁（速度減半）→ 5 分就地設臨時醫療點
-  per:{triage:2, pharm:2, morgue:1.25, borpTri:2, or:7, pacu:2},       // 這三區仍以坪數算位子；診療、留觀、隔離、候診改用患者佔地
-  t:{triage:60, triageRed:60, treat:{g:300,y:900,r:1800,i:900}, iso:900, pharm:120, obsY:1800, obsR:1200, borpTri:600, or:4800, pacu:600, surgAssess:300},
+  per:{deconG:.3, deconT:2, triage:2, pharm:2, morgue:1.25, borpTri:2, or:7, pacu:2},       // 這三區仍以坪數算位子；診療、留觀、隔離、候診改用患者佔地
+  t:{deconG:180, deconT:600, triage:60, triageRed:60, treat:{g:300,y:900,r:1800,i:900}, iso:900, pharm:120, obsY:1800, obsR:1200, borpTri:600, or:4800, pacu:600, surgAssess:300},
   pharmSlow:2,                                // 藥師處置輕症的時間是護理師的 2 倍（焜哥 2026-11-18）
   orCases:3, orGoal:1, noSinkAdd:600,          // BORP：3 名需手術者依序開刀、一次一台，4 小時到就結束（焜哥 2026-11-18）；指標仍以完成 1 台為目標；手術室沒有洗手台 +10 分；
   crampedMul:1.8, yObsRate:.5, deteriorate:.1, gWorsen:.1,
+  dirtyMul:.5, cleanTime:1800,   // 污染區處置效率 ×0.5，專人清潔 30 分鐘（焜哥 2026-12-01）
   obsCheck:120, obsRound:900, obsRoundTime:120,   // 留觀巡查：每 15 分鐘 1 次、每次 2 分鐘（焜哥 2026-12-01）
   postAmb:[900,2700], // 術後在留觀等救護車 15–45 分隨機（焜哥 2026-11-18，數字為遊戲假設）
    needDur:{toilet:180,food:300,water:60}, overdue:1800, // 留觀護理評估 2 分；生理需求拖超過 30 分就離崗
@@ -1394,6 +1396,7 @@ const PARAM_TEXT = [
   '檢傷每人 1 分；領藥每人 2 分',
   '輕症 10% 於處置後轉重症：改躺、用擔架移到重傷區（等床時留在原位），再照重症處置與轉出',
   '留觀：中症 30 分、重症 20 分後轉出；中症一半需要留觀，留觀中 10% 惡化轉出',
+  '除污（化學災害事件卡）：污染患者先到除污區，一般除污 3 分鐘自己做、技術除污（躺床）10 分鐘需 1 名醫護＋2 名志工、替代役或其他人員；除污完才去檢傷。沒除污就進入醫療區，那一區處置效率 ×0.5，由一名工作人員清潔 30 分鐘後恢復',
   '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 2 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）；留觀床 1 m 內有生理監視器時改成每 30 分鐘 1 次，中症惡化機率也減半（10% → 5%）',
   '佔地：坐 1 × 1 m，躺 1 × 2 m（可直放橫放）；輕症全坐、重症全躺、中症一半躺；疑似傳染躺',
   '所有躺床：床頭外留 0.5 m 站醫師做頭部處置（頭對頭兩床可共用）。重傷區的床兩個長邊外各留 0.5 m（可與隔壁床共用）；其他區床與床之間都隔 0.5 m，每床至少一側站得了人（靠區塊邊緣的那床可以只有一側）。候診座位不分組，有空位就整排排滿',
@@ -1460,7 +1463,7 @@ const WALKABLE=new Set(['F','D','S','M','B','G','R']);
 const isStair=c=>c==='S'||c==='B';
 // 走得過嗎：牆與患者佔地都不能過；擔架需要 1 m 寬（整個 2×2 空地才算）
 // 患者動線：管制區不能穿越；其他功能區有走道就繞走道（要去的那一區除外）
-const HARD_F=['morgue','store','waste','or'], SOFT_F=['major','mid','minor','obs','iso','xray','triage','pharm','admin','rest','gen','borpTri','pacu'], AVOID=25;
+const HARD_F=['morgue','store','waste','or'], SOFT_F=['major','mid','minor','obs','iso','xray','triage','pharm','admin','rest','gen','borpTri','pacu','decon'], AVOID=25;
 function buildNoGo(){const W=map().W;sim.pzone=new Int16Array(W*map().H);sim.pkind=new Uint8Array(W*map().H);
   zones().forEach(z=>{if(z.funcs.includes('public')||z.funcs.includes('amb'))return;
     const k=z.funcs.every(f=>HARD_F.includes(f))?2:z.funcs.some(f=>HARD_F.includes(f)||SOFT_F.includes(f))?1:0;
@@ -1718,11 +1721,14 @@ function settle(a,pl){const W=map().W,w=a.str?2:1,cx=pl.r.x+(pl.r.w>>1),cy=pl.r.
 function zoneCells(z){const c=[];for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++)c.push([x,y]);return c}
 function pickCells(cells,n){if(n>=cells.length)return cells.slice();const out=[],step=cells.length/n;for(let i=0;i<n;i++)out.push(cells[Math.floor(i*step+step/2)]);return out}
 function buildResources(){
-  const R={}; ['triage','major','mid','minor','obs','iso','pharm','public','morgue','borpTri','or','pacu'].forEach(k=>R[k]={slots:[],queue:[],zones:[],plan:[]});
+  const R={}; ['triage','major','mid','minor','obs','iso','pharm','public','morgue','borpTri','or','pacu','deconG','deconT'].forEach(k=>R[k]={slots:[],queue:[],zones:[],plan:[]});
   // 相同功能緊貼的區塊合併後一起算位子數（焜哥 2026-11-20）
   groupUnits().forEach(({lead:z,L})=>{const G={m:L};
     const cells=G.m.flatMap(q=>zoneCells(q)).filter(([x,y])=>WALKABLE.has(map().g[y][x])),share=z.funcs.length,area=cells.length*PING_PER_CELL/share;
     G.m.forEach(q=>{if(q!==z)q.funcs.forEach(f=>{if(R[f])R[f].zones.push(q)})});
+    // 除污區：面積一半給技術除污（每站 2 床範圍）、一半給一般除污（座位），各至少 1 位（焜哥 2026-12-01）
+    if(z.funcs.includes('decon')){const half=cells.length/2,cA=cells.slice(0,Math.ceil(half)),cB=cells.slice(Math.ceil(half)),aA=cA.length*PING_PER_CELL/share,aB=cB.length*PING_PER_CELL/share;
+      [['deconT',cA,aA],['deconG',cB.length?cB:cA,aB||aA]].forEach(([k,cs,ar])=>{R[k].zones.push(z);let n=Math.floor(ar/P.per[k]+.1),cr=false;if(n<1){n=1;cr=true}pickCells(cs,n).forEach(c=>R[k].slots.push({x:c[0],y:c[1],occ:null,cramped:cr,zone:z.id}))})}
     z.funcs.forEach(f=>{if(!R[f])return;R[f].zones.push(z);
       if(isSpace(f)||f==='public') return;
       let n,cramped=false;
@@ -1831,6 +1837,7 @@ function nearest(list,a){return list.slice().sort((p,q)=>dist(p,a)-dist(q,a))[0]
 function spotOf(a){return a.inFp&&a.slot?around(a.slot.s.r):around({x:a.cx,y:a.cy,w:1,h:1})}
 function send(s,a,k){s.state='busy';s.task={k,a};s.timer=0;setGoal(s,spotOf(a).filter(([x,y])=>sim.walk[y*map().W+x]&&!sim.fp[y*map().W+x]),'staff')}
 function crewFor(a,f){
+  if(f==='deconT') return ['dn','helper','helper']; if(f==='deconG') return [];   // 技術除污：1 醫護＋2 名協助（焜哥 2026-12-01）
   if(f==='triage') return ['nurse']; if(f==='pharm') return ['pharm'];
   if(f==='obs'||f==='pacu') return ['nurse'];
   if(f==='borpTri') return ['doc','nurse']; if(f==='or') return ['surg','ortho','anes'];
@@ -1866,12 +1873,12 @@ function dispatch(){
       // 人手只剩 1 位：身邊有家屬就請家屬幫忙抬另一邊；一定要有 1 位工作人員，不能只有家屬抬（焜哥 2026-11-20）
       else if(free.length===1){const fm=sim.fams.find(f=>f.p===a&&!f.gone&&f.mode==='follow'&&Math.hypot(f.cx-a.cx,f.cy-a.cy)<=3);
         if(fm){const s0=free[0];a.carry.crew.push(s0);a.carry.coming++;a.carry.fam=fm;send(s0,a,'carry');sim.stats.carries++;sim.stats.famCarry++}}}
-    if(a.await) for(let i=a.await.length-1;i>=0;i--){const all=idleOf(a.await[i]==='dn'?['doc','nurse']:[a.await[i]]),own=all.filter(s=>s.post!=='triage'),tri=all.filter(s=>s.post==='triage'&&triOK(s,a));
+    if(a.await) for(let i=a.await.length-1;i>=0;i--){const all=idleOf(a.await[i]==='dn'?['doc','nurse']:a.await[i]==='helper'?HELPER_R:[a.await[i]]),own=all.filter(s=>s.post!=='triage'),tri=all.filter(s=>s.post==='triage'&&triOK(s,a));
       // BORP 的工作先找 BORP 人員；一般的工作先找一般人員，再由空閒的 BORP 人員支援
       const bt=isBorpTask(a),mine=own.filter(s=>s.borp===bt),other=own.filter(s=>s.borp!==bt);
       const order=a.useF==='triage'?[tri,mine,other]:bt?[mine,other]:[mine,other,tri]; // 檢傷先找檢傷護理師；床邊先找其他護理師
       const pool=order.find(l=>l.length),role=a.await[i];
-      const home=bt&&pool?pool.filter(x=>x.post===a.useF):[],s=pool?nearest(home.length?home:pool,a):(bt?recall(role,a):null)||(a.cat==='r'?preempt(role,a):null)||(role==='dn'?pharmHelp(a):null);if(!s)continue;
+      const home=bt&&pool?pool.filter(x=>x.post===a.useF):[],s=pool?nearest(home.length?home:pool,a):role==='helper'||a.useF==='deconT'?null:(bt?recall(role,a):null)||(a.cat==='r'?preempt(role,a):null)||(role==='dn'?pharmHelp(a):null);if(!s)continue;
       if((s.role==='pharm'||s.role==='rad')&&role==='dn'){a.timer*=P.pharmSlow;const k=s.role==='rad'?'radHelp':'pharmHelp';sim.stats[k]=(sim.stats[k]||0)+1}
       a.await.splice(i,1);a.crew.push(s);a.coming++;send(s,a,'bedside');s.task.role=role;if(s.post==='triage'&&a.useF!=='triage'){s.task.help=true;s.task.idle=!redHelp(a)||triEmpty();sim.stats.triHelp++;if(s.task.idle)sim.stats.triIdle=(sim.stats.triIdle||0)+1}}
   }
@@ -1885,6 +1892,8 @@ function dispatch(){
   const oq=sim.rndQ||(sim.rndQ=[]);for(let i=0;i<oq.length;){const q=oq[i];if(q.a.gone||!q.a.slot||q.a.slot.f!=='obs'){oq.splice(i,1);continue}
     let who=null;for(const tier of ROUND_ORDER){const c=sim.staff.filter(s=>tier.includes(s.role)&&s.state==='idle'&&!overdue(s));if(c.length){who=c.sort((p,r)=>dist(p,q.a)-dist(r,q.a))[0];break}}
     if(!who)break;oq.splice(i,1);startJob(who,q)}
+  // 污染清潔：一名專人 30 分鐘，派人順序同留觀巡查
+  const cq=sim.cleanQ||(sim.cleanQ=[]);while(cq.length){const q=cq[0];let who=null;for(const tier of ROUND_ORDER){const c=sim.staff.filter(s=>tier.includes(s.role)&&s.state==='idle'&&!overdue(s));if(c.length){who=c[0];break}}if(!who)break;cq.shift();startJob(who,q)}
   while(sim.jobs.length){const free=idleOf(JOBBERS);if(!free.length)break;startJob(free[0],sim.jobs.shift())}
 }
 // 人力極度緊繃時藥師支援輕症（焜哥 2026-11-18）：沒有空閒醫師、護理師，而且沒人等領藥、沒有後勤工作（補貨、清運、領物資）時才來；處置時間是護理師的 2 倍
@@ -1922,6 +1931,7 @@ function fetchNext(s){const j=s.task,a=j.a,W=map().W;if(a.gone||a.fetchAt==null)
   if(to.length)setGoal(s,to,'staff');else staffArrived(s)}
 function startJob(s,j){s.state='busy';s.task=j;const W=map().W,store=storeZone();
   if(j.k==='fetch'){fetchNext(s);return}
+  if(j.k==='clean'){const z=zones().find(q=>q.id===j.z);if(!z){sim.dirty.delete(j.z);freeStaff(s);return}const t=zoneCells(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);if(t.length)setGoal(s,t,'staff');else staffArrived(s);return}
   if(j.k==='round'){const t=spotOf(j.a).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);if(t.length)setGoal(s,t,'staff');else staffArrived(s);return}
   if(j.k==='ask'){const f=j.f,t=around({x:f.cx,y:f.cy,w:1,h:1}).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);if(t.length)setGoal(s,t,'staff');else staffArrived(s);return}
   if(j.k==='reg'){const z=firstZone(j.in?'triage':'admin')||firstZone('admin');if(z)setGoal(s,around(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),'staff');else staffArrived(s);return}
@@ -1932,6 +1942,7 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='bedside'){t.a.coming--;if(t.help)t.t0=sim.t;return}
   if(t.k==='carry'){const a=t.a,c=a.carry;c.coming--;if(!c.coming){a.carried=true;a.waitTotal+=sim.t-a.cs;a.wl=(a.wl||0)+sim.t-a.cs;a.cs=null;
       c.crew.forEach(p=>{sim.occ[p.cy*W+p.cx]-=1;p.follow=a})}return}
+  if(t.k==='clean'){s.timer=P.cleanTime;s.onDone=()=>{const st=sim.stats;st.clean=(st.clean||0)+1;const W0=map().W,still=sim.agents.some(b=>!b.gone&&b.contam&&sim.pzone[b.cy*W0+b.cx]===t.z);if(still)cq0(t.z);else undirty(t.z);freeStaff(s)};return}
   if(t.k==='round'){if(t.a.gone){freeStaff(s);return}s.timer=P.obsRoundTime;s.onDone=()=>{const st=sim.stats;st.round=(st.round||0)+1;if(s.role==='doc'||s.role==='nurse')st.roundMed=(st.roundMed||0)+1;freeStaff(s)};return}
   if(t.k==='ask'){t.f.ask='talk';s.timer=t.dur;s.onDone=()=>{t.f.ask=null;const st=sim.stats;st.ask=(st.ask||0)+1;st.askMin=(st.askMin||0)+t.dur/60;if(s.role==='doc'||s.role==='nurse')st.askMed=(st.askMed||0)+1;freeStaff(s)};return}
   if(t.k==='reg'){s.timer=P.regTime;s.onDone=()=>{sim.stats.reg=(sim.stats.reg||0)+1;freeStaff(s)};return}
@@ -1946,15 +1957,17 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='waste'){sim.stats.wasteDone+=t.n||0;freeStaff(s);return}
 }
 // ---- 各職能 4 小時的時間分配（焜哥 2026-11-20）：每個時間步記下每人在做什麼，結算時按職能加總 ----
-const USE_CAT=[['care','床邊處置','#e5534b'],['station','駐點工作','#f0a030'],['round','留觀巡查','#5aa9e6'],['carry','搬運患者','#8e6bd8'],['supply','物資補給','#3a9ad9'],['waste','垃圾處置','#9c8460'],['event','處理事件','#d94f8a'],['reg','登錄資料','#2bb5a0'],['ask','回答家屬','#c77dff'],['rest','休息','#5cb85c'],['standby','駐點待命','#9aa5b1'],['out','離開','#555c66']];
+const USE_CAT=[['care','床邊處置','#e5534b'],['station','駐點工作','#f0a030'],['round','留觀巡查','#5aa9e6'],['decon','除污協助','#c4e86b'],['clean','污染清潔','#8a9a3a'],['carry','搬運患者','#8e6bd8'],['supply','物資補給','#3a9ad9'],['waste','垃圾處置','#9c8460'],['event','處理事件','#d94f8a'],['reg','登錄資料','#2bb5a0'],['ask','回答家屬','#c77dff'],['rest','休息','#5cb85c'],['standby','駐點待命','#9aa5b1'],['out','離開','#555c66']];
 const ASK_ORDER=[['vol','sub'],['admin'],['rad'],['pharm'],['nurse'],['doc']];
+const HELPER_R=['vol','sub','admin','pharm','rad'];   // 技術除污的協助人員：志工、替代役或其他人員
 const ROUND_ORDER=[['vol','sub','admin'],['pharm','rad'],['doc','nurse']];
 const STATION_F=['triage','pharm','xray','borpTri','or'];   // 在自己的定點（檢傷、藥局、X 光、BORP 檢傷、手術室）處理患者＝駐點工作（手術室：焜哥 2026-12-01）
 // 檢傷護理師（固定駐點在檢傷區的那位）單獨一列（焜哥 2026-11-30）
 const useGrp=s=>['surg','ortho','anes','aide'].includes(s.role)?'borp':s.role==='nurse'&&s.post==='triage'?'triNurse':s.role;
 function useCat(s){if(s.state==='out')return 'out';const t=s.task,k=t&&t.k;
+  if(k==='bedside'&&t.a&&t.a.useF==='deconT')return 'decon';
   if(k==='bedside')return t.a&&(t.a.svc==='xray'||STATION_F.includes(t.a.useF))?'station':'care';   // 照 X 光算駐點工作（焜哥 2026-11-30）
-  if(k==='carry')return 'carry';if(k==='fetch'||k==='restock')return 'supply';if(k==='waste')return 'waste';if(k==='calm')return 'event';if(k==='reg')return 'reg';if(k==='ask')return 'ask';if(k==='round')return 'round';if(k==='need')return 'rest';return 'standby'}
+  if(k==='carry')return 'carry';if(k==='fetch'||k==='restock')return 'supply';if(k==='waste')return 'waste';if(k==='calm')return 'event';if(k==='reg')return 'reg';if(k==='ask')return 'ask';if(k==='round')return 'round';if(k==='clean')return 'clean';if(k==='need')return 'rest';return 'standby'}
 function useAdd(s,dt){const u=sim.use||(sim.use={}),g=u[useGrp(s)]||(u[useGrp(s)]={}),c=useCat(s);g[c]=(g[c]||0)+dt}
 function useHTML(){const u=sim.use||{},order=['doc','triNurse','nurse','pharm','rad','admin','vol','sub','borp'],name=g=>g==='borp'?'BORP 手術組':g==='triNurse'?'檢傷護理師':g==='nurse'?'其他護理師':ROLES[g].name;
   const rows=order.filter(g=>u[g]).map(g=>{const n=sim.staff.filter(s=>useGrp(s)===g).length,tot=Object.values(u[g]).reduce((a,b)=>a+b,0)||1;
@@ -1971,7 +1984,7 @@ function tickStaff(s,dt){
 }
 // 工作人員走不到目的地超過 1 分鐘（例如帳篷門被擋住）：跳過這一站，不要整站卡死
 function staffGiveUp(s){const t=s.task;s.noWay=0;s.goal=null;if(!t)return;sim.stats.staffBlocked=(sim.stats.staffBlocked||0)+1;
-  if(t.k==='need'||t.k==='post'||t.k==='calm'||t.k==='reg'||t.k==='ask'||t.k==='round'){staffArrived(s);return}
+  if(t.k==='need'||t.k==='post'||t.k==='calm'||t.k==='reg'||t.k==='ask'||t.k==='round'||t.k==='clean'){staffArrived(s);return}
   if(t.k==='fetch'){if(t.back){t.a.fetchAt=null;freeStaff(s)}else fetchNext(s);return}
   if(t.k==='restock'&&t.cab){t.cab.pend=false;freeStaff(s);return}
   if(t.k==='restock'||t.k==='waste'){sim.pend[t.f+(t.k==='restock'?'r':'w')]=false;freeStaff(s)}}
@@ -2037,14 +2050,16 @@ function spawn(s){
   const m=map(); let start=m.arrive;
   const amb=zones().find(z=>z.funcs.includes('amb'));
   if(s.str&&amb) start=[amb.x+Math.floor(amb.w/2),amb.y+Math.floor(amb.h/2)];
-  const a={id:sim.nextId++,cat:s.cat,str:s.str,lying:s.lying,mci:!!s.mci,ev:!!s.ev,worsen:!!s.worsen,surg:!!s.surg&&sim.borp,x:start[0],y:start[1],cx:start[0],cy:start[1],triaged:false,
+  const a={id:sim.nextId++,cat:s.cat,str:s.str,lying:s.lying,mci:!!s.mci,ev:!!s.ev,worsen:!!s.worsen,contam:!!s.contam,surg:!!s.surg&&sim.borp,x:start[0],y:start[1],cx:start[0],cy:start[1],triaged:false,
     goal:null,goalKind:null,timer:0,svc:null,slot:null,spot:null,waitFor:null,waitSince:null,waitTotal:0,blocked:0,stuck:false,gone:false,next:null};
   a.t0=sim.t;sim.agents.push(a); sim.occ[a.cy*m.W+a.cx]+=a.str?2:1; sim.stats.arrived++; addFamily(a); (sim.regQ||(sim.regQ=[])).push({k:'reg',a,in:true});
+  if(a.contam&&(has('deconT')||has('deconG'))){want(a,(a.lying||a.str)&&has('deconT')||!has('deconG')?'deconT':'deconG');return}   // 污染患者先除污
   if(has('triage')) want(a,'triage'); else {a.triaged=true; route(a)}
 }
 function svcTime(a,f,slot){
   let t=0;
-  if(f==='triage') t=a.cat==='r'?P.t.triageRed:P.t.triage;
+  if(f==='deconG'||f==='deconT') t=P.t[f];
+  else if(f==='triage') t=a.cat==='r'?P.t.triageRed:P.t.triage;
   else if(isTreat(f)) t=a.preSurg?P.t.surgAssess:P.t.treat[a.cat]||P.t.treat.y;
   else if(f==='iso') t=P.t.iso;
   else if(f==='pharm') t=P.t.pharm;
@@ -2146,6 +2161,7 @@ function leave(a,why){if(!a.gone)(sim.regQ||(sim.regQ=[])).push({k:'reg',a,in:fa
 function done(a){
   const f=a.svc; a.svc=null;
   if(f==='xray'){sim.xrUser=null;sim.xrFree=sim.t+(a.cat==='i'||a.exposure?P.xray.isoClean:0);sim.stats.xrDone++;a.svc='xray';setGoal(a,bedCells(a),'xrback');return}
+  if(f==='deconG'||f==='deconT'){a.contam=false;sim.stats[f]=(sim.stats[f]||0)+1;if(has('triage')){want(a,'triage')}else{a.triaged=true;route(a)}return}   // 除污完變一般患者
   if(f==='triage'){a.triaged=true; sim.stats.triaged++; rel(a); route(a); return}
   if(isTreat(f)){if(a.worsen){worsen(a);return}
     if(a.preSurg){a.preSurg=false; // 重傷區醫師判斷要開刀（5 分）→ BORP；手術台排不到的照一般重症穩定後後送
@@ -2303,7 +2319,7 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
 
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
-  if(sim.evKey&&!sim.evFired&&sim.t>=EV_T) fireEvent();
+  if(sim.evKey&&!sim.evFired&&sim.t>=(EVENTS[sim.evKey].t||EV_T)) fireEvent();
   // 每個情境預設：第 90 分鐘停電 10 分鐘（焜哥 2026-11-20）
   if(!sim.autoOut&&sim.t>=5400){sim.autoOut=true;sim.outUntil=Math.max(sim.outUntil||0,sim.t+600);outageStart();toast('停電 10 分鐘：插座斷電，只有接發電機的照明燈光旁有光')}
   const outage=sim.t<(sim.outUntil||0);if(!outage&&sim.darkOn)outageEnd();
@@ -2318,13 +2334,13 @@ function tick(dt){
     if(a.noStock!=null){const late=sim.t-a.noStock>=P.improvise;if(!late&&!takeStock(a,a.useF))continue;sim.stats.supplyDelay+=Math.min(sim.t-a.noStock,P.improvise);a.noStock=null}
     if(a.fetchAt!=null&&a.svc!=='xray'&&a.timer<=a.fetchAt){sim.stats.supplyDelay+=dt;continue}
     if(a.xrAt!=null&&a.timer>0&&a.timer<=a.xrAt){goXray(a);continue}
-    if(a.timer>0){const rt=outage&&!litFor(a)?OUT_RATE:1;   // 停電：沒有燈光的地方處置效率 0.6 倍
+    if(a.timer>0){const rt=(outage&&!litFor(a)?OUT_RATE:1)*(sim.dirty.size&&sim.dirty.has(sim.pzone[a.cy*W+a.cx])?P.dirtyMul:1);   // 停電：沒有燈光的地方處置效率 0.6 倍；污染區 ×0.5
       a.timer-=dt*rt;if(a.svc==='xray'&&!sim.radOn)sim.stats.xrDoc+=dt*rt;
       if(a.crewUntil!=null&&a.timer<=a.crewUntil){releaseCrew(a);a.crewUntil=null}
       if(a.rndAt!=null&&sim.t>=a.rndAt&&a.slot&&a.slot.f==='obs'){a.rndAt=sim.t+P.obsRound*(obsMon(a)?2:1);(sim.rndQ||(sim.rndQ=[])).push({k:'round',a})}
       if(a.timer<=0){a.timer=0;releaseCrew(a);done(a)}}
   }
-  for(const a of sim.agents) if(!a.gone) trackTrail(a);
+  for(const a of sim.agents) if(!a.gone){trackTrail(a);if(a.contam)contamCheck(a)}
   for(const f of sim.fams) if(!f.gone){tickFam(f,dt);if(f.asks&&f.asks.length&&sim.t>=f.asks[0]&&!f.gone&&f.mode!=='out'){f.asks.shift();f.ask='wait';(sim.askQ||(sim.askQ=[])).push({k:'ask',f,dur:60+sim.famRnd()*120})}}
   for(const s of sim.staff){tickStaff(s,dt);useAdd(s,dt)}
   dispatch();
@@ -2579,7 +2595,7 @@ function startSim(){if(rtLayer)rtLayer.innerHTML='';if(litView){litView.remove()
   clearTimeout(checkT);buildWorld();const m=map(),N=m.W*m.H,W=m.W;
   sim.toilets=[];for(let y=1;y<m.H-1;y++)for(let x=1;x<m.W-1;x++)if('FGRD'.includes(m.g[y][x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>m.g[y+v][x+u]==='T'))sim.toilets.push([x,y]);
   sim.staffStart=m.staffStart||autoStaffStart(m);
-  sim.evKey=evPick();sim.evFired=false;sim.evMsg='';sim.extra=0;sim.outUntil=0;sim.litS=null;sim.darkOn=null;sim.noAmb=false;sim.storeLost=false;
+  sim.dirty=new Map();sim.cleanQ=[];sim.evKey=evPick();sim.evFired=false;sim.evMsg='';sim.extra=0;sim.outUntil=0;sim.litS=null;sim.darkOn=null;sim.noAmb=false;sim.storeLost=false;
   sim.jobs=[];sim.pend={};sim.stock={};['major','mid','minor','obs'].forEach(f=>{sim.stock[f]=Object.fromEntries(Object.keys(P.stock).map(k=>[k,P.stock[k]]))});
   // 物資櫃：每個存 5 人份，整個站共用、不管擺在哪（焜哥 2026-11-20）；補貨時工作人員從庫房拿到第一個櫃子旁
   {const cs=fitems().filter(i=>i.k==='cabinet');const c=cs.length?{n:5*cs.length,max:5*cs.length,pend:false,z:itemRect(cs[0])}:null;sim.cabOf=()=>c}sim.bags={major:0,mid:0,minor:0,obs:0,iso:0};
@@ -2634,6 +2650,14 @@ function outageStart(){outageEnd();sim.litS=litSet();
   const m=map(),W=m.W;let d='';
   for(let y=0;y<m.H;y++)for(let x=0;x<W;x++)if(m.g[y][x]==='F'&&!sim.litS.has(y*W+x))d+=`M${x} ${y}h1v1h-1z`;
   sim.darkOn=el('path',{d,class:'outdark',fill:'#05080d','fill-opacity':.62,'pointer-events':'none'});agentLayer.parentNode.insertBefore(sim.darkOn,agentLayer)}
+// ---- 污染（焜哥 2026-12-01）：沒除污的污染患者走進醫療區，那一區處置效率 ×0.5，派一名專人清潔 30 分鐘後恢復 ----
+const DIRTY_F=['triage','major','mid','minor','obs','iso','xray','pharm','borpTri','or','pacu'];
+function contamCheck(a){const W=map().W,id=sim.pzone[a.cy*W+a.cx];if(id<=0||sim.dirty.has(id))return;const z=zones().find(q=>q.id===id);if(!z||!z.funcs.some(f=>DIRTY_F.includes(f)))return;
+  sim.dirty.set(id,{t:sim.t});sim.stats.dirty=(sim.stats.dirty||0)+1;(sim.stats.dirtyZ||(sim.stats.dirtyZ=new Set())).add(zoneLabel(z).join('＋'));
+  const r=el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,fill:'#9acd32','fill-opacity':.35,stroke:'#6b8e23','stroke-width':.2,'stroke-dasharray':'.5 .3','pointer-events':'none'});agentLayer.parentNode.insertBefore(r,agentLayer);sim.dirty.get(id).el=r;
+  evMark({x:a.cx,y:a.cy,text:'區域被污染',col:'#9acd32'});cq0(id)}
+function cq0(id){(sim.cleanQ||(sim.cleanQ=[])).push({k:'clean',z:id})}
+function undirty(id){const d=sim.dirty.get(id);if(d&&d.el)d.el.remove();sim.dirty.delete(id)}
 function outageEnd(){if(sim.darkOn){sim.darkOn.remove();sim.darkOn=null}}
 // 被拉去處理事件的人走到現場再開始算時間（焜哥 2026-11-18：事件後果要看得到）
 function tieAt(s,sec,to){const W=map().W,t=to.filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]);s.state='busy';s.task={k:'calm',sec};s.timer=0;
@@ -2642,7 +2666,7 @@ function tieAt(s,sec,to){const W=map().W,t=to.filter(([x,y])=>sim.walk[y*W+x]&&!
 const stockSum=k=>Object.values(sim.stock).reduce((n,st)=>n+(k?st[k]:Object.values(st).reduce((a,b)=>a+b,0)),0);
 function evMark(o){(sim.evMarks=sim.evMarks||[]).push(o)}
 const anyPorter=()=>sim.staff.find(x=>PORTERS.includes(x.role)&&x.state==='idle')||sim.staff.find(x=>PORTERS.includes(x.role)&&!x.follow&&x.task&&x.task.k==='post');
-const addP=(list,gap=30,ev=false)=>{list.forEach(([cat,str],i)=>sim.sched.push({t:sim.t+1+Math.round(i*gap),cat,str:!!str,mci:true,ev,worsen:cat==='g'&&sim.rnd()<P.gWorsen,lying:cat==='r'||cat==='i'||(cat==='y'&&(!!str||i%2===0))}));sim.sched.sort((a,b)=>a.t-b.t);sim.extra+=list.length};
+const addP=(list,gap=30,ev=false)=>{list.forEach(([cat,str,ct],i)=>sim.sched.push({t:sim.t+1+Math.round(i*gap),cat,str:!!str,contam:!!ct,mci:true,ev,worsen:cat==='g'&&sim.rnd()<P.gWorsen,lying:cat==='r'||cat==='i'||(cat==='y'&&(!!str||i%2===0))}));sim.sched.sort((a,b)=>a.t-b.t);sim.extra+=list.length};
 const EVENTS={
   surge:{name:'突然湧入 8 名外傷',ref:'指引 p.12：公共空間轉檢傷擴充',run(){addP([['r',1],['y',1],['y',0],['y',0],['g',0],['g',0],['g',0],['g',0]]);return '8 名外傷同時抵達'}},
   mass:{name:'大量傷患：額外 15 名',ref:'指引 p.12：公共空間轉檢傷擴充；遊戲假設：紅 3、黃 4、綠 8',run(){
@@ -2653,6 +2677,7 @@ const EVENTS={
       inR=ps.filter(a=>!a.gone&&a.cat==='r').length;
       return `15 人中已到 ${arr} 人，處置完離站 ${out} 人，還在站內 ${arr-out} 人（其中紅色 ${inR} 人）；這批人等最久 ${mx} 分。`};
     return '15 名傷患（紅 3、黃 4、綠 8）在 10 分鐘內陸續抵達'}},
+  hazmat:{name:'化學災害：8 名污染患者',t:2700,ref:'遊戲假設：第 45 分鐘抵達，紅 2、黃 3、綠 3；先除污才能進檢傷',run(){const l=[['r',1,1],['r',1,1],['y',1,1],['y',0,1],['y',0,1],['g',0,1],['g',0,1],['g',0,1]];shuffle(l,sim.rnd);addP(l,30,true);return '8 名化學污染患者抵達，要先除污才能進檢傷'+(has('deconT')||has('deconG')?'':'（沒有除污區，會染污經過的醫療區）')}},
   infect:{name:'疑似傳染病患 4 名',ref:'指引 p.14：隔離動線與穿脫防護裝備',run(){addP([['i',0],['i',0],['i',0],['i',0]]);return '4 名疑似傳染患者進站'}},
   noamb:{name:'救護車 2 小時到不了',ref:'指引 p.13：留觀區延長照護',run(){sim.noAmb=true;return '重症無法轉出，留觀床被長期占用'}},
   death:{name:'3 名重症死亡、家屬崩潰',ref:'指引 p.16：遺體動線；遊戲假設：安撫 20 分',run(){addP([['b',1],['b',1],['b',1]]);const [x,y]=map().arrive;evMark({x,y,text:'家屬崩潰',col:'var(--hl)'});sim.evBase={cross:sim.stats.crossBody};
@@ -2718,6 +2743,8 @@ function evaluate(){
   if(!amb)note('沒有設救護車停車','擔架患者沒有固定接收與轉出點','指引 p.16');
   if(!pub||pub.w*pub.h*PING_PER_CELL<5)note('公共空間不足 5 坪','MCI 時沒有地方轉成檢傷擴充區','指引 p.12、p.15');
   if(sim.dark.size)note(`${[...sim.dark].map(id=>{const z=zones().find(q=>q.id===id);return z?zoneLabel(z).join('＋'):''}).join('、')}沒有接到電`,'插座不夠或太遠，處置變慢','指引附件五');
+  if(s.deconG||s.deconT)note(`除污 ${(s.deconG||0)+(s.deconT||0)} 人（一般 ${s.deconG||0}、技術 ${s.deconT||0}）`,'污染患者先除污、再檢傷，醫療區才不會被染污','遊戲假設：一般除污 3 分鐘自己做；技術除污 10 分鐘，1 醫護＋2 名協助');
+  if(s.dirty)note(`醫療區被污染 ${s.dirty} 次：${[...s.dirtyZ].join('、')}；清潔共花 ${(s.clean||0)*30} 分鐘人力`,'污染患者沒除污就進醫療區，那一區處置效率 ×0.5，要派人清潔 30 分鐘才恢復。擺除污區，並設在入口外、檢傷前','遊戲假設');
   if(s.round)note(`留觀巡查 ${s.round} 次${s.roundMed?`，其中 ${s.roundMed} 次由醫師、護理師去`:''}`,'留觀巡查設定上由具有 EMT 資格的志工、替代役、行政負責；他們忙不過來時會拉走醫護的時間','遊戲假設：每 15 分鐘 1 次、每次 2 分鐘');
   if(s.ask||s.askMiss)note(`家屬提問 ${s.ask||0} 次，佔用工作人員約 ${Math.round(s.askMin||0)} 分鐘${s.askMed?`；其中 ${s.askMed} 次要由護理師、醫師回答`:''}${s.askMiss?`；${s.askMiss} 個問題家屬等不到人就離開了`:''}`,'家屬詢問原則上由志工、替代役、行政回答；他們忙不過來時會拉走醫護的時間','遊戲假設：每位家屬 1–2 個問題、每次 1–3 分鐘')
   {const n=(sim.regQ||[]).length+sim.staff.filter(x=>x.task&&x.task.k==='reg').length;if(n)note(`行政登錄積壓 ${n} 筆`,'4 小時結束時還有患者資料沒登錄完（進站、離站各 2 分鐘），交班與後續追蹤會漏資料','遊戲假設；可加派行政或讓志工協助')}
