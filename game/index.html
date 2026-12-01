@@ -518,7 +518,7 @@ function doorCells(t,s){const G=tentGeom(t),f=foot(t),X=f.x+f.w/2,Y=f.y+f.h/2,dw
   if(s==='n'||s==='s'){const a=t.x+((t.w-dw)>>1);return G.ring.filter(([x,y])=>x>=a&&x<a+dw&&(s==='n'?y+.5<Y:y+.5>Y))}
   const a=t.y+((t.h-dw)>>1);return G.ring.filter(([x,y])=>y>=a&&y<a+dw&&(s==='w'?x+.5<X:x+.5>X))}
 // 實際使用的格子＝場地底圖＋帳篷；畫場地時只看底圖
-function refreshGrid(m){m.g=m.g0.map(r=>r.slice());if(m.custom&&state.custom.editing)return;const ts=tentsOf(LK(m.id)),g=m.g;
+function refreshGrid(m){GRID_VER++;m.g=m.g0.map(r=>r.slice());if(m.custom&&state.custom.editing)return;const ts=tentsOf(LK(m.id)),g=m.g;
   ts.forEach(t=>tentGeom(t).ring.forEach(([x,y])=>g[y][x]='N'));
   ts.forEach(t=>tentGeom(t).inner.forEach(([x,y])=>g[y][x]='F'));
   // 門開向隔壁帳篷的帳篷布時，兩頂帳篷直接相通
@@ -1031,8 +1031,8 @@ const iw=it=>it.rot?ITEMS[it.k].h:ITEMS[it.k].w,ih=it=>it.rot?ITEMS[it.k].w:ITEM
 const itemRect=it=>({x:it.x,y:it.y,w:iw(it),h:ih(it)});
 const inRange=(it,r)=>gapCells(itemRect(it),r)*CELL_M<=ITEMS[it.k].r;
 // 照明會被牆擋住（焜哥 2026-11-30）：從燈往外走，不能穿牆、柱子、固定設備，3 m 內走得到的格子才算照得到；門口可以透光
-const LIGHT_CACHE=new Map();
-function lightReach(it){const m=map(),W=m.W,key=m.id+'|'+it.x+','+it.y+','+(it.rot?1:0)+'|'+m.g.length;if(LIGHT_CACHE.has(key))return LIGHT_CACHE.get(key);
+const LIGHT_CACHE=new Map();let GRID_VER=0;   // 範圍快取：要分器材種類（範圍不同），地圖格子改過（帳篷）就作廢（12-01 修：燈和監視器同一格會互相拿錯範圍）
+function lightReach(it){const m=map(),W=m.W,key=m.id+'|'+it.k+'|'+it.x+','+it.y+','+(it.rot?1:0)+'|'+GRID_VER;if(LIGHT_CACHE.has(key))return LIGHT_CACHE.get(key);
   const ok=(x,y)=>x>=0&&y>=0&&x<W&&y<m.H&&!'WPX'.includes(m.g[y][x]),seen=new Set(),q=[];itemCells(it).forEach(([x,y])=>{seen.add(y*W+x);q.push([x,y])});
   while(q.length){const [x,y]=q.shift();for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+u,ny=y+v,i=ny*W+nx;if(seen.has(i)||!ok(nx,ny)||!inRange(it,{x:nx,y:ny,w:1,h:1}))continue;seen.add(i);q.push([nx,ny])}}
   if(LIGHT_CACHE.size>500)LIGHT_CACHE.clear();LIGHT_CACHE.set(key,seen);return seen}
