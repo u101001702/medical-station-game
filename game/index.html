@@ -1027,7 +1027,7 @@ function renderInfo(){
 
 // ===== 設備配置（Sprint 7 起；11-20 改為整張圖共用的 fitems()）=====
 const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
-  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8；留觀床：每次巡查時間縮短 40%（3 分 → 1.8 分）；輕症、中症惡化機率減半'},
+  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8；留觀床：每次巡查時間縮短 50%（3 分 → 1.5 分）；輕症、中症惡化機率減半'},
   drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，中症、重症處置時間 ×0.85'},
   cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
   light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；接在發電機那一路時，停電範圍內的床不受影響。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
@@ -1399,7 +1399,7 @@ const PARAM_TEXT = [
   '輕症 10% 於處置後轉重症：改躺、用擔架移到重傷區（等床時留在原位），再照重症處置與轉出',
   '留觀：中症 30 分、重症 20 分後轉出；中症一半需要留觀，留觀中 10% 惡化轉出',
   '除污（化學災害事件卡）：污染患者先到除污區，一般除污 3 分鐘自己做、技術除污（躺床）10 分鐘需 1 名醫護＋2 名志工、替代役或其他人員；除污完才去檢傷。沒除污就進入醫療區，那一區處置效率 ×0.5，由一名工作人員清潔 30 分鐘後恢復',
-  '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 3 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）；留觀床 1 m 內有生理監視器時，每次巡查時間縮短 40%（3 分 → 1.8 分），中症惡化機率也減半（10% → 5%）；輕症的床 1 m 內有監視器，惡化機率同樣減半',
+  '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 3 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）；留觀床 1 m 內有生理監視器時，每次巡查時間縮短 50%（3 分 → 1.5 分），中症惡化機率也減半（10% → 5%）；輕症的床 1 m 內有監視器，惡化機率同樣減半',
   '佔地：坐 1 × 1 m，躺 1 × 2 m（可直放橫放）；輕症全坐、重症全躺、中症一半躺；疑似傳染躺',
   '所有躺床：床頭外留 0.5 m 站醫師做頭部處置（頭對頭兩床可共用）。重傷區的床兩個長邊外各留 0.5 m（可與隔壁床共用）；其他區床與床之間都隔 0.5 m，每床至少一側站得了人（靠區塊邊緣的那床可以只有一側）。候診座位不分組，有空位就整排排滿',
   '有 X 光機的場地（衛生所）：約 4 成患者診療中途要離床照 X 光，一次 2 分鐘，照完回原床做完處置；擔架患者來回都要 2 人抬。可加派放射師；沒有就由醫師操作，醫師順序是紅色患者＞紅色 X 光＞黃色患者＞黃色 X 光＞綠色患者＞綠色 X 光（疑似傳染比照黃色，照完機器消毒 5 分鐘）',
@@ -1956,7 +1956,7 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='carry'){const a=t.a,c=a.carry;c.coming--;if(!c.coming){a.carried=true;a.waitTotal+=sim.t-a.cs;a.wl=(a.wl||0)+sim.t-a.cs;a.cs=null;
       c.crew.forEach(p=>{sim.occ[p.cy*W+p.cx]-=1;p.follow=a})}return}
   if(t.k==='clean'){s.timer=P.cleanTime;s.onDone=()=>{const st=sim.stats;st.clean=(st.clean||0)+1;const W0=map().W,still=sim.agents.some(b=>!b.gone&&b.contam&&sim.pzone[b.cy*W0+b.cx]===t.z);if(still)cq0(t.z);else undirty(t.z);freeStaff(s)};return}
-  if(t.k==='round'){if(t.a.gone){freeStaff(s);return}s.timer=P.obsRoundTime*(obsMon(t.a)?.6:1);s.onDone=()=>{const st=sim.stats;st.round=(st.round||0)+1;if(s.role==='doc'||s.role==='nurse')st.roundMed=(st.roundMed||0)+1;freeStaff(s)};return}
+  if(t.k==='round'){if(t.a.gone){freeStaff(s);return}s.timer=P.obsRoundTime*(obsMon(t.a)?.5:1);s.onDone=()=>{const st=sim.stats;st.round=(st.round||0)+1;if(s.role==='doc'||s.role==='nurse')st.roundMed=(st.roundMed||0)+1;freeStaff(s)};return}
   if(t.k==='ask'){t.f.ask='talk';s.timer=t.dur;s.onDone=()=>{t.f.ask=null;const st=sim.stats;st.ask=(st.ask||0)+1;st.askMin=(st.askMin||0)+t.dur/60;if(s.role==='doc'||s.role==='nurse')st.askMed=(st.askMed||0)+1;freeStaff(s)};return}
   if(t.k==='reg'){s.timer=P.regTime;s.onDone=()=>{sim.stats.reg=(sim.stats.reg||0)+1;freeStaff(s)};return}
   if(t.k==='calm'){s.timer=t.sec||0;s.onDone=()=>freeStaff(s);return}
