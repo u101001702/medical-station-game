@@ -1383,7 +1383,7 @@ const P = {
   orCases:3, orGoal:1,          // BORP：3 名需手術者依序開刀、一次一台，4 小時到就結束（焜哥 2026-11-18）；指標仍以完成 1 台為目標；
   crampedMul:1.8, yObsRate:.5, deteriorate:.1, gWorsen:.1,
   dirtyMul:.5, cleanTime:1800,   // 污染區處置效率 ×0.5，專人清潔 30 分鐘（焜哥 2026-12-01）
-  obsCheck:120, obsRound:900, obsRoundTime:180,   // 留觀巡查：每 15 分鐘 1 次、每次 3 分鐘（焜哥 2026-12-04）
+  obsCheck:120, delayDead:3600, delayRed:7200, obsRound:900, obsRoundTime:180,   // 留觀巡查：每 15 分鐘 1 次、每次 3 分鐘（焜哥 2026-12-04）
   postAmb:[900,2700], // 術後在留觀等救護車 15–45 分隨機（焜哥 2026-11-18，數字為遊戲假設）
    needDur:{toilet:180,food:300,water:60}, coolWalk:1.1, coolRest:.7,   // 冷氣範圍內：移動 +10%、休息 ×0.7（遊戲假設，焜哥 2026-12-02）
    overdue:1800, // 留觀護理評估 2 分；生理需求拖超過 30 分就離崗
@@ -2174,7 +2174,7 @@ function done(a){
   const f=a.svc; a.svc=null;
   if(f==='xray'){sim.xrUser=null;sim.xrFree=sim.t+(a.cat==='i'||a.exposure?P.xray.isoClean:0);sim.stats.xrDone++;a.svc='xray';setGoal(a,bedCells(a),'xrback');return}
   if(f==='deconG'||f==='deconT'){a.contam=false;sim.stats[f]=(sim.stats[f]||0)+1;if(has('triage')){want(a,'triage')}else{a.triaged=true;route(a)}return}   // 除污完變一般患者
-  if(f==='triage'){a.triaged=true; sim.stats.triaged++; rel(a); route(a); return}
+  if(f==='triage'){a.triaged=true; a.triagedAt=sim.t; sim.stats.triaged++; rel(a); route(a); return}
   if(isTreat(f)){if(a.worsen&&bedMon(a)&&sim.rnd()<.5)a.worsen=false;if(a.worsen){worsen(a);return}
     if(a.preSurg){a.preSurg=false; // 重傷區醫師判斷要開刀（5 分）→ BORP；手術台排不到的照一般重症穩定後後送
       if(sim.orUsed<P.orCases){sim.orUsed++;want(a,has('borpTri')?'borpTri':'or');return}
@@ -2194,6 +2194,23 @@ function done(a){
   if(f==='pacu'){a.pacuDone=true;if(has('obs'))want(a,'obs');else{a.svc='hold';a.timer=ambWait()}return}  // 術後恢復 → 留觀等救護車；沒留觀區就在恢復區等
   if(f==='hold'){ // 沒有留觀區時在診療床上留觀
     if(a.cat==='r'){transfer(a);return} toPharmOrExit(a); return}
+}
+// 延誤處置（焜哥 2026-12-04）：檢傷完起算，紅色 60 分未開始處置→死亡；黃色 120 分→轉紅（重新計時）
+// 只處理在排隊、或已在床上但人手還沒來的；走路中、搬運中的等到停下來再判斷
+function delayCheck(a){
+  if(a.gone||a.staff||a.seen!=null||a.stage==='body'||a.goal||a.carried||a.preSurg||a.postop||(a.cat!=='r'&&a.cat!=='y'))return;
+  if(a.triagedAt==null){if(a.triaged)a.triagedAt=sim.t;return}
+  if(sim.t-a.triagedAt<(a.cat==='r'?P.delayDead:P.delayRed))return;
+  const q=a.waitFor!=null,inBed=!!(a.svc&&isTreat(a.svc)&&a.await&&a.await.length&&!a.coming);
+  if(!q&&!inBed)return;
+  if(a.cat==='y'){a.cat='r';a.triagedAt=sim.t;sim.stats.delayRed++;if(inBed)return;
+    const r=sim.R[a.waitFor].queue,i=r.indexOf(a);if(i>=0)r.splice(i,1);a.waitFor=null;
+    if(a.waitSince!=null){a.waitTotal+=sim.t-a.waitSince;a.wl=(a.wl||0)+sim.t-a.waitSince;a.waitSince=null}
+    if(!a.str){a.lying=true;a.str=true;sim.occ[a.cy*map().W+a.cx]+=1;if(a.node){a.node.remove();a.node=null}}
+    freeSpot(a);a.stay=!!a.slot;if(has('major'))want(a,'major');else wantTreat(a);return}
+  if(q){const r=sim.R[a.waitFor].queue,i=r.indexOf(a);if(i>=0)r.splice(i,1);a.waitFor=null;if(a.waitSince!=null){a.waitTotal+=sim.t-a.waitSince;a.waitSince=null}}
+  if(inBed){releaseCrew(a);a.svc=null;a.await=null;a.timer=0;if(a.ss!=null){a.waitTotal+=sim.t-a.ss;a.ss=null}}
+  a.cat='b';a.delayDead=true;sim.stats.delayDead++;if(a.node){a.node.remove();a.node=null}freeSpot(a);route(a);
 }
 // 輕症轉重症：改躺、改抬擔架，等重傷區的床；等床時留在原位
 function worsen(a){a.worsen=false;a.cat='r';a.lying=true;a.str=true;a.moving=true;sim.occ[a.cy*map().W+a.cx]+=1;sim.stats.deteriorated++;
@@ -2353,6 +2370,7 @@ function tick(dt){
       if(a.rndAt!=null&&sim.t>=a.rndAt&&a.slot&&a.slot.f==='obs'){a.rndAt=sim.t+P.obsRound;(sim.rndQ||(sim.rndQ=[])).push({k:'round',a})}
       if(a.timer<=0){a.timer=0;releaseCrew(a);done(a)}}
   }
+  for(const a of sim.agents) delayCheck(a);
   for(const a of sim.agents) if(!a.gone){trackTrail(a);if(a.contam)contamCheck(a)}
   for(const f of sim.fams) if(!f.gone){tickFam(f,dt);if(f.asks&&f.asks.length&&sim.t>=f.asks[0]&&!f.gone&&f.mode!=='out'){f.asks.shift();f.ask='wait';(sim.askQ||(sim.askQ=[])).push({k:'ask',f,dur:60+sim.famRnd()*120})}}
   for(const s of sim.staff){tickStaff(s,dt);useAdd(s,dt)}
@@ -2575,7 +2593,7 @@ function buildWorld(){
   const m=map();
   sim={t:0,speed:2,borp:!!state.borp,xrRnd:mulberry32(31),xrUser:null,xrFree:0,orUsed:0,alerts:new Map(),seen:{},nextScan:0,running:true,ended:false,nextId:1,agents:[],fams:[],famRnd:mulberry32(53),sched:makeSchedule(),fields:new Map(),rnd:mulberry32(7),
     occ:new Int16Array(m.W*m.H),stand:new Int32Array(m.W*m.H),routes:new Map(),staffRoutes:new Map(),lineR:new Map(),lines:new Set(),block:new Float32Array(m.W*m.H),
-    stats:{arrived:0,triaged:0,treated:0,supported:0,discharged:0,transferred:0,deteriorated:0,xrDone:0,xrSkip:0,xrDoc:0,xrWait:0,stuck:0,shifted:0,squeezed:0,tempSite:0,noWayOut:0,noTreat:0,patientWalk:0,staffWalk:0,preempted:0,triHelp:0,triHandoff:0,triLeave:0,borpRecall:0,surgStart:0,surgDone:0,surgOut:0,orAt:null,cross:0,crossIso:0,crossBody:0,crossWaste:0,carries:0,stockouts:0,supplyDelay:0,wasteDone:0,wasteLeft:0,famIn:0,famSent:0,famStand:0,famPeak:0,famCarry:0,waits:[]},showPat:false,showStaff:false};
+    stats:{arrived:0,triaged:0,treated:0,supported:0,discharged:0,transferred:0,deteriorated:0,delayDead:0,delayRed:0,xrDone:0,xrSkip:0,xrDoc:0,xrWait:0,stuck:0,shifted:0,squeezed:0,tempSite:0,noWayOut:0,noTreat:0,patientWalk:0,staffWalk:0,preempted:0,triHelp:0,triHandoff:0,triLeave:0,borpRecall:0,surgStart:0,surgDone:0,surgOut:0,orAt:null,cross:0,crossIso:0,crossBody:0,crossWaste:0,carries:0,stockouts:0,supplyDelay:0,wasteDone:0,wasteLeft:0,famIn:0,famSent:0,famStand:0,famPeak:0,famCarry:0,waits:[]},showPat:false,showStaff:false};
   sim.R=buildResources();
   const N=m.W*m.H,W=m.W; Object.assign(sim,{tape:new Uint8Array(N),fp:new Uint8Array(N),aisle:new Uint8Array(N),wide:new Uint8Array(N),walk:new Uint8Array(N),slotCell:new Uint8Array(N),planCell:new Uint8Array(N),rw:new Uint8Array(N),rs:new Uint8Array(N),d0:new Int32Array(N),bq:new Int32Array(N),placed:new Set(),keep:new Uint8Array(N),nobed:new Uint8Array(N),wideL:null,noFit:{},ver:0,serving:false,again:false});
   for(let i=0;i<N;i++) sim.walk[i]=WALKABLE.has(m.g[(i/W)|0][i%W])?1:0;
@@ -2733,7 +2751,7 @@ function evaluate(){
   // 缺主要功能區時最多 1 星，否則少擺反而因為走得少而分數高
   const core=['triage','obs','iso','pharm','public','morgue','store','waste'].every(firstZone)&&TREAT_F.some(firstZone)&&(!sim.borp||firstZone('or'));
   const okN=ind.filter(i=>i.ok).length,n=ind.length,blockedPt=(s.tempSite||0)+(s.noWayOut||0)+(s.shifted||0)+(s.squeezed||0),
-    stars=!core?1:Math.min(blockedPt?2:3,okN>=n-1?3:okN>=n-3?2:1),notes=[];   // 患者到不了區塊、擔架被擋住：最多 2 星（焜哥 2026-12-02）
+    stars=!core?1:Math.min(blockedPt||s.delayDead?2:3,okN>=n-1?3:okN>=n-3?2:1),notes=[];   // 患者到不了區塊、擔架被擋住：最多 2 星（焜哥 2026-12-02）
   const note=(what,why,ref)=>notes.push({what,why,ref});
   const walkFrom=(z,to)=>{if(!z||!to)return null;const fd=getField(around(to).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]),false);const v=Math.min(...around(z).map(([x,y])=>fd[y*W+x]));return v===Infinity?null:v*CELL_M};
   const tri=firstZone('triage'),maj=firstZone('major'),amb=firstZone('amb'),sto=firstZone('store'),obs=firstZone('obs'),pub=firstZone('public');
@@ -2784,7 +2802,7 @@ function borpNotes(note,walkFrom){const s=sim.stats,or=firstZone('or'),bt=firstZ
   if(map().id==='underground')note('手術室設在地下空間','密閉空間通風排氣不易維持，後送也只能走樓梯','指引 p.24：相對密閉但能通風排氣、靠近車輛動線');
   if(s.surgOut)note(`另有 ${s.surgOut} 名需要手術的重症在時限內來不及開刀，先穩定後轉送`,'1 組 BORP 一次只能開 1 台刀，其餘要靠後送分流','指引 p.27：BORP 量能與後送')}
 function resultHTML(e){const n=e.ind.length;return `<div class="stars" aria-label="${e.stars} 星">${'★'.repeat(e.stars)}<i>${'★'.repeat(3-e.stars)}</i></div>
-  <p class="desc" style="margin:2px 0 6px">本次達標 ${e.okN} / ${n} 項。星等規則：達標 ${n-1} 項以上 3 星、${n-3} 項以上 2 星，其餘 1 星；缺必要功能區最多 1 星；患者到不了區塊或擔架被擋住最多 2 星。</p>
+  <p class="desc" style="margin:2px 0 6px">本次達標 ${e.okN} / ${n} 項。星等規則：達標 ${n-1} 項以上 3 星、${n-3} 項以上 2 星，其餘 1 星；缺必要功能區最多 1 星；患者到不了區塊或擔架被擋住最多 2 星；紅色患者檢傷後 60 分未處置死亡，最多 2 星。</p>
   <table class="res"><tbody>${e.ind.map(i=>`<tr class="${i.ok?'':'no'}"><td>${i.n}</td><td>${i.v} ${i.u}</td><td>${i.gt||`目標 ${i.g} 內`}</td></tr>`).join('')}</tbody></table>
   <div class="sub">回饋</div>${e.notes.map(n=>`<div class="fb"><b>${n.what}</b><span>${n.why}</span>${n.ref?`<small>${n.ref}</small>`:''}</div>`).join('')}`}
 async function downloadCard(){const e=evaluate(),m=map(),t=clock(sim.t),clone=svg.cloneNode(true);
@@ -2812,7 +2830,7 @@ function renderSimInfo(){
     <div class="sub">站內狀況</div>
     <dl class="kv"><dt>時間</dt><dd>${clock(sim.t)}（第 ${Math.floor(sim.t/60)} 分）</dd>
       <dt>已進站</dt><dd>${s.arrived} / ${sim.total+sim.extra} 人</dd><dt>站內</dt><dd>${inside.length} 人（等候中 ${waitingNow.length}）</dd>
-      <dt>完成處置</dt><dd>${s.treated} 人${s.supported?`（跨區支援 ${s.supported}）`:''}</dd><dt>出院</dt><dd>${s.discharged} 人</dd><dt>轉出</dt><dd>${s.transferred} 人${s.deteriorated?`（含惡化 ${s.deteriorated}）`:''}</dd>
+      <dt>完成處置</dt><dd>${s.treated} 人${s.supported?`（跨區支援 ${s.supported}）`:''}</dd><dt>出院</dt><dd>${s.discharged} 人</dd><dt>轉出</dt><dd>${s.transferred} 人${s.deteriorated?`（含惡化 ${s.deteriorated}）`:''}</dd>${s.delayDead||s.delayRed?`<dt>延誤處置</dt><dd>死亡 ${s.delayDead} 人、轉紅 ${s.delayRed} 人</dd>`:''}
       <dt>單人累計等候最久</dt><dd>${Math.round(maxWait/60)} 分<small style="display:block;color:var(--chalk-dim)">不分顏色；把等床、等人手、等擔架、等領藥全部加總。星等看的是上方「各色等床位、擔架」</small></dd><dt>患者總步行</dt><dd>${Math.round(s.patientWalk)} m</dd>
       ${s.shifted||s.squeezed||s.tempSite?`<dt>路被擋住</dt><dd style="color:var(--bad)">挪動患者 ${s.shifted} 次・硬擠過 ${s.squeezed} 次・臨時醫療點 ${s.tempSite} 處</dd>`:''}</dl>
     <div class="sub">人員</div><ul class="caps">${Object.keys(ROLES).filter(k=>sim.staff.some(x=>x.role===k)).map(k=>{const l=sim.staff.filter(x=>x.role===k),b=l.filter(x=>x.state==='busy'&&x.task&&x.task.k!=='need').length,o=l.filter(x=>x.task&&x.task.k==='need').length;return `<li><span>${ROLES[k].name}</span><b>${l.length} 人</b><span class="q${b+o>=l.length?' on':''}">忙 ${b}${o?`・離崗 ${o}`:''}</span></li>`}).join('')}</ul>
