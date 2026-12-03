@@ -772,13 +772,17 @@ function defaultSize(f){
 // 依落點找可放的位置：先試預設大小（含平移），不行就縮小
 function autoFit(f,cx,cy){
   const [dw,dh]=defaultSize(f); let best=null;
-  const tryRect=(w,h)=>{
+  // 先找和其他區塊留 1 格空隙的位置，標籤才不會被蓋住；找不到再貼著放（焜哥 2026-12-02）
+  const gapOK=r=>!zones().some(z=>r.x-1<z.x+z.w&&r.x+r.w+1>z.x&&r.y-1<z.y+z.h&&r.y+r.h+1>z.y);
+  const tryRect=(w,h,gap)=>{
     const cand=[];
     for(let oy=0;oy<h;oy++)for(let ox=0;ox<w;ox++)cand.push({x:cx-ox,y:cy-oy,w,h});
     cand.sort((a,b)=>Math.hypot(a.x+w/2-cx-.5,a.y+h/2-cy-.5)-Math.hypot(b.x+w/2-cx-.5,b.y+h/2-cy-.5));
-    return cand.find(r=>canPlace(r,[f]));
+    return cand.find(r=>canPlace(r,[f])&&(!gap||gapOK(r)));
   };
-  const r0=tryRect(dw,dh)||tryRect(dh,dw); if(r0) return r0;
+  const r0=tryRect(dw,dh,1)||tryRect(dh,dw,1)||tryRect(dw,dh)||tryRect(dh,dw); if(r0) return r0;
+  // 救護車、發電機大小固定：點的地方放不下，就在附近 10 m 內找最近能放的位置
+  if(FUNCS[f].size){let near=null,bd=Infinity;for(const [w,h] of [[dw,dh],[dh,dw]])for(let y=cy-20;y<=cy+20;y++)for(let x=cx-20;x<=cx+20;x++){const r={x,y,w,h},d=Math.hypot(x+w/2-cx-.5,y+h/2-cy-.5);if(d<bd&&canPlace(r,[f])){bd=d;near=r}}return near}
   for(let w=dw;w>=1;w--)for(let h=dh;h>=1;h--){
     const r=tryRect(w,h); if(r&&(!best||w*h>best.w*best.h||(w*h===best.w*best.h&&Math.abs(w-h)<Math.abs(best.w-best.h))))best=r;
   }
@@ -1023,7 +1027,7 @@ function renderInfo(){
 
 // ===== 設備配置（Sprint 7 起；11-20 改為整張圖共用的 fitems()）=====
 const ITEMS={cart:{name:'外傷治療車',ch:'車',w:2,h:1,color:'#ffb86b',r:3,eff:'範圍內的診療床，處置時間 ×0.9'},
-  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8；留觀床：巡查改成每 30 分鐘 1 次、中症惡化機率減半'},
+  monitor:{name:'生理監視器',ch:'監',w:1,h:1,color:'#7fe0ff',r:1,eff:'1 m 內的診療床，處置時間 ×0.8；留觀床：每次巡查時間縮短 40%（3 分 → 1.8 分）；輕症、中症惡化機率減半'},
   drug:{name:'急救藥箱',ch:'藥',w:1,h:1,color:'#ff9db0',r:3,eff:'範圍內的診療床，中症、重症處置時間 ×0.85'},
   cabinet:{name:'物資櫃',ch:'櫃',w:2,h:1,color:'#c9d65b',r:0,eff:'裡面存 5 位患者的物資，不管擺在哪，整個站的躺床患者都不必派人跑藥局、庫房取物。剩不到 2 人份時，工作人員從庫房一次補滿'},
   light:{name:'照明燈光',ch:'燈',w:1,h:1,color:'#fff3a0',r:3,eff:'範圍內的診療床，處置時間 ×0.9；接在發電機那一路時，停電範圍內的床不受影響。要插電：擺在插座、發電機或延長線尾巴 1.5 m 內'},
@@ -1379,7 +1383,7 @@ const P = {
   orCases:3, orGoal:1,          // BORP：3 名需手術者依序開刀、一次一台，4 小時到就結束（焜哥 2026-11-18）；指標仍以完成 1 台為目標；
   crampedMul:1.8, yObsRate:.5, deteriorate:.1, gWorsen:.1,
   dirtyMul:.5, cleanTime:1800,   // 污染區處置效率 ×0.5，專人清潔 30 分鐘（焜哥 2026-12-01）
-  obsCheck:120, obsRound:900, obsRoundTime:120,   // 留觀巡查：每 15 分鐘 1 次、每次 2 分鐘（焜哥 2026-12-01）
+  obsCheck:120, obsRound:900, obsRoundTime:180,   // 留觀巡查：每 15 分鐘 1 次、每次 3 分鐘（焜哥 2026-12-04）
   postAmb:[900,2700], // 術後在留觀等救護車 15–45 分隨機（焜哥 2026-11-18，數字為遊戲假設）
    needDur:{toilet:180,food:300,water:60}, coolWalk:1.1, coolRest:.7,   // 冷氣範圍內：移動 +10%、休息 ×0.7（遊戲假設，焜哥 2026-12-02）
    overdue:1800, // 留觀護理評估 2 分；生理需求拖超過 30 分就離崗
@@ -1395,7 +1399,7 @@ const PARAM_TEXT = [
   '輕症 10% 於處置後轉重症：改躺、用擔架移到重傷區（等床時留在原位），再照重症處置與轉出',
   '留觀：中症 30 分、重症 20 分後轉出；中症一半需要留觀，留觀中 10% 惡化轉出',
   '除污（化學災害事件卡）：污染患者先到除污區，一般除污 3 分鐘自己做、技術除污（躺床）10 分鐘需 1 名醫護＋2 名志工、替代役或其他人員；除污完才去檢傷。沒除污就進入醫療區，那一區處置效率 ×0.5，由一名工作人員清潔 30 分鐘後恢復',
-  '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 2 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）；留觀床 1 m 內有生理監視器時改成每 30 分鐘 1 次，中症惡化機率也減半（10% → 5%）',
+  '留觀巡查：進留觀後每 15 分鐘有一位工作人員到床邊巡查 3 分鐘；優先由志工、替代役、行政，其次藥師、放射師，最後才是醫師、護理師（找最近有空的人）；留觀床 1 m 內有生理監視器時，每次巡查時間縮短 40%（3 分 → 1.8 分），中症惡化機率也減半（10% → 5%）；輕症的床 1 m 內有監視器，惡化機率同樣減半',
   '佔地：坐 1 × 1 m，躺 1 × 2 m（可直放橫放）；輕症全坐、重症全躺、中症一半躺；疑似傳染躺',
   '所有躺床：床頭外留 0.5 m 站醫師做頭部處置（頭對頭兩床可共用）。重傷區的床兩個長邊外各留 0.5 m（可與隔壁床共用）；其他區床與床之間都隔 0.5 m，每床至少一側站得了人（靠區塊邊緣的那床可以只有一側）。候診座位不分組，有空位就整排排滿',
   '有 X 光機的場地（衛生所）：約 4 成患者診療中途要離床照 X 光，一次 2 分鐘，照完回原床做完處置；擔架患者來回都要 2 人抬。可加派放射師；沒有就由醫師操作，醫師順序是紅色患者＞紅色 X 光＞黃色患者＞黃色 X 光＞綠色患者＞綠色 X 光（疑似傳染比照黃色，照完機器消毒 5 分鐘）',
@@ -1828,6 +1832,7 @@ function plugOK(it,genOnly){const m=map(),W=m.W,pw=new Uint8Array(W*m.H);if(!gen
   const rt=genOnly?cordRoots():null;fcords().filter(c=>cordValid(c)&&(!rt||rt.get(c)==='gen')).forEach(c=>{const [x,y]=c[c.length-1];pw[y*W+x]=1});   // 只有線尾能插
   return itemCells(it).some(([x,y])=>{for(let v=y-3;v<=y+3;v++)for(let u=x-3;u<=x+3;u++)if(u>=0&&v>=0&&u<W&&v<m.H&&pw[v*W+u])return true;return false})}
 // PLUG_I 的 'fan' 就是畫面上的「冷氣」（舊存檔用這個名字，不改）
+const bedMon=a=>{const s=a.slot&&a.slot.s;return !!s&&nearItem({r:s.rect?s.r:{x:s.x,y:s.y,w:1,h:1}},'monitor')};   // 任何床 1 m 內有監視器：輕症惡化機率減半（焜哥 2026-12-04）
 const obsMon=a=>{const s=a.slot&&a.slot.s;return !!s&&a.slot.f==='obs'&&nearItem({r:s.rect?s.r:{x:s.x,y:s.y,w:1,h:1}},'monitor')};   // 留觀床 1 m 內有監視器（焜哥 2026-12-01）
 const PLUG_I=['light','fan'],itemOn=it=>!(sim&&sim.itemOff&&sim.itemOff.has(it));
 // 冷氣涼快的格子（焜哥 2026-12-02）：移動 +10%、休息時間 ×0.7；範圍同冷氣 3 m、牆會擋；模擬開始後第一次用到才算
@@ -1951,7 +1956,7 @@ function staffArrived(s){const t=s.task,W=map().W; s.goal=null; if(!t)return;
   if(t.k==='carry'){const a=t.a,c=a.carry;c.coming--;if(!c.coming){a.carried=true;a.waitTotal+=sim.t-a.cs;a.wl=(a.wl||0)+sim.t-a.cs;a.cs=null;
       c.crew.forEach(p=>{sim.occ[p.cy*W+p.cx]-=1;p.follow=a})}return}
   if(t.k==='clean'){s.timer=P.cleanTime;s.onDone=()=>{const st=sim.stats;st.clean=(st.clean||0)+1;const W0=map().W,still=sim.agents.some(b=>!b.gone&&b.contam&&sim.pzone[b.cy*W0+b.cx]===t.z);if(still)cq0(t.z);else undirty(t.z);freeStaff(s)};return}
-  if(t.k==='round'){if(t.a.gone){freeStaff(s);return}s.timer=P.obsRoundTime;s.onDone=()=>{const st=sim.stats;st.round=(st.round||0)+1;if(s.role==='doc'||s.role==='nurse')st.roundMed=(st.roundMed||0)+1;freeStaff(s)};return}
+  if(t.k==='round'){if(t.a.gone){freeStaff(s);return}s.timer=P.obsRoundTime*(obsMon(t.a)?.6:1);s.onDone=()=>{const st=sim.stats;st.round=(st.round||0)+1;if(s.role==='doc'||s.role==='nurse')st.roundMed=(st.roundMed||0)+1;freeStaff(s)};return}
   if(t.k==='ask'){t.f.ask='talk';s.timer=t.dur;s.onDone=()=>{t.f.ask=null;const st=sim.stats;st.ask=(st.ask||0)+1;st.askMin=(st.askMin||0)+t.dur/60;if(s.role==='doc'||s.role==='nurse')st.askMed=(st.askMed||0)+1;freeStaff(s)};return}
   if(t.k==='reg'){s.timer=P.regTime;s.onDone=()=>{sim.stats.reg=(sim.stats.reg||0)+1;freeStaff(s)};return}
   if(t.k==='calm'){s.timer=t.sec||0;s.onDone=()=>freeStaff(s);return}
@@ -2152,7 +2157,7 @@ function arrived(a){
   if(k==='slot'){const f=a.slot.f; a.svc=f; a.moving=false; if(a.slot.s.rect) settle(a,a.slot.s);
     if(f==='morgue'){a.stage='body';return}
     a.timer=svcTime(a,f,a.slot.s); a.crew=[]; a.coming=0; a.await=crewFor(a,f); a.ss=sim.t; a.useF=f; a.stocked=false;
-    a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null; if(f==='or'){sim.stats.surgStart++;if(sim.stats.orAt==null)sim.stats.orAt=sim.t-a.t0};
+    a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound:null; if(f==='or'){sim.stats.surgStart++;if(sim.stats.orAt==null)sim.stats.orAt=sim.t-a.t0};
     if(sim.xr&&!a.xrHad&&(isTreat(f)||f==='iso')){a.xrHad=true;if(sim.xrRnd()<P.xray.rate)a.xrAt=a.timer*P.xray.at} return}
   if(k==='xray'){a.svc='xray';a.xrQ=sim.t;return}
   if(k==='xrback'){backToBed(a);return}
@@ -2170,7 +2175,7 @@ function done(a){
   if(f==='xray'){sim.xrUser=null;sim.xrFree=sim.t+(a.cat==='i'||a.exposure?P.xray.isoClean:0);sim.stats.xrDone++;a.svc='xray';setGoal(a,bedCells(a),'xrback');return}
   if(f==='deconG'||f==='deconT'){a.contam=false;sim.stats[f]=(sim.stats[f]||0)+1;if(has('triage')){want(a,'triage')}else{a.triaged=true;route(a)}return}   // 除污完變一般患者
   if(f==='triage'){a.triaged=true; sim.stats.triaged++; rel(a); route(a); return}
-  if(isTreat(f)){if(a.worsen){worsen(a);return}
+  if(isTreat(f)){if(a.worsen&&bedMon(a)&&sim.rnd()<.5)a.worsen=false;if(a.worsen){worsen(a);return}
     if(a.preSurg){a.preSurg=false; // 重傷區醫師判斷要開刀（5 分）→ BORP；手術台排不到的照一般重症穩定後後送
       if(sim.orUsed<P.orCases){sim.orUsed++;want(a,has('borpTri')?'borpTri':'or');return}
       a.surgOut=true;sim.stats.surgOut++}
@@ -2323,7 +2328,7 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
   if(fpLayer)a.tempNode=el('rect',{x:a.cx-.5,y:a.cy-.5,width:2,height:2,rx:.3,class:'fp-temp'},fpLayer);
   a.svc=f;if(f==='morgue'){a.stage='body';return}
   a.timer=svcTime(a,f,null);a.crew=[];a.coming=0;a.await=crewFor(a,f);a.ss=sim.t;a.useF=f;a.stocked=false;
-  a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound*(obsMon(a)?2:1):null;if(f==='or'){sim.stats.surgStart++;if(sim.stats.orAt==null)sim.stats.orAt=sim.t-a.t0}}
+  a.crewUntil=f==='obs'?Math.max(0,a.timer-(a.postop&&!a.pacuDone?P.t.pacu:P.obsCheck)):null;a.rndAt=f==='obs'?sim.t+P.obsRound:null;if(f==='or'){sim.stats.surgStart++;if(sim.stats.orAt==null)sim.stats.orAt=sim.t-a.t0}}
 
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
@@ -2345,7 +2350,7 @@ function tick(dt){
     if(a.timer>0){const rt=(outage&&!litFor(a)?OUT_RATE:1)*(sim.dirty.size&&sim.dirty.has(sim.pzone[a.cy*W+a.cx])?P.dirtyMul:1);   // 停電：沒有燈光的地方處置效率 0.6 倍；污染區 ×0.5
       a.timer-=dt*rt;if(a.svc==='xray'&&!sim.radOn)sim.stats.xrDoc+=dt*rt;
       if(a.crewUntil!=null&&a.timer<=a.crewUntil){releaseCrew(a);a.crewUntil=null}
-      if(a.rndAt!=null&&sim.t>=a.rndAt&&a.slot&&a.slot.f==='obs'){a.rndAt=sim.t+P.obsRound*(obsMon(a)?2:1);(sim.rndQ||(sim.rndQ=[])).push({k:'round',a})}
+      if(a.rndAt!=null&&sim.t>=a.rndAt&&a.slot&&a.slot.f==='obs'){a.rndAt=sim.t+P.obsRound;(sim.rndQ||(sim.rndQ=[])).push({k:'round',a})}
       if(a.timer<=0){a.timer=0;releaseCrew(a);done(a)}}
   }
   for(const a of sim.agents) if(!a.gone){trackTrail(a);if(a.contam)contamCheck(a)}
@@ -2524,6 +2529,7 @@ function drawRoutePreview(){if(!svg)return;if(!rtLayer||!rtLayer.isConnected)rtL
       const [x,y]=p[p.length-1];el('circle',{cx:x+.5+off,cy:y+.5+off,r:.3,fill:r.c,stroke:'#fff','stroke-width':.06},rtLayer)})})}
 function layoutCheck(){const keep=sim,out={items:[],cap:[],plan:[],borp:[]};
   try{buildWorld();computePower();const m=map(),W=m.W,add=(lvl,text,z,ref)=>out.items.push({lvl,text,ref:ref||'',z:z?z.id:null});
+    if(zones().some(z=>z.funcs.includes('gen'))&&!fitems().some(it=>it.k==='light'&&plugOK(it,true)))add('warn','發電機沒有接到任何照明燈光，停電時整個站會變暗',zones().find(z=>z.funcs.includes('gen')),'從發電機拉延長線，線尾 1.5 m 內擺照明燈光（停電時只有這一路有電）');
     out.off=fitems().filter(it=>sim.itemOff.has(it));out.off.forEach(it=>add('warn',`${ITEMS[it.k].name}離插座、發電機或延長線尾巴超過 1.5 m，插頭不夠長，沒有作用`,zoneOfRect(itemRect(it)),'插電設備要擺在插座、發電機或延長線尾巴 3 格（1.5 m）內'));
     const grp=zoneGroups(),seen=new Set(),UNIT={triage:'個檢傷位',pharm:'個領藥窗口',morgue:'床',borpTri:'床',or:'台手術台',pacu:'床'};
     zones().forEach(z=>{const G=grp.get(z.id);if(seen.has(G.lead.id))return;seen.add(G.lead.id);
@@ -2759,6 +2765,7 @@ function evaluate(){
   if(s.round)note(`留觀巡查 ${s.round} 次${s.roundMed?`，其中 ${s.roundMed} 次由醫師、護理師去`:''}`,'留觀巡查設定上由具有 EMT 資格的志工、替代役、行政負責；他們忙不過來時會拉走醫護的時間','遊戲假設：每 15 分鐘 1 次、每次 2 分鐘');
   if(s.ask||s.askMiss)note(`家屬提問 ${s.ask||0} 次，佔用工作人員約 ${Math.round(s.askMin||0)} 分鐘${s.askMed?`；其中 ${s.askMed} 次要由護理師、醫師回答`:''}${s.askMiss?`；${s.askMiss} 個問題家屬等不到人就離開了`:''}`,'家屬詢問原則上由志工、替代役、行政回答；他們忙不過來時會拉走醫護的時間','遊戲假設：每位家屬 1–2 個問題、每次 1–3 分鐘')
   {const n=(sim.regQ||[]).length+sim.staff.filter(x=>x.task&&x.task.k==='reg').length;if(n)note(`行政登錄積壓 ${n} 筆`,'4 小時結束時還有患者資料沒登錄完（進站、離站各 2 分鐘），交班與後續追蹤會漏資料','遊戲假設；可加派行政或讓志工協助')}
+  if(sim.evFired&&sim.evKey==='outage'&&!fitems().some(it=>it.k==='light'&&plugOK(it,true)))note(zones().some(z=>z.funcs.includes('gen'))?'停電時發電機沒有接到照明燈光':'停電時沒有發電機','整個站變暗，處置效率只剩 0.6 倍','從發電機拉延長線，線尾 1.5 m 內擺照明燈光；遊戲假設');
   if(sim.cordsUsed>2)note(`拉了 ${sim.cordsUsed} 條延長線，共 ${Math.round(sim.cordLen)} m`,'經過走道時有絆倒風險，也會擋擔架','指引附件五；遊戲假設');
   if(sim.borp)borpNotes(note,walkFrom);
   if(sim.evFired)notes.unshift({what:`事件：${EVENTS[sim.evKey].name}`,why:sim.evMsg+(sim.evLoss?`。結果：${sim.evLoss()}`:''),ref:EVENTS[sim.evKey].ref});
@@ -2776,7 +2783,8 @@ function borpNotes(note,walkFrom){const s=sim.stats,or=firstZone('or'),bt=firstZ
   if(mo){const d=walkFrom(or,mo);if(d!=null&&d<=3)note('手術室緊鄰遺體區','感染管制與家屬動線互相干擾','遊戲假設：指引圖 3 兩區相鄰，實務上建議分開')}
   if(map().id==='underground')note('手術室設在地下空間','密閉空間通風排氣不易維持，後送也只能走樓梯','指引 p.24：相對密閉但能通風排氣、靠近車輛動線');
   if(s.surgOut)note(`另有 ${s.surgOut} 名需要手術的重症在時限內來不及開刀，先穩定後轉送`,'1 組 BORP 一次只能開 1 台刀，其餘要靠後送分流','指引 p.27：BORP 量能與後送')}
-function resultHTML(e){return `<div class="stars" aria-label="${e.stars} 星">${'★'.repeat(e.stars)}<i>${'★'.repeat(3-e.stars)}</i></div>
+function resultHTML(e){const n=e.ind.length;return `<div class="stars" aria-label="${e.stars} 星">${'★'.repeat(e.stars)}<i>${'★'.repeat(3-e.stars)}</i></div>
+  <p class="desc" style="margin:2px 0 6px">本次達標 ${e.okN} / ${n} 項。星等規則：達標 ${n-1} 項以上 3 星、${n-3} 項以上 2 星，其餘 1 星；缺必要功能區最多 1 星；患者到不了區塊或擔架被擋住最多 2 星。</p>
   <table class="res"><tbody>${e.ind.map(i=>`<tr class="${i.ok?'':'no'}"><td>${i.n}</td><td>${i.v} ${i.u}</td><td>${i.gt||`目標 ${i.g} 內`}</td></tr>`).join('')}</tbody></table>
   <div class="sub">回饋</div>${e.notes.map(n=>`<div class="fb"><b>${n.what}</b><span>${n.why}</span>${n.ref?`<small>${n.ref}</small>`:''}</div>`).join('')}`}
 async function downloadCard(){const e=evaluate(),m=map(),t=clock(sim.t),clone=svg.cloneNode(true);
