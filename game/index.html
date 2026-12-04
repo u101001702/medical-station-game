@@ -2356,6 +2356,7 @@ function tempSite(a){const k=a.goalKind;a.goal=null;a.goalKind=null;a.noWay=0;a.
 function tick(dt){
   while(sim.sched.length&&sim.sched[0].t<=sim.t) spawn(sim.sched.shift());
   if(sim.evKey&&!sim.evFired&&sim.t>=(EVENTS[sim.evKey].t||EV_T)) fireEvent();
+  if(sim.noAmb&&sim.noAmbUntil!=null&&sim.t>=sim.noAmbUntil){sim.noAmb=false;sim.noAmbUntil=null;toast('救護車恢復，可以轉出了')}   // 12-04 修：之前事件一觸發就到結束都不能轉出
   // 每個情境預設：第 90 分鐘停電 10 分鐘（焜哥 2026-11-20）
   if(!sim.autoOut&&sim.t>=5400){sim.autoOut=true;sim.outUntil=Math.max(sim.outUntil||0,sim.t+600);outageStart();toast('停電 10 分鐘：插座斷電，只有接發電機的照明燈光旁有光')}
   const outage=sim.t<(sim.outUntil||0);if(!outage&&sim.darkOn)outageEnd();
@@ -2717,7 +2718,7 @@ const EVENTS={
     return '15 名傷患（紅 3、黃 4、綠 8）在 10 分鐘內陸續抵達'}},
   hazmat:{name:'化學災害：8 名污染患者',t:2700,ref:'遊戲假設：第 45 分鐘抵達，紅 2、黃 3、綠 3；先除污才能進檢傷',run(){const l=[['r',1,1],['r',1,1],['y',1,1],['y',0,1],['y',0,1],['g',0,1],['g',0,1],['g',0,1]];shuffle(l,sim.rnd);addP(l,30,true);return '8 名化學污染患者抵達，要先除污才能進檢傷'+(has('deconT')||has('deconG')?'':'（沒有除污區，會染污經過的醫療區）')}},
   infect:{name:'疑似傳染病患 4 名',ref:'指引 p.14：隔離動線與穿脫防護裝備',run(){addP([['i',0],['i',0],['i',0],['i',0]]);return '4 名疑似傳染患者進站'}},
-  noamb:{name:'救護車 2 小時到不了',ref:'指引 p.13：留觀區延長照護',run(){sim.noAmb=true;return '重症無法轉出，留觀床被長期占用'}},
+  noamb:{name:'救護車 2 小時到不了',ref:'指引 p.13：留觀區延長照護',run(){sim.noAmb=true;sim.noAmbUntil=sim.t+7200;return '重症無法轉出，留觀床被長期占用；2 小時後救護車恢復'}},
   death:{name:'3 名重症死亡、家屬崩潰',ref:'指引 p.16：遺體動線；遊戲假設：安撫 20 分',run(){addP([['b',1],['b',1],['b',1]]);const [x,y]=map().arrive;evMark({x,y,text:'家屬崩潰',col:'var(--hl)'});sim.evBase={cross:sim.stats.crossBody};
     // 其中一位的家屬們在場崩潰：拉 1 名工作人員專門處置 20 分鐘（焜哥 2026-11-20）
     const v=anyPorter();if(v){tieAt(v,1200,around({x,y,w:1,h:1}));evMark({who:v,text:'安撫家屬',col:'var(--hl)',until:sim.t+1500})}
