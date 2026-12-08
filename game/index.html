@@ -135,15 +135,15 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .tentlbl{fill:#3a2e14;font-family:var(--f-body);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .arrlbl{fill:var(--arr);font-family:var(--f-body);font-size:1.1px;font-weight:700;text-anchor:middle;pointer-events:none}
 .gridline{stroke:var(--line-faint);stroke-width:.04}
-.roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1.6px;text-anchor:middle;pointer-events:none}
+.roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1.4px;text-anchor:middle;pointer-events:none}
 .dim{pointer-events:none}.dim line{stroke:var(--chalk);stroke-width:.1}.dim text{fill:var(--chalk);font-family:var(--f-mono);font-size:1.15px;text-anchor:middle}.dim rect{fill:var(--dim-bg);stroke:var(--chalk);stroke-width:.06}
-.roomnote{fill:var(--hl);font-family:var(--f-body);font-size:1.1px;text-anchor:middle;pointer-events:none}
+.roomnote{fill:var(--hl);font-family:var(--f-body);font-size:1px;text-anchor:middle;pointer-events:none}
 .outlbl{fill:var(--outlbl);font-family:var(--f-display);font-size:1.6px;pointer-events:none}
 .fxlbl{fill:var(--chalk);font-family:var(--f-body);font-size:1px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .zone rect.body{stroke-width:.18;cursor:move;fill-opacity:var(--zone-op)}
 .zone text{pointer-events:none;text-anchor:middle;fill:#fff;font-family:var(--f-body);paint-order:stroke;stroke:rgba(10,30,55,.75);stroke-width:.25px}
 .zone .zn{font-size:1.4px;font-weight:700}
-.zone .za{font-size:1.1px;font-family:var(--f-mono)}
+.zone .za{font-size:1px;font-family:var(--f-mono)}
 .zone.sel rect.body{stroke:var(--hl);stroke-width:.28}
 .zone.joined rect.body{stroke:none}.zone.joined.sel rect.body{stroke:var(--hl)}
 .gline{fill:none;stroke-width:.18;pointer-events:none}
@@ -1022,7 +1022,7 @@ function drawBase(){renderRad();
   }
   // 房間名稱（畫在房間頂端，避免被區塊蓋住）
   // 房間字縮小（焜哥 2026-12-09：字太大畫面很亂；內建地圖、自訂場地一起）：名稱 1.0、尺寸 0.75（原本 1.6、1.1）
-  const RK={fs:1.6,nt:1.1,y1:1.6,y2:2.8,y3:4,y4:5.2,y5:4};   // 12-09 縮小後手機看太小，放大回原本大小（焜哥）
+  const RK={fs:1.4,nt:1,y1:1.6,y2:2.8,y3:4,y4:5.2,y5:4};   // 12-09 縮小後手機看太小，放大回原本大小（焜哥）
   m.rooms.forEach(r=>{if(r.small)return;
     if(r.big){el('text',{x:r.x+r.w/2,y:r.y+r.h-.6,class:'roomlbl'},baseLayer).textContent=r.name;return}
     const fs=RK.fs;
