@@ -135,15 +135,15 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .tentlbl{fill:#3a2e14;font-family:var(--f-body);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .arrlbl{fill:var(--arr);font-family:var(--f-body);font-size:1.1px;font-weight:700;text-anchor:middle;pointer-events:none}
 .gridline{stroke:var(--line-faint);stroke-width:.04}
-.roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1px;text-anchor:middle;pointer-events:none}
+.roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1.6px;text-anchor:middle;pointer-events:none}
 .dim{pointer-events:none}.dim line{stroke:var(--chalk);stroke-width:.1}.dim text{fill:var(--chalk);font-family:var(--f-mono);font-size:1.15px;text-anchor:middle}.dim rect{fill:var(--dim-bg);stroke:var(--chalk);stroke-width:.06}
-.roomnote{fill:var(--hl);font-family:var(--f-body);font-size:.75px;text-anchor:middle;pointer-events:none}
+.roomnote{fill:var(--hl);font-family:var(--f-body);font-size:1.1px;text-anchor:middle;pointer-events:none}
 .outlbl{fill:var(--outlbl);font-family:var(--f-display);font-size:1.6px;pointer-events:none}
 .fxlbl{fill:var(--chalk);font-family:var(--f-body);font-size:1px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .zone rect.body{stroke-width:.18;cursor:move;fill-opacity:var(--zone-op)}
 .zone text{pointer-events:none;text-anchor:middle;fill:#fff;font-family:var(--f-body);paint-order:stroke;stroke:rgba(10,30,55,.75);stroke-width:.25px}
-.zone .zn{font-size:1px;font-weight:700}
-.zone .za{font-size:.8px;font-family:var(--f-mono)}
+.zone .zn{font-size:1.4px;font-weight:700}
+.zone .za{font-size:1.1px;font-family:var(--f-mono)}
 .zone.sel rect.body{stroke:var(--hl);stroke-width:.28}
 .zone.joined rect.body{stroke:none}.zone.joined.sel rect.body{stroke:var(--hl)}
 .gline{fill:none;stroke-width:.18;pointer-events:none}
@@ -1022,10 +1022,10 @@ function drawBase(){renderRad();
   }
   // 房間名稱（畫在房間頂端，避免被區塊蓋住）
   // 房間字縮小（焜哥 2026-12-09：字太大畫面很亂；內建地圖、自訂場地一起）：名稱 1.0、尺寸 0.75（原本 1.6、1.1）
-  const RK={fs:1,nt:.75,y1:1.2,y2:2.1,y3:3,y4:3.9,y5:3};
+  const RK={fs:1.6,nt:1.1,y1:1.6,y2:2.8,y3:4,y4:5.2,y5:4};   // 12-09 縮小後手機看太小，放大回原本大小（焜哥）
   m.rooms.forEach(r=>{if(r.small)return;
     if(r.big){el('text',{x:r.x+r.w/2,y:r.y+r.h-.6,class:'roomlbl'},baseLayer).textContent=r.name;return}
-    const fs=Math.min(RK.fs,(r.w-.7)/r.name.length*1.05);
+    const fs=RK.fs;
     // 樣式表的 .roomlbl 會蓋掉 font-size 屬性，所以用 style 指定
     el('text',{x:r.x+r.w/2,y:r.y+RK.y1,class:'roomlbl',style:`font-size:${fs}px`},baseLayer).textContent=r.name;
     // 窄的房間尺寸、坪數分兩行；字數放不下就縮小
@@ -1066,13 +1066,13 @@ function drawTapes(){tapeLayer.innerHTML='';
     el('line',{x1:t.x+(h?.12:.5),y1:t.y+(h?.5:.12),x2:t.x+(h?t.w-.12:.5),y2:t.y+(h?.5:t.h-.12),stroke:'#15181c','stroke-width':.76,'stroke-dasharray':'.7 .7'},g);
     if(t.id===selTape&&mode==='layout')el('circle',{cx:h?t.x+t.w-.1:t.x+.5,cy:h?t.y+.5:t.y+t.h-.1,r:HANDLE_R(),class:'handle','data-tphandle':t.id},g)})}
 const PAL_HINT=$('#palHint').textContent;
-const ZN_FS=1;
+const ZN_FS=1.4;   // 手機看得清楚（焜哥 2026-12-09：縮小後太小，放大回來，保留換行）
 const txtW=(t,fs)=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:c===' '?fs*.3:fs*.6),0);
 function wrapLabel(list,maxw,fs){const out=[];
   const greedy=(t,mw)=>{const tok=t.match(/[A-Za-z0-9.]+|\s+|./gu)||[],L=[];let cur='';
     tok.forEach(k=>{if(!cur&&/^\s+$/.test(k))return;if(cur&&txtW(cur+k,fs)>mw){L.push(cur.trimEnd());cur=/^\s+$/.test(k)?'':k}else cur+=k});
     if(cur.trim())L.push(cur.trimEnd());
-    for(let i=1;i<L.length;i++)if(/^[＋、，）]/.test(L[i])){L[i-1]+=L[i][0];L[i]=L[i].slice(1)}   // 標點不要落在行首
+    for(let i=1;i<L.length;i++)if(/^[＋、，）／]/.test(L[i])){L[i-1]+=L[i][0];L[i]=L[i].slice(1)}   // 標點不要落在行首
     return L.filter(Boolean)};
   // 平均分行：先算要幾行，再把每行寬度壓到剛好平均（避免「檢傷掛／號」這種最後一行只剩一個字）
   list.forEach(t=>{const L=greedy(t,maxw);if(L.length<2){out.push(...L);return}
@@ -1102,10 +1102,10 @@ function drawZones(){renderRad();
     if(!noLabel){const names=zoneLabel(z); const cx=z.x+z.w/2;
     // 名稱固定字級、放不下就換行（焜哥 2026-12-09：不要自動縮小）；英文、數字整個字不拆開
     const lines=wrapLabel(names.length>1&&z.w<9?names:[names.join('＋')],z.w-.4,ZN_FS);
-    const lh=1.05, total=lines.length*lh+(z.h>=4?.8:0); let y0=z.y+z.h/2-total/2+.8;   // 區塊名稱縮小（焜哥 2026-12-09）
+    const lh=1.4, total=lines.length*lh+(z.h>=4?1:0); let y0=z.y+z.h/2-total/2+1;   // 區塊名稱縮小（焜哥 2026-12-09）
     lines.forEach((t,i)=>{const tx=el('text',{x:cx,y:y0+i*lh,class:'zn'},g);tx.textContent=t;
       tx.style.fontSize=ZN_FS+'px'});
-    if(z.h>=4) el('text',{x:cx,y:y0+lines.length*lh-.15,class:'za'},g).textContent=ping(G.m.reduce((n,q)=>n+q.w*q.h,0))+' 坪';}
+    if(z.h>=4) el('text',{x:cx,y:y0+lines.length*lh-.2,class:'za'},g).textContent=ping(G.m.reduce((n,q)=>n+q.w*q.h,0))+' 坪';}
     if(z.id===selected&&mode==='layout') el('circle',{cx:z.x+z.w-.1,cy:z.y+z.h-.1,r:HANDLE_R(),class:'handle','data-handle':z.id},g);
   });
   // 併成一區的外框：只畫與區外相鄰的邊
@@ -2718,21 +2718,21 @@ function scanAlerts(){
   drawAlerts()}
 const liveAlerts=()=>[...sim.alerts.values()].filter(o=>sim.t-o.last<=ALERT_HOLD).sort((p,q)=>(p.level==='bad'?0:1)-(q.level==='bad'?0:1)||p.first-q.first);
 const ALERT_TAG={rdoc:'等醫師',wdoc:'等醫師',rnur:'等護理師',carry:'等人抬',noway:'路被擋住',qmajor:'沒有空床',qmid:'沒有空床',qminor:'沒有空位',qobs:'留觀客滿',qiso:'隔離客滿',qor:'等手術',qborpTri:'BORP 客滿',qtriage:'檢傷排隊',qpharm:'藥局排隊',stand:'座位不夠',out:'停電',fetch:'等物資',stock:'斷貨',jobs:'後勤塞車',xiso:'傳染交叉',xbody:'遺體交叉',xwaste:'廢棄物交叉'};
-function drawAlerts(){alertLayer.innerHTML='';const by=new Map(),m=map(),fs=.85;   // 標籤字縮小（焜哥 2026-12-09，原 1.2）
+function drawAlerts(){alertLayer.innerHTML='';const by=new Map(),m=map(),fs=1.2;
   liveAlerts().forEach(o=>{const z=firstZone(o.f)||zones().find(q=>q.funcs.some(isTreat));if(!z)return;if(!by.has(z.id))by.set(z.id,{z,l:[]});by.get(z.id).l.push(o)});
   by.forEach(({z,l})=>{const col=l[0].level==='bad'?'var(--bad)':'var(--hl)',x=z.x+z.w-.6,y=z.y+.6;
     el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:.3,fill:'none',stroke:col,'stroke-width':.22,'stroke-dasharray':'.8 .5'},alertLayer);
     const tags=[...new Set(l.map(o=>ALERT_TAG[o.key]))],s=tags.slice(0,2).join('、')+(tags.length>2?` +${tags.length-2}`:''),w=[...s].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:fs*.6),.8);
-    const px=x-.95-w>=m.vx+.2?x-.95-w:x+.95;
-    el('rect',{x:px,y:y-.7,width:w,height:1.4,rx:.3,fill:col,stroke:'#0b1d30','stroke-width':.08},alertLayer);
-    const lb=el('text',{x:px+w/2,y:y+.3,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);lb.textContent=s;
-    el('circle',{cx:x,cy:y,r:.8,fill:col,stroke:'#0b1d30','stroke-width':.1},alertLayer);
-    const t=el('text',{x,y:y+.4,'text-anchor':'middle','font-size':'1.1px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent='!'});
+    const px=x-1.25-w>=m.vx+.2?x-1.25-w:x+1.25;
+    el('rect',{x:px,y:y-1,width:w,height:2,rx:.4,fill:col,stroke:'#0b1d30','stroke-width':.1},alertLayer);
+    const lb=el('text',{x:px+w/2,y:y+.43,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);lb.textContent=s;
+    el('circle',{cx:x,cy:y,r:1.15,fill:col,stroke:'#0b1d30','stroke-width':.14},alertLayer);
+    const t=el('text',{x,y:y+.55,'text-anchor':'middle','font-size':'1.6px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent='!'});
   // 事件後果標記
   (sim.evMarks||[]).forEach(k=>{if(k.until!=null&&sim.t>k.until)return;const pill=(px,py)=>{const w=[...k.text].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:fs*.6),.8);
-      el('rect',{x:px,y:py-.7,width:w,height:1.4,rx:.3,fill:k.col,stroke:'#0b1d30','stroke-width':.08},alertLayer);const t=el('text',{x:px+w/2,y:py+.3,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent=k.text};
-    if(k.z){const z=k.z;el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:.3,fill:k.col,'fill-opacity':.25,stroke:k.col,'stroke-width':.3,'stroke-dasharray':'.6 .4'},alertLayer);pill(z.x+.3,z.y+z.h-.9);return}
-    const x=k.who?k.who.x:k.x,y=k.who?k.who.y:k.y;el('circle',{cx:x+.5,cy:y+.5,r:1,fill:'none',stroke:k.col,'stroke-width':.3},alertLayer);pill(x+1.6,y+(k.who?2.3:.5))})}
+      el('rect',{x:px,y:py-1,width:w,height:2,rx:.4,fill:k.col,stroke:'#0b1d30','stroke-width':.1},alertLayer);const t=el('text',{x:px+w/2,y:py+.43,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent=k.text};
+    if(k.z){const z=k.z;el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:.3,fill:k.col,'fill-opacity':.25,stroke:k.col,'stroke-width':.3,'stroke-dasharray':'.6 .4'},alertLayer);pill(z.x+.3,z.y+z.h-1.2);return}
+    const x=k.who?k.who.x:k.x,y=k.who?k.who.y:k.y;el('circle',{cx:x+.5,cy:y+.5,r:1,fill:'none',stroke:k.col,'stroke-width':.3},alertLayer);pill(x+1.8,y+(k.who?2.8:.5))})}
 function alertsHTML(){const l=liveAlerts(),one=o=>`<li class="${o.level}"><b>${o.text}</b><span>${o.tip}</span></li>`;
   return `<div class="sub">現場狀況</div>${l.length?`<p class="desc">驚嘆號：紅＝卡住處置，黃＝要留意</p><ul class="alerts">${l.slice(0,4).map(one).join('')}</ul>${l.length>4?`<p class="desc">還有 ${l.length-4} 項</p>`:''}`:'<p class="desc">目前運作順暢。</p>'}`}
 function alertLog(){const l=[...sim.alerts.values()].sort((p,q)=>p.first-q.first);if(!l.length)return '<p class="desc">這一輪沒有偵測到異常。</p>';
