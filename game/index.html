@@ -13,7 +13,7 @@
   --chalk:#17222d; --chalk-dim:#566676; --ground:#edf1ea; --road:#d3d8dd;
   --ok:#1e8f4e; --bad:#d23434; --hl:#b97f00;
   --panel:#f5f7f9; --panel-line:#c6d0da;
-  --m-floor:#ffffff; --m-wall:#33475b; --m-toilet:#c9dcef; --m-xray:#c3c9e0; --m-tent:#e3d4a6; --m-obst:#a9bfa9; --m-door:#566676; --m-fl2:#f1f4f7;
+  --m-floor:#ffffff; --m-wall:#33475b; --m-toilet:#c9dcef; --m-xray:#c3c9e0; --m-tent:#e3d4a6; --m-obst:#a9bfa9; --m-door:#566676; --m-fl2:#f1f4f7; --m-elev:#e6e9f2; --m-walk:#ffffff; --m-walk-line:#8a99a8;
   --m-hatch:rgba(60,90,60,.13); --m-obstx:rgba(40,70,45,.5); --m-dash:rgba(255,255,255,.9); --sink:#0b84a5; --tent-lbl:#6b5418;
   --dim-bg:#ffffff; --outlbl:rgba(60,80,100,.6); --arr:#d23434; --soft:#17222d; --scale-bg:rgba(255,255,255,.9); --sw-line:rgba(23,34,45,.3); --zone-op:.55;
   --ln-pr:#e03131; --ln-py:#e0a800; --ln-pg:#2f9e44; --ln-pi:#c2255c; --ln-pb:#8a949e; --ln-sadmin:#7048e8; --ln-sdoc:#1c3d5a; --ln-snurse:#f06595; --ln-svol:#a87900; --ln-ssub:#e8590c; --ln-spharm:#0c8a6b; --ln-srad:#364fc7; --ln-waste:#0b7285;
@@ -27,7 +27,7 @@
   --chalk:#eaf4ff; --chalk-dim:#a9c4de; --ground:#16385a; --road:#0a2036;
   --ok:#7cffb2; --bad:#ff6b6b; --hl:#ffd23f;
   --panel:#0f3152; --panel-line:#2a5a87;
-  --m-floor:#123a60; --m-wall:#7fb4e3; --m-toilet:#2b5d8c; --m-xray:#3b4f78; --m-tent:#cbb98c; --m-obst:#244436; --m-door:#a9c4de; --m-fl2:#1d4f80;
+  --m-floor:#123a60; --m-wall:#7fb4e3; --m-toilet:#2b5d8c; --m-xray:#3b4f78; --m-tent:#cbb98c; --m-obst:#244436; --m-door:#a9c4de; --m-fl2:#1d4f80; --m-elev:#2c4a74; --m-walk:#e8f0f8; --m-walk-line:#6b88a6;
   --m-hatch:rgba(127,180,227,.14); --m-obstx:rgba(160,210,170,.45); --m-dash:rgba(234,244,255,.35); --sink:#7fe0ff; --tent-lbl:#e6d7ad;
   --dim-bg:#0b1d30; --outlbl:rgba(169,196,222,.55); --arr:#ff8f85; --soft:#fff; --scale-bg:rgba(13,42,71,.8); --sw-line:rgba(234,244,255,.35); --zone-op:.42;
   --ln-pr:#ff4d4d; --ln-py:#f2c230; --ln-pg:#3fbf6a; --ln-pi:#ff5fd2; --ln-pb:#c8d0da; --ln-sadmin:#a78bfa; --ln-sdoc:#ffffff; --ln-snurse:#ff9ecf; --ln-svol:#ffd166; --ln-ssub:#ff9f43; --ln-spharm:#5ce1b8; --ln-srad:#9fb4ff; --ln-waste:#c0ff3e;
@@ -129,20 +129,21 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .c-pillar{fill:var(--m-wall)}
 .c-toilet{fill:var(--m-toilet)}
 .c-xray{fill:var(--m-xray)}
+.c-elev{fill:var(--m-elev)}
 .c-tent{fill:var(--m-tent)}.c-obst{fill:var(--m-obst)}
 .tenthit{fill:transparent;cursor:move}.tentsel{fill:none;stroke:var(--hl);stroke-width:.24;pointer-events:none}
 .tentlbl{fill:#3a2e14;font-family:var(--f-body);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .arrlbl{fill:var(--arr);font-family:var(--f-body);font-size:1.1px;font-weight:700;text-anchor:middle;pointer-events:none}
 .gridline{stroke:var(--line-faint);stroke-width:.04}
-.roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1.6px;text-anchor:middle;pointer-events:none}
+.roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1px;text-anchor:middle;pointer-events:none}
 .dim{pointer-events:none}.dim line{stroke:var(--chalk);stroke-width:.1}.dim text{fill:var(--chalk);font-family:var(--f-mono);font-size:1.15px;text-anchor:middle}.dim rect{fill:var(--dim-bg);stroke:var(--chalk);stroke-width:.06}
-.roomnote{fill:var(--hl);font-family:var(--f-body);font-size:1.1px;text-anchor:middle;pointer-events:none}
+.roomnote{fill:var(--hl);font-family:var(--f-body);font-size:.75px;text-anchor:middle;pointer-events:none}
 .outlbl{fill:var(--outlbl);font-family:var(--f-display);font-size:1.6px;pointer-events:none}
 .fxlbl{fill:var(--chalk);font-family:var(--f-body);font-size:1px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .zone rect.body{stroke-width:.18;cursor:move;fill-opacity:var(--zone-op)}
 .zone text{pointer-events:none;text-anchor:middle;fill:#fff;font-family:var(--f-body);paint-order:stroke;stroke:rgba(10,30,55,.75);stroke-width:.25px}
-.zone .zn{font-size:1.4px;font-weight:700}
-.zone .za{font-size:1.1px;font-family:var(--f-mono)}
+.zone .zn{font-size:1px;font-weight:700}
+.zone .za{font-size:.8px;font-family:var(--f-mono)}
 .zone.sel rect.body{stroke:var(--hl);stroke-width:.28}
 .zone.joined rect.body{stroke:none}.zone.joined.sel rect.body{stroke:var(--hl)}
 .gline{fill:none;stroke-width:.18;pointer-events:none}
@@ -170,6 +171,10 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .edform input[type=text],.edform input[type=number],.edform textarea,.scenario input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--chalk);background:var(--blue-deep);border:1px solid var(--panel-line);border-radius:5px;padding:4px 6px;margin-top:3px}
 .edform input[data-room]{margin-top:4px}.edform input[type=range]{width:100%}
 .edform .chk{display:flex;align-items:center;gap:6px}
+.bgcard .row input[type=number]{width:72px;flex:none}.bgcard .row .tbtn{white-space:nowrap}
+.bgcard{border:1px solid var(--panel-line);border-radius:8px;padding:2px 10px 10px;margin:8px 0}.bgcard .sub{margin-top:8px}
+.bgcard label{display:block;font-size:12.5px;color:var(--chalk-dim);margin-top:4px}.bgcard input[type=range]{width:100%}.bgcard .chk{display:flex;align-items:center;gap:6px}
+.bgstep{font-size:13px;color:var(--chalk);margin-top:10px;display:flex;gap:6px}.bgstep b{flex:none;color:var(--hl)}
 .row{display:flex;gap:6px;align-items:center;margin-top:4px}.row input[type=number]{width:5.5em;flex:1 1 auto}
 .alerts li.ok{border-left-color:var(--ok)}
 .sel{font:inherit;font-size:13px;color:var(--chalk);background:var(--blue-deep);border:1px solid var(--panel-line);border-radius:5px;padding:3px 6px}
@@ -306,7 +311,8 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
       <h2 id="palTitle">遊戲設定</h2>
       <p class="hint" id="palHint">點卡片後在平面圖上拖曳畫出範圍，只點一下就用預設大小；也可以把卡片直接拖進平面圖，拖到已擺好的區塊上就是合併。相同區塊緊貼在一起就算同一區。</p>
       <section class="psec psec-map"><h3><i>1</i>選地圖</h3><div class="tabs" role="tablist" id="tabs"></div></section>
-      <section class="psec psec-req"><h3><i>2</i>必要功能區</h3><div class="cards" id="cards"></div></section>
+      <section class="psec psec-req"><h3><i>2</i>必要功能區</h3><div class="cards" id="cards"></div>
+        <div class="optrow"><button class="tbtn" id="walkBtn" type="button" title="只是標示：患者、擔架、工作人員會優先走在走道上">走道</button><small class="opthint">標示動線，大家會優先走</small></div></section>
       <section class="psec"><h3><i>3</i>選配</h3>
         <div class="optrow borprow"><button class="tbtn" id="borpBtn" type="button" aria-pressed="false" title="備援手術小組（BORP）進駐，開設手術室">第三類急救站（BORP）</button><small class="opthint" id="borpHint">打開後多 3 張卡片和 9 名手術小組人力</small><div class="cards" id="cardsBorp"></div></div>
         <div class="cards" id="cardsOpt"></div>
@@ -320,7 +326,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
       </section>
       <section class="psec"><h3><i>6</i>事件卡</h3>        <label class="evpick">事件卡 <select id="evSel" aria-label="事件卡"></select><span class="evhint" id="evHint">← 可抽事件卡！</span></label>
       </section>
-      <section class="psec"><h3><i>7</i>顯示動線</h3><p class="desc" style="margin:0">不用跑模擬，直接在地圖上畫出這類患者（或垃圾）預計會走的路；改配置會跟著更新。可以複選。</p><div class="optrow" id="rtRow"></div></section>
+      <section class="psec"><h3><i>7</i>顯示動線</h3><p class="desc" style="margin:0">不用跑模擬，直接在地圖上畫出這類患者（或垃圾）預計會走的路。假設每一床、每個座位都有人（床位塗灰），路線只能走床與床之間的通道；改配置會跟著更新。可以複選。</p><div class="optrow" id="rtRow"></div></section>
       <div class="edtools" id="edTools" hidden></div>
       <div class="simbar" id="simbar" hidden></div>
       <div class="lines" id="lines" hidden></div>
@@ -365,7 +371,7 @@ const FUNCS = {
   rest:{name:'人員休息／膳食',ping:3,src:'遊戲假設',where:'in',color:'#d7a6ef',desc:'工作人員休息、吃行動糧、喝水。'},
   morgue:{name:'罹難遺體管理區',ping:5,src:'指引 p.10',where:'any',color:'#8d90a8',desc:'遺體暫存，等待民政單位接手。室內室外都可以。'},
   amb:{name:'救護車停車',ping:null,src:'遊戲假設',where:'out',color:'#ff6b5e',size:[14,6],desc:'救護車停靠、上下患者、迴轉。只能放室外。'},
-  decon:{name:'除污區',ping:4,src:'遊戲假設',where:'any',color:'#c4e86b',desc:'化學災害時，污染患者先在這裡除污再去檢傷。一般除污：會走路、坐輪椅的患者自己做，約 3 分鐘；技術除污：躺床，需要 1 名醫護＋2 名志工、替代役或其他人員協助，約 10 分鐘。室內室外都可以，建議設在入口外。'},
+  decon:{name:'除污區',ping:4,src:'遊戲假設',where:'any',color:'#c4e86b',desc:'化學災害時，污染患者先在這裡除污再去檢傷。一般除污：會走路、坐輪椅的患者自己做，約 3 分鐘；技術除污：躺床，需要 1 名醫護＋2 名志工、替代役或其他人員協助，約 10 分鐘。沒除污的患者走進醫療區，那一區處置效率減半，要清潔 30 分鐘才恢復。室內室外都可以，建議設在入口外。'},
   gen:{name:'發電機',ping:null,src:'遊戲假設',where:'out',color:'#ffd23f',size:[4,4],desc:'備援電力。只能放室外。'},
 };
 const FUNC_ORDER = ['triage','major','mid','minor','obs','iso','xray','pharm','store','public','waste','admin','rest','morgue','amb','gen','decon'];
@@ -378,7 +384,7 @@ Object.assign(FUNCS,{
 const BORP_ORDER=['borpTri','or','pacu'];
 
 // ===== 場地 =====
-// 格子代碼：G 室外空地 R 道路 F 室內地板 W 牆 P 柱 D 門 S 樓梯口 M 坡道口 B 後門（台階） T 廁所 X 固定設備
+// 格子代碼：G 室外空地 R 道路 F 室內地板 W 牆 P 柱 D 門 S 樓梯口 M 坡道口 B 後門（台階） E 電梯 T 廁所 X 固定設備
 function grid(W,H,c){return Array.from({length:H},()=>Array(W).fill(c))}
 function fill(g,x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)g[y][x]=c}
 function box(g,x0,y0,x1,y1,c){fill(g,x0,y0,x1,y0,c);fill(g,x0,y1,x1,y1,c);fill(g,x0,y0,x0,y1,c);fill(g,x1,y0,x1,y1,c)}
@@ -404,7 +410,7 @@ function mapClassroom(){
     corridor:{t:'走廊（長 28 m、寬 2 m）',x:52,y:26.6},
     entrances:[{x:23,y:25.5,t:'樓梯',side:'w'},{x:80,y:25.5,t:'坡道',side:'e'},{x:80,y:9.5,t:'後門',side:'e'}],
     scenario:'颱風過後道路中斷，○○國小被指定為第二類急救站，預計孤立 72 小時。你們可以使用 3 間教室和一條走廊。',
-    facts:['室內 28 × 11.5 m；每間教室 8 × 9 m','走廊西端是樓梯，擔架無法通行','走廊東端是坡道，擔架可以通行','走廊寬 2 m，兩副擔架交會時會塞住','教室 1 有水槽','教室 3 有後門，但有台階','廁所在走廊最西側','每間教室只有 2 個插座']};
+    facts:['室內 28 × 11.5 m；每間教室 8 × 9 m','走廊西端是樓梯，擔架通過很慢（每公尺 30 秒）','走廊東端是坡道，擔架可以通行','走廊寬 2 m，兩副擔架交會時會塞住','教室 1 有水槽','教室 3 有後門，但有台階','廁所在走廊最西側','每間教室只有 2 個插座']};
 }
 function mapHealth(){
   const W=53,H=40,vx=3,vy=0,g=grid(W,H,'G'); crop(g,vx,vy); fill(g,vx,0,W-1,1,'R');
@@ -423,7 +429,7 @@ function mapHealth(){
     corridor:{t:'走廊（長 19 m、寬 2 m）',x:19,y:22},
     entrances:[{x:27.5,y:8,t:'前門（台階）',side:'n'},{x:12.5,y:33,t:'後門（平面）',side:'s'}],
     scenario:'動員實施階段，○○衛生所開設第一類急救站。原有隔間不能拆，X 光室設備固定不能移動。',
-    facts:['室內 19 × 12 m','前門有台階，擔架無法通行','後門是平面，擔架可以通行','大廳約 10 坪，候診容易擁擠','X 光室設備固定，不能改作其他用途','廁所在診間 C 內','總室內面積約 60 坪']};
+    facts:['室內 19 × 12 m','前門有台階，擔架通過很慢（每公尺 30 秒）','後門是平面，擔架可以通行','大廳約 10 坪，候診容易擁擠','X 光室設備固定，不能改作其他用途','廁所在診間 C 內','總室內面積約 60 坪']};
 }
 function mapUnderground(){
   const W=58,H=35,vx=8,vy=3,g=grid(W,H,'G'); crop(g,vx,vy); fill(g,8,vy,9,H-1,'R');
@@ -481,7 +487,7 @@ const allMaps = ()=>MAPBY.custom?[...BUILTIN,MAPBY.custom]:BUILTIN;
 let state = {v:2, mapId:'classroom', layouts:{classroom:[],health:[],underground:[],custom:[]}, tapes:{classroom:[],health:[],underground:[],custom:[]}, tents:{classroom:[],health:[],underground:[],custom:[]}, custom:null, nextId:1, zoom:1};
 // 一般關與第三類（BORP）關各存一份配置；BORP 那份第一次打開時複製一般關的配置
 const LK=id=>id+(state.borp?'@b':'');
-function ensureState(){state.tents=state.tents||{};['classroom','health','underground','hall','strip','custom'].flatMap(id=>[id,id+'@b']).forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.tents[id]=state.tents[id]||[];
+function ensureState(){state.tents=state.tents||{};['classroom','health','underground','hall','strip','custom'].flatMap(id=>[id,id+'@b']).forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.walks=state.walks||{};state.walks[id]=state.walks[id]||[];state.tents[id]=state.tents[id]||[];
     // 設備配置改成不綁功能區（焜哥 2026-11-20）：舊存檔放在區塊裡的器材搬到整張圖的清單
     state.items=state.items||{};state.items[id]=state.items[id]||[];state.layouts[id].forEach(z=>{if(z.items&&z.items.length)state.items[id].push(...z.items);delete z.items})})}
 const fcords=()=>{const k=LK(state.mapId);state.cords=state.cords||{};return state.cords[k]=state.cords[k]||[]};
@@ -495,6 +501,11 @@ function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(co
 const map = ()=>MAPBY[state.mapId];
 const zones = ()=>state.layouts[LK(state.mapId)];
 const tapes = ()=>state.tapes[LK(state.mapId)];
+// 走道標示（焜哥 2026-12-09）：只是標示，不擋任何東西；患者、擔架、工作人員的路線優先走在走道上
+const walks = ()=>{const k=LK(state.mapId);state.walks=state.walks||{};return state.walks[k]=state.walks[k]||[]};
+const WALKWAY_MUL=.6, WALK_MIN=2;   // 走道至少 2 格（1 m）寬，擔架才過得去（焜哥 2026-12-09）   // 走道上每格路線成本 ×0.6：繞路不超過約 1.7 倍就會改走走道（遊戲假設）
+function walkOK(r){const m=map();if(r.x<Math.max(0,m.vx)||r.y<Math.max(0,m.vy)||r.x+r.w>m.W||r.y+r.h>m.H)return false;
+  for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(!WALKABLE.has(m.g[y][x]))return false;return true}
 
 // ===== 帳篷（佈置階段搭在室外空地或道路上；大小自由、數量不限，遊戲假設）=====
 // t.x,y,w,h 是帳篷內部的外框；外圍一圈 0.5 m 是帳篷布與營釘。shape：rect 方形、round 圓形（正圓或橢圓）
@@ -543,7 +554,7 @@ function tentOK(t,self){const m=map(),f=foot(t);
   if(tapes().some(q=>overlap(q,f)&&!mine(q)&&hitsTent(q,G)))return false;
   return true}
 function tentDoorToward(t){const a=map().arrive||[t.x+t.w/2,t.y+t.h+9],dx=a[0]-(t.x+t.w/2),dy=a[1]-(t.y+t.h/2);return Math.abs(dx)>Math.abs(dy)?(dx>0?'e':'w'):(dy>0?'s':'n')}
-function tentsChanged(){refreshGrid(map());state.tapes[LK(state.mapId)]=tapes().filter(tapeOK);drawBase();drawZones()}
+function tentsChanged(){refreshGrid(map());state.tapes[LK(state.mapId)]=tapes().filter(tapeOK);state.walks[LK(state.mapId)]=walks().filter(walkOK);drawBase();drawZones()}
 // 移動帳篷時，裡面的區塊、區內擺設、封鎖線一起移動
 function moveTent(t,r){const dx=r.x-t.x,dy=r.y-t.y,zs=zones().filter(z=>memberOf(z,t)),tp=tapes().filter(q=>memberOf(q,t)),its=fitems().filter(i=>i.x>=t.x&&i.y>=t.y&&i.x<t.x+t.w&&i.y<t.y+t.h);
   zs.forEach(z=>{z.x+=dx;z.y+=dy});its.forEach(i=>{i.x+=dx;i.y+=dy});tp.forEach(q=>{q.x+=dx;q.y+=dy});Object.assign(t,r)}
@@ -574,36 +585,51 @@ function tentGhost(r,ok){ghostLayer.innerHTML='';const col=ok?'var(--ok)':'var(-
 // [工具代碼, 名稱, 說明, 色塊, 需要底圖]
 const ED_TOOLS=[
   ['room','房間','拖曳畫出房間，四周自動長出牆；房間可以相鄰共用一道牆','var(--m-floor)'],
+  ['roomtag','標示房間','拖曳框出房間範圍，再到右側命名（牆不會改）；點一下已有的房間可以改名、看大小或移除','var(--hl)'],
   ['W','牆','拖曳畫直線','var(--m-wall)'],
   ['D','門','畫在牆上。門至少 2 格（1 m）寬，擔架才過得去','var(--m-door)'],
   ['F','室內地板','沒有牆的室內空間，例如穿堂、有屋頂的走廊','var(--m-fl2)'],
   ['G','空地／草地','室外空地，可以停救護車、擺發電機、搭帳篷','var(--ground)'],
   ['R','道路／鋪面','道路、停車場；也可以停車、搭帳篷','var(--road)'],
   ['O','障礙物','水溝、樹叢、積水、陡坡：不能走，也不能擺東西','var(--m-obst)'],
-  ['S','樓梯／台階','擔架很難過；也是患者離站的出入口','var(--hl)'],
+  ['S','樓梯／台階','擔架過樓梯每公尺 30 秒；也是患者離站的出入口','var(--hl)'],
   ['M','坡道','擔架可以過；也是患者離站的出入口','var(--ok)'],
+  ['E','電梯','拖曳畫出電梯廂。人和擔架都能進出，速度照平地；也是患者離站的出入口，抵達點可以點在電梯上','var(--m-elev)'],
   ['P','柱子','不能走，也不能擺東西','var(--m-wall)'],
   ['T','廁所','工作人員會走到廁所旁邊上廁所；可以畫在室外當流動廁所','var(--m-toilet)'],
   ['X','X 光機','拖曳畫出 X 光機（固定設備，不能移動、不能擺功能區）。旁邊要留地板讓患者走到，畫了才會照 X 光，也才能加派放射師','var(--m-xray)'],
   ['outlet','插座','點在靠牆的地板上；再點一次取消。沒有插座就要靠發電機','var(--hl)'],
   ['sink','水槽','點在地板上；再點一次取消','var(--sink)'],
-  ['arrive','抵達點','患者和救護車從這裡進場，點在室外空地或道路上（只有一個）','#ff6b5e'],
+  ['arrive','抵達點','患者和救護車從這裡進場（只有一個）。一般點在室外空地或道路上；樓上、地下室的場地可以點在室內的樓梯口或電梯口','#ff6b5e'],
   ['erase','橡皮擦','拖曳範圍改回空地，插座、水槽一起清掉','var(--ground)'],
   ['pan','移動畫面','拖曳捲動平面圖','var(--blue-deep)'],
   ['bgmove','移動底圖','拖曳移動照片的位置','#c9d65b',1],
   ['measure','量比例尺','在照片上沿著一段已知長度拖一條線，再到右側填實際幾公尺','#c9d65b',1],
+  ['crop','裁切底圖','拖曳框出要留下的部分，框外的圖會被裁掉（右側可以「復原裁切」）','#c9d65b',1],
 ];
-let edTool='room', edUndo=[], edMeasure=null, edClearArmed=false;
+let edTool='room', edUndo=[], edMeasure=null, edClearArmed=false, edRoomSel=-1;
+// 標示房間（焜哥 2026-12-09）：只登記範圍和名稱，不改牆；範圍內至少 6 成要是室內地板
+const roomAt=(x,y)=>state.custom.rooms.findIndex(r=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h);
+function roomTagAdd(r){const c=state.custom,g=c.g.map(s=>s.split(''));
+  if(r.w<2||r.h<2){toast('房間至少 1 × 1 m');return}
+  if(!roomValid(g,r)){toast('框起來的範圍大部分要是室內地板（至少 6 成）');return}
+  const o=c.rooms.find(q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y);if(o){toast(`和「${o.name}」重疊，先點它移除再框`);return}
+  edSnap();const used=new Set(c.rooms.map(q=>q.name));let n=1;while(used.has('房間 '+n))n++;
+  c.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,name:'房間 '+n});edRoomSel=c.rooms.length-1;edRefresh();renderInfo();
+  setTimeout(()=>{const i=$('#edRoomName');if(i){i.focus();i.select()}},0)}
+function roomDel(i){const c=state.custom,r=c.rooms[i];if(!r)return;edSnap();c.rooms.splice(i,1);edRoomSel=-1;edRefresh();renderInfo();toast(`已移除「${r.name}」（牆沒有改動）`)}
 const isEditing=()=>state.mapId==='custom'&&!!state.custom&&!!state.custom.editing;
 function newCustom(){newBlank()}
 function newBlank(){const W=60,H=40;state.custom={W,H,g:Array.from({length:H},()=>'G'.repeat(W)),feats:{},arrive:null,rooms:[],name:'',scenario:'',facts:'',bg:null,bgShow:false,editing:true}}
 function roomValid(g,r){let n=0;for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(g[y]&&g[y][x]==='F')n++;return r.w>=2&&r.h>=2&&n>=r.w*r.h*.6}
 function mapCustom(){const c=state.custom,W=c.W,H=c.H,g=c.g.map(r=>r.split(''));
   const fl=c.g.join('').split('F').length-1,outs=Object.values(c.feats).filter(v=>v==='outlet').length;
-  const facts=[`場地 ${meters(W)} × ${meters(H)} m`,fl?`室內地板約 ${ping(fl)} 坪`:'沒有室內空間，功能區要搭帳篷',outs?`插座 ${outs} 個`:'沒有插座，要靠發電機拉延長線供電',...c.facts.split('\n').map(s=>s.trim()).filter(Boolean).map(esc)];
+  const facts=[`場地 ${meters(W)} × ${meters(H)} m`,...(c.arrive&&!'GR'.includes(g[c.arrive[1]][c.arrive[0]])?['患者由樓梯或電梯抵達，救護車停在樓下']:[]),fl?`室內地板約 ${ping(fl)} 坪`:'沒有室內空間，功能區要搭帳篷',outs?`插座 ${outs} 個`:'沒有插座，要靠發電機拉延長線供電',...c.facts.split('\n').map(s=>s.trim()).filter(Boolean).map(esc)];
   return {id:'custom',tab:'自訂場地',title:c.name.trim()||'自訂場地',custom:true,W,H,vx:-3,vy:-3,vw:W+6,vh:H+6,g0:g,g,feats:c.feats,
     rooms:c.rooms.filter(r=>roomValid(g,r)),dim:{x:0,y:0,w:W,h:H,top:-1.6,side:-1.6},outLabels:[],entrances:[],arrive:c.arrive,
     scenario:esc(c.scenario.trim())||'學員自行繪製的場地。',facts}}
+// 抵達點在室內（樓上、地下室的場地）：救護車停在樓下，患者由樓梯、電梯上來
+const arriveIndoor=m=>!!m.arrive&&!'GR'.includes(m.g0[m.arrive[1]][m.arrive[0]]);
 function rebuildCustom(){if(!state.custom){delete MAPBY.custom;return}MAPBY.custom=mapCustom();refreshGrid(MAPBY.custom)}
 function autoStaffStart(m){const W=m.W,[ax,ay]=m.arrive,seen=new Uint8Array(W*m.H),q=[ay*W+ax],ok=(x,y)=>x>=0&&y>=0&&x<W&&y<m.H&&sim.walk[y*W+x];seen[q[0]]=1;
   for(let i=0;i<q.length;i++){const x=q[i]%W,y=(q[i]/W)|0;
@@ -611,11 +637,11 @@ function autoStaffStart(m){const W=m.W,[ax,ay]=m.arrive,seen=new Uint8Array(W*m.
     for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+u,ny=y+v,k=ny*W+nx;if(ok(nx,ny)&&!seen[k]){seen[k]=1;q.push(k)}}}
   return [ax,ay]}
 // 畫場地的每一步都先存一份，才能復原
-function edSnap(){const c=state.custom;edUndo.push(JSON.stringify({W:c.W,H:c.H,g:c.g,feats:c.feats,arrive:c.arrive,rooms:c.rooms}));if(edUndo.length>40)edUndo.shift()}
-function edUndoDo(){const s=edUndo.pop();if(!s){toast('沒有可以復原的步驟');return}Object.assign(state.custom,JSON.parse(s));edRefresh();applyZoom()}
-function edRefresh(){const c=state.custom,ok=(x,y)=>x<c.W&&y<c.H&&WALKABLE.has(c.g[y][x])&&!isStair(c.g[y][x]);
+function edSnap(){const c=state.custom,b=c.bg;edUndo.push(JSON.stringify({W:c.W,H:c.H,g:c.g,feats:c.feats,arrive:c.arrive,rooms:c.rooms,bgg:b?{x:b.x,y:b.y,w:b.w,h:b.h,rot:b.rot||0}:null}));if(edUndo.length>40)edUndo.shift()}
+function edUndoDo(){const s=edUndo.pop();if(!s){toast('沒有可以復原的步驟');return}const o=JSON.parse(s),b=state.custom.bg;if(o.bgg&&b)Object.assign(b,o.bgg);delete o.bgg;Object.assign(state.custom,o);edTrace=null;edRoomSel=-1;edRefresh();applyZoom()}
+function edRefresh(){const c=state.custom,ok=(x,y)=>x<c.W&&y<c.H&&WALKABLE.has(c.g[y][x])&&!noStand(c.g[y][x]);
   for(const k in c.feats){const [x,y]=k.split(',').map(Number);if(!ok(x,y))delete c.feats[k]}
-  if(c.arrive&&(c.arrive[0]>=c.W||c.arrive[1]>=c.H||!'GR'.includes(c.g[c.arrive[1]][c.arrive[0]])))c.arrive=null;
+  if(c.arrive&&(c.arrive[0]>=c.W||c.arrive[1]>=c.H||!WALKABLE.has(c.g[c.arrive[1]][c.arrive[0]])))c.arrive=null;
   const g=c.g.map(r=>r.split(''));c.rooms=c.rooms.filter(r=>r.x+r.w<=c.W&&r.y+r.h<=c.H&&roomValid(g,r));
   rebuildCustom();drawBase();drawZones()}
 function edApply(r,code){const c=state.custom,g=c.g.map(s=>s.split(''));
@@ -632,7 +658,7 @@ function edResize(wm,hm){const c=state.custom,W=Math.round(Math.min(60,Math.max(
 function editChecks(){const m=MAPBY.custom,W=m.W,H=m.H,g=m.g0,N=W*H,out={block:[],warn:[],info:[]};
   const fAll=state.custom.g.join('').split('F').length-1;
   const need=FUNC_ORDER.reduce((s,f)=>s+(FUNCS[f].where!=='out'&&FUNCS[f].ping||0),0);
-  if(!m.arrive){out.block.push('還沒有患者抵達點：選「抵達點」，點在室外空地或道路上')}
+  if(!m.arrive){out.block.push('還沒有患者抵達點：選「抵達點」，點在室外空地或道路上；樓上的場地可以點在樓梯口或電梯口')}
   else{const walk=i=>WALKABLE.has(g[(i/W)|0][i%W]),wide=new Uint8Array(N);
     for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const i=y*W+x;if(walk(i)&&walk(i+1)&&walk(i+W)&&walk(i+W+1))wide[i]=wide[i+1]=wide[i+W]=wide[i+W+1]=1}
     const bfs=can=>{const o=new Uint8Array(N),s=m.arrive[1]*W+m.arrive[0];if(!can(s))return o;const q=[s];o[s]=1;
@@ -642,20 +668,22 @@ function editChecks(){const m=MAPBY.custom,W=m.W,H=m.H,g=m.g0,N=W*H,out={block:[
     // 室外連得到抵達點、放得下 w × h 的空地
     const ps=new Int32Array((W+1)*(H+1));for(let y=0;y<H;y++)for(let x=0;x<W;x++)ps[(y+1)*(W+1)+x+1]=('GR'.includes(g[y][x])&&R[y*W+x]?1:0)+ps[y*(W+1)+x+1]+ps[(y+1)*(W+1)+x]-ps[y*(W+1)+x];
     const hasRect=(w,h)=>{for(let y=0;y+h<=H;y++)for(let x=0;x+w<=W;x++)if(ps[(y+h)*(W+1)+x+w]-ps[y*(W+1)+x+w]-ps[(y+h)*(W+1)+x]+ps[y*(W+1)+x]===w*h)return true;return false};
-    if(!hasRect(14,6)&&!hasRect(6,14))out.block.push('抵達點附近沒有 7 × 3 m 的室外空地，救護車停不下');
+    if(arriveIndoor(m))out.info.push('抵達點在室內：救護車停在樓下（不在圖上），患者經樓梯或電梯到抵達點，需要轉出的患者也從這裡送走');
+    else if(!hasRect(14,6)&&!hasRect(6,14))out.block.push('抵達點附近沒有 7 × 3 m 的室外空地，救護車停不下');
     if(!fR&&!hasRect(TENT_MIN+2,TENT_MIN+2))out.block.push('抵達點走不到室內，也沒有空地可以搭帳篷');
     if(fAll>fR)out.warn.push(`有 ${ping(fAll-fR)} 坪室內走不到，是不是少畫了門？`);
     if(fR&&!fS)out.warn.push('擔架進不了室內：門和走道至少要 2 格（1 m）寬');
-    if(!exitCells().length)out.info.push('沒有畫樓梯或坡道：出院、離站的患者會從抵達點離開')}
+    if(!wide[m.arrive[1]*W+m.arrive[0]])out.warn.push('抵達點周圍不到 1 m 寬，擔架推不出來，床位會排不下：把抵達點移到比較寬的地方');
+    if(!exitCells().length)out.info.push('沒有畫樓梯、坡道或電梯：出院、離站的患者會從抵達點離開')}
   out.info.unshift(fAll?`室內地板約 ${ping(fAll)} 坪；各功能區建議合計約 ${need} 坪，不夠可以在空地搭帳篷`:'沒有室內空間：佈置時先在空地搭帳篷，再把功能區擺進帳篷');
   if(!Object.values(m.feats).includes('outlet'))out.info.push('沒有插座：要擺發電機，從發電機拉延長線供電');
   return out}
-function editEnter(){if(mode==='sim')stopSim();state.custom.editing=true;edUndo=[];edMeasure=null;selected=null;selTent=null;selTape=null;infoFunc=null;tentMode=false;tapeMode=false;itemMode=null;cordMode=false;cordCur=null;
+function editEnter(){if(mode==='sim')stopSim();state.custom.editing=true;edUndo=[];edRoomSel=-1;edMeasure=null;selected=null;selTent=null;selTape=null;infoFunc=null;tentMode=false;tapeMode=false;walkMode=false;selWalk=null;itemMode=null;cordMode=false;cordCur=null;
   rebuildCustom();drawBase();drawZones();if(zones().length||tents().length)toast('改完後，壓到牆或超出場地的區塊、帳篷會被拿掉')}
 function editFinish(){const ch=editChecks();if(ch.block.length){toast(ch.block[0]);renderInfo();return}
   state.custom.editing=false;edMeasure=null;rebuildCustom();const m=map(),n0=zones().length+tents().length;
   state.tents[LK('custom')]=tents().filter(t=>tentOK(t,t));refreshGrid(m);
-  state.layouts[LK('custom')]=zones().filter(z=>canPlace(z,z.funcs,z.id));state.tapes[LK('custom')]=tapes().filter(tapeOK);
+  state.layouts[LK('custom')]=zones().filter(z=>canPlace(z,z.funcs,z.id));state.tapes[LK('custom')]=tapes().filter(tapeOK);state.walks[LK('custom')]=walks().filter(walkOK);
   const lost=n0-zones().length-tents().length;
   // 另一關（一般／BORP）的配置也一起檢查
   {const b=state.borp;state.borp=!b;const k=LK('custom');state.tents[k]=tentsOf(k).filter(t=>tentOK(t,t));refreshGrid(m);state.layouts[k]=(state.layouts[k]||[]).filter(z=>canPlace(z,z.funcs,z.id));state.tapes[k]=(state.tapes[k]||[]).filter(tapeOK);state.borp=b;refreshGrid(m)}
@@ -665,54 +693,186 @@ function edDown(ev){const c=edCell(ev);if(!c)return;const st=state.custom,{cx,cy
   if(edTool==='pan'){drag={kind:'pan',sx:ev.clientX,sy:ev.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop,moved:false};return}
   if(edTool==='bgmove'){if(st.bg)drag={kind:'edbg',fx:c.fx,fy:c.fy,x:st.bg.x,y:st.bg.y};return}
   if(edTool==='measure'){if(st.bg)drag={kind:'edmeas',x1:c.fx,y1:c.fy};return}
-  if(edTool==='outlet'||edTool==='sink'){const v=st.g[cy][cx],key=cx+','+cy;if(!WALKABLE.has(v)||isStair(v)){toast('要點在地板或空地上');return}
+  if(edTool==='crop'){if(st.bg)drag={kind:'edcrop',ax:c.fx,ay:c.fy,r:null};return}
+  if(edTool==='outlet'||edTool==='sink'){const v=st.g[cy][cx],key=cx+','+cy;if(!WALKABLE.has(v)||noStand(v)){toast('要點在地板或空地上');return}
     edSnap();if(st.feats[key]===edTool)delete st.feats[key];else st.feats[key]=edTool;edRefresh();return}
-  if(edTool==='arrive'){if(!'GR'.includes(st.g[cy][cx])){toast('抵達點要在室外空地或道路上');return}edSnap();st.arrive=[cx,cy];edRefresh();return}
+  if(edTool==='roomtag'){const i=roomAt(cx,cy);if(i>=0){edRoomSel=i;drawEdLayer();renderInfo();return}edRoomSel=-1;drawEdLayer()}
+  if(edTool==='arrive'){const v=st.g[cy][cx];if(!WALKABLE.has(v)){toast('抵達點要點在走得到的地方：空地、道路、室內地板、門、樓梯、坡道或電梯');return}edSnap();st.arrive=[cx,cy];edRefresh();
+    if(!'GR'.includes(v))toast('抵達點在室內：當作救護車停在樓下，患者經樓梯或電梯上來');return}
   drag={kind:'edrect',ax:cx,ay:cy,r:{x:cx,y:cy,w:1,h:1}};edGhost(drag.r)}
 function edGhost(r){showGhost(r,edTool!=='room'||(r.w>=4&&r.h>=4));
-  const t=edTool==='room'?`${meters(Math.max(0,r.w-2))} × ${meters(Math.max(0,r.h-2))} m`:`${meters(r.w)} × ${meters(r.h)} m`;
+  const t=edTool==='room'?`${meters(Math.max(0,r.w-2))} × ${meters(Math.max(0,r.h-2))} m`:edTool==='roomtag'?`${meters(r.w)} × ${meters(r.h)} m・${ping(r.w*r.h)} 坪`:`${meters(r.w)} × ${meters(r.h)} m`;
   el('text',{x:r.x+r.w/2,y:r.y+r.h/2+.5,class:'ghost-size'},ghostLayer).textContent=t}
 function edMove(ev){const c=edCell(ev);if(!c)return;const bg=state.custom.bg;
   if(drag.kind==='edrect'){const {ax,ay}=drag,line=edTool==='W'||edTool==='D',dx=Math.abs(c.cx-ax),dy=Math.abs(c.cy-ay);
     const r=line?(dx>=dy?{x:Math.min(ax,c.cx),y:ay,w:dx+1,h:1}:{x:ax,y:Math.min(ay,c.cy),w:1,h:dy+1}):{x:Math.min(ax,c.cx),y:Math.min(ay,c.cy),w:dx+1,h:dy+1};
     drag.r=r;edGhost(r);return}
-  if(drag.kind==='edbg'&&bg){bg.x=drag.x+c.fx-drag.fx;bg.y=drag.y+c.fy-drag.fy;if(bgEl){bgEl.setAttribute('x',bg.x);bgEl.setAttribute('y',bg.y)}return}
-  if(drag.kind==='edmeas'){edMeasure={x1:drag.x1,y1:drag.y1,x2:c.fx,y2:c.fy};drawEdLayer()}}
+  if(drag.kind==='edbg'&&bg){bg.x=drag.x+c.fx-drag.fx;bg.y=drag.y+c.fy-drag.fy;if(bgEl){bgEl.setAttribute('x',bg.x);bgEl.setAttribute('y',bg.y);bgEl.setAttribute('transform',bgTf(bg))}return}
+  if(drag.kind==='edmeas'){edMeasure={x1:drag.x1,y1:drag.y1,x2:c.fx,y2:c.fy};drawEdLayer();return}
+  if(drag.kind==='edcrop'){const r={x:Math.min(drag.ax,c.fx),y:Math.min(drag.ay,c.fy),w:Math.abs(c.fx-drag.ax),h:Math.abs(c.fy-drag.ay)};drag.r=r;
+    ghostLayer.innerHTML='';el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:'none',stroke:'#c9d65b','stroke-width':.2,'stroke-dasharray':'.6 .3'},ghostLayer);
+    el('text',{x:r.x+r.w/2,y:r.y+r.h/2+.5,class:'ghost-size'},ghostLayer).textContent=`${(r.w*CELL_M).toFixed(1)} × ${(r.h*CELL_M).toFixed(1)} m`}}
 function edUp(ev,d){
+  if(d.kind==='edrect'&&edTool==='roomtag'){roomTagAdd(d.r);return}
   if(d.kind==='edrect'){const r=d.r;if(edTool==='room'&&(r.w<4||r.h<4)){toast('房間太小，至少拉 4 × 4 格');return}edSnap();edApply(r,edTool);edRefresh();return}
-  if(d.kind==='edbg'){save();return}
+  if(d.kind==='edbg'){bgChanged();return}
+  if(d.kind==='edcrop'){ghostLayer.innerHTML='';if(d.r&&d.r.w>=2&&d.r.h>=2)cropBg(d.r);return}
   if(d.kind==='edmeas'){if(!edMeasure||Math.hypot(edMeasure.x2-edMeasure.x1,edMeasure.y2-edMeasure.y1)<1){edMeasure=null;drawEdLayer();return}renderInfo();setTimeout(()=>{const i=$('#edMeasM');if(i)i.focus()},0)}}
-function drawEdLayer(){if(!edLayer)return;edLayer.innerHTML='';if(!edMeasure||!isEditing())return;const {x1,y1,x2,y2}=edMeasure;
+function drawEdLayer(){if(!edLayer)return;edLayer.innerHTML='';if(!isEditing())return;if(edTrace&&edTrace.res)drawTracePrev(edTrace.res);
+  {const r=state.custom.rooms[edRoomSel];if(r)el('rect',{x:r.x+.05,y:r.y+.05,width:r.w-.1,height:r.h-.1,fill:'#f0a030','fill-opacity':.12,stroke:'#f0a030','stroke-width':.2},edLayer)}
+  if(!edMeasure)return;const {x1,y1,x2,y2}=edMeasure;
   el('line',{x1,y1,x2,y2,stroke:'#c9d65b','stroke-width':.22,'stroke-linecap':'round'},edLayer);
   [[x1,y1],[x2,y2]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:.35,fill:'#c9d65b'},edLayer));
   el('text',{x:(x1+x2)/2,y:(y1+y2)/2-.6,class:'ghost-size'},edLayer).textContent=`目前 ${(Math.hypot(x2-x1,y2-y1)*CELL_M).toFixed(1)} m`}
-function renderEdTools(){const c=state.custom;if(!c.bg&&(edTool==='bgmove'||edTool==='measure'))edTool='room';
-  $('#edTools').innerHTML=ED_TOOLS.filter(t=>!t[4]||c.bg).map(([k,n,,col])=>`<button class="tbtn${edTool===k?' on':''}" type="button" data-tool="${k}"><span class="sw" style="background:${col}"></span>${n}</button>`).join('')
+// ===== 底圖：旋轉、裁切、配合場地大小、自動描圖 =====
+let edTrace=null, edBgPrev=null;
+const bgTf=bg=>bg.rot?`rotate(${bg.rot} ${bg.x+bg.w/2} ${bg.y+bg.h/2})`:'';
+function bgCorners(bg){const cx=bg.x+bg.w/2,cy=bg.y+bg.h/2,a=(bg.rot||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+  return [[bg.x,bg.y],[bg.x+bg.w,bg.y],[bg.x+bg.w,bg.y+bg.h],[bg.x,bg.y+bg.h]].map(([x,y])=>[cx+(x-cx)*co-(y-cy)*si,cy+(x-cx)*si+(y-cy)*co])}
+function bgBox(bg){const p=bgCorners(bg),xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return {x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}}
+// 底圖改了位置、大小、角度：存檔，描圖預覽重算
+function bgChanged(){save();if(edTrace){edTrace.res=null;renderInfo();traceRun()}}
+let bgPixCache={src:null,p:null};
+function bgPixels(bg){if(bgPixCache.src===bg.src)return bgPixCache.p;
+  const p=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);
+    res({im,w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data})};im.onerror=rej;im.src=bg.src});
+  bgPixCache={src:bg.src,p};return p}
+// 裁切：框內的圖（連同旋轉）重新存成一張正的圖
+async function cropBg(r){const c=state.custom,bg=c.bg,b=bgBox(bg);
+  const x0=Math.max(r.x,b.x0),y0=Math.max(r.y,b.y0),x1=Math.min(r.x+r.w,b.x1),y1=Math.min(r.y+r.h,b.y1);
+  if(x1-x0<2||y1-y0<2){toast('框要畫在底圖上');return}
+  const P=await bgPixels(bg);let k=P.w/bg.w;const mx=Math.max(x1-x0,y1-y0)*k;if(mx>2400)k*=2400/mx;
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round((x1-x0)*k));cv.height=Math.max(1,Math.round((y1-y0)*k));
+  const g=cv.getContext('2d'),cx=bg.x+bg.w/2,cy=bg.y+bg.h/2;g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  g.scale(cv.width/(x1-x0),cv.height/(y1-y0));g.translate(-x0,-y0);g.translate(cx,cy);g.rotate((bg.rot||0)*Math.PI/180);g.translate(-cx,-cy);g.drawImage(P.im,bg.x,bg.y,bg.w,bg.h);
+  edBgPrev={...bg};c.bg={src:cv.toDataURL('image/jpeg',.92),x:x0,y:y0,w:x1-x0,h:y1-y0,op:bg.op,rot:0};
+  edTool='bgmove';drawBase();drawZones();bgChanged();toast(save()?'已裁切，框外的圖拿掉了':'圖片太大存不下，重新整理後會消失')}
+// 場地改成剛好裝得下底圖（四周留 1 m），已經畫好的東西跟著底圖一起移
+function fitBg(){const c=state.custom,b=bgBox(c.bg),M=2,dx=M-Math.floor(b.x0),dy=M-Math.floor(b.y0),W=Math.ceil(b.x1)+dx+M,H=Math.ceil(b.y1)+dy+M;
+  if(W>120||H>100){toast(`底圖約 ${meters(b.x1-b.x0)} × ${meters(b.y1-b.y0)} m，超過場地上限 60 × 50 m；先量比例尺或裁切`);return}
+  const W2=Math.max(20,W),H2=Math.max(20,H);edSnap();
+  c.g=Array.from({length:H2},(_,y)=>Array.from({length:W2},(_,x)=>{const ox=x-dx,oy=y-dy;return (c.g[oy]&&c.g[oy][ox])||'G'}).join(''));
+  const f={};for(const k in c.feats){const [x,y]=k.split(',').map(Number);f[(x+dx)+','+(y+dy)]=c.feats[k]}c.feats=f;
+  if(c.arrive)c.arrive=[c.arrive[0]+dx,c.arrive[1]+dy];c.rooms.forEach(r=>{r.x+=dx;r.y+=dy});
+  c.bg.x+=dx;c.bg.y+=dy;c.W=W2;c.H=H2;edRefresh();applyZoom();bgChanged();toast(`場地改成 ${meters(W2)} × ${meters(H2)} m`)}
+async function traceRun(){const c=state.custom,bg=c.bg,T=edTrace;if(!bg||!T)return;const P=await bgPixels(bg);if(edTrace!==T)return;
+  await new Promise(r=>setTimeout(r,20));if(edTrace!==T)return;
+  T.res=traceCompute(P,bg,c.W,c.H,T);drawEdLayer();renderInfo()}
+// 逃生平面圖 → 每格是牆（W）、室內（F）還是空地（G）
+// ① 比周圍深、不鮮豔的像素才算線條（彩色箭頭、圖示、色塊不算）② 太小的一團（字、圖示）丟掉
+// ③ 線條落在哪一格，那格就是牆 ④ 從外面灌水，1.5 m 以下的門縫當作關著；灌不到的就是室內
+function traceCompute(P,bg,W,H,o){const {w,h,d}=P,N=w*h,L=new Float32Array(N),ink=new Uint8Array(N);
+  for(let i=0;i<N;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2];L[i]=.299*r+.587*g+.114*b}
+  const S=new Float64Array((w+1)*(h+1)),w1=w+1;
+  for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=L[y*w+x];S[(y+1)*w1+x+1]=S[y*w1+x+1]+row}}
+  const R=Math.max(6,Math.round(Math.max(w,h)/50)),f=.5-o.sens*.05;
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),i=y*w+x;
+    if(L[i]>=190)continue;const r=d[4*i],g=d[4*i+1],b=d[4*i+2];if(Math.max(r,g,b)-Math.min(r,g,b)>70)continue;
+    const mean=(S[y1*w1+x1]-S[y0*w1+x1]-S[y1*w1+x0]+S[y0*w1+x0])/((y1-y0)*(x1-x0));if(L[i]<mean*(1-f))ink[i]=1}}
+  // 一團一團找，最長邊不到 minLen 公尺的丟掉
+  const minPx=o.minLen/(bg.w*CELL_M/w),seen=new Uint8Array(N),st=new Int32Array(N);
+  for(let i=0;i<N;i++){if(!ink[i]||seen[i])continue;let n=0,a=0;st[n++]=i;seen[i]=1;let xa=w,xb=0,ya=h,yb=0;
+    while(a<n){const j=st[a++],x=j%w,y=(j/w)|0;if(x<xa)xa=x;if(x>xb)xb=x;if(y<ya)ya=y;if(y>yb)yb=y;
+      for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=w||Y>=h)continue;const k=Y*w+X;if(ink[k]&&!seen[k]){seen[k]=1;st[n++]=k}}}
+    if(Math.max(xb-xa,yb-ya)+1<minPx)for(let q=0;q<n;q++)ink[st[q]]=0}
+  // 線條像素 → 格子
+  const M=W*H,cnt=new Float32Array(M),inImg=new Uint8Array(M),sx=bg.w/w,sy=bg.h/h,cx=bg.x+bg.w/2,cy=bg.y+bg.h/2,an=(bg.rot||0)*Math.PI/180,co=Math.cos(an),si=Math.sin(an);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!ink[y*w+x])continue;const X=bg.x+(x+.5)*sx-cx,Y=bg.y+(y+.5)*sy-cy,gx=Math.floor(cx+X*co-Y*si),gy=Math.floor(cy+X*si+Y*co);
+    if(gx>=0&&gy>=0&&gx<W&&gy<H)cnt[gy*W+gx]++}
+  const ppc=w/bg.w,thr=Math.max(1,ppc*.4),wall=new Uint8Array(M),toImg=(X,Y)=>{const u=X-cx,v=Y-cy;return [((cx+u*co+v*si)-bg.x)/sx,((cy-u*si+v*co)-bg.y)/sy]};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,[u,v]=toImg(x+.5,y+.5);if(u<0||v<0||u>=w||v>=h)continue;inImg[i]=1;
+    if(cnt[i]>=thr)wall[i]=1;else if(ppc<1.5){for(let a=.2;a<1&&!wall[i];a+=.3)for(let b=.2;b<1;b+=.3){const [p,q]=toImg(x+a,y+b);if(p>=0&&q>=0&&p<w&&q<h&&ink[(q|0)*w+(p|0)]){wall[i]=1;break}}}}
+  // 牆變細：線剛好壓在格線上會變成 2 格厚，拿掉線條比較少的那格（只在不會讓牆斷掉時才拿）
+  for(const [st,sd] of [[W,1],[1,W]])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,j=i+st;
+    if(st===W?y>=H-1:x>=W-1)continue;if(!wall[i]||!wall[j])continue;
+    const bef=st===W?(y>0&&wall[i-W]):(x>0&&wall[i-1]),aft=st===W?(y+2<H&&wall[j+W]):(x+2<W&&wall[j+1]);if(bef||aft)continue;
+    const [k,o]=cnt[i]<cnt[j]?[i,j]:[j,i],lo=sd===1?x>0:y>0,hi=sd===1?x<W-1:y<H-1;
+    if((lo&&wall[k-sd]&&!wall[o-sd])||(hi&&wall[k+sd]&&!wall[o+sd]))continue;wall[k]=0}
+  // 離牆幾格
+  const rr=3,dist=new Uint8Array(M).fill(99),Q=new Int32Array(M);let qn=0,qa=0;
+  for(let i=0;i<M;i++)if(wall[i]){dist[i]=0;Q[qn++]=i}
+  while(qa<qn){const i=Q[qa++],x=i%W,y=(i/W)|0;if(dist[i]>rr)continue;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=W||Y>=H)continue;const k=Y*W+X;if(dist[k]>dist[i]+1){dist[k]=dist[i]+1;Q[qn++]=k}}}
+  // 外面：從圖外或場地邊緣灌，只走離牆夠遠的格子；再往牆邊長回 rr+1 格
+  const out=new Uint8Array(M);qn=0;qa=0;
+  const roomy=i=>!wall[i]&&(!inImg[i]||dist[i]>rr);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if((!inImg[i]||x===0||y===0||x===W-1||y===H-1)&&roomy(i)){out[i]=1;Q[qn++]=i}}
+  const nb4=(i,fn)=>{const x=i%W;if(x>0)fn(i-1);if(x<W-1)fn(i+1);if(i>=W)fn(i-W);if(i<M-W)fn(i+W)};
+  while(qa<qn){nb4(Q[qa++],k=>{if(!out[k]&&roomy(k)){out[k]=1;Q[qn++]=k}})}
+  let front=[];for(let i=0;i<M;i++)if(out[i])front.push(i);
+  for(let s=0;s<=rr;s++){const nx=[];front.forEach(i=>nb4(i,k=>{if(!out[k]&&!wall[k]){out[k]=1;nx.push(k)}}));front=nx}
+  // 結果：只改圖片範圍內的格子；很小塊的室內（雙線牆中間）併成牆
+  const cell=new Array(M).fill('');for(let i=0;i<M;i++)if(inImg[i])cell[i]=wall[i]?'W':out[i]?'G':'F';
+  const lab=new Int32Array(M).fill(-1),rooms=[];let nF=0,nW=0;
+  for(let i=0;i<M;i++){if(cell[i]!=='F'||lab[i]>=0)continue;const comp=[i];lab[i]=i;
+    for(let a=0;a<comp.length;a++)nb4(comp[a],k=>{if(cell[k]==='F'&&lab[k]<0){lab[k]=i;comp.push(k)}});
+    if(comp.length<8){comp.forEach(k=>cell[k]='W');continue}
+    let xa=W,xb=0,ya=H,yb=0;comp.forEach(k=>{const x=k%W,y=(k/W)|0;if(x<xa)xa=x;if(x>xb)xb=x;if(y<ya)ya=y;if(y>yb)yb=y});
+    const bw=xb-xa+1,bh=yb-ya+1;if(comp.length>=16&&bw>=2&&bh>=2&&comp.length>=bw*bh*.6)rooms.push({x:xa,y:ya,w:bw,h:bh})}
+  for(let i=0;i<M;i++){if(cell[i]==='F')nF++;else if(cell[i]==='W')nW++}
+  return {W,H,cell,rooms,nF,nW}}
+function drawTracePrev(res){if(res.W!==state.custom.W||res.H!==state.custom.H)return;const {W,H,cell}=res;
+  for(let y=0;y<H;y++)for(let x=0;x<W;){const v=cell[y*W+x];let e=x+1;while(e<W&&cell[y*W+e]===v)e++;
+    if(v==='W')el('rect',{x,y,width:e-x,height:1,fill:'#e5484d','fill-opacity':.8},edLayer);
+    else if(v==='F')el('rect',{x,y,width:e-x,height:1,fill:'#3b82f6','fill-opacity':.28},edLayer);
+    x=e}}
+function traceInfo(){const T=edTrace,r=T.res;
+  return `<div class="scenario"><b>自動描圖（預覽）</b>紅色＝牆、藍色＝室內，其他當空地。${r?`牆 ${r.nW} 格、室內約 ${ping(r.nF)} 坪、房間 ${r.rooms.length} 間。`:'計算中…'}
+    <label>靈敏度：${T.sens}（線太淡描不到就調高，雜點太多就調低）<input type="range" id="edTrSens" min="1" max="9" step="1" value="${T.sens}"></label>
+    <label>小於 ${T.minLen} m 的字和圖示不算牆<input type="range" id="edTrMin" min="0.5" max="6" step="0.5" value="${T.minLen}"></label>
+    <p class="desc">門要自己用「門」工具補上；室外空地、挑高、樓梯也請手動改。只想描一部分，先用「裁切底圖」把圖例、標題裁掉。</p>
+    <div class="row"><button class="tbtn go" type="button" id="edTrOK"${r?'':' disabled'}>套用</button><button class="tbtn" type="button" id="edTrNo">取消</button></div></div>`}
+function traceApply(){const c=state.custom,res=edTrace&&edTrace.res;if(!res)return;if(res.W!==c.W||res.H!==c.H){edTrace.res=null;traceRun();return}
+  edSnap();const g=c.g.map(s=>s.split(''));for(let y=0;y<c.H;y++)for(let x=0;x<c.W;x++){const v=res.cell[y*c.W+x];if(v)g[y][x]=v}c.g=g.map(a=>a.join(''));
+  c.rooms=c.rooms.filter(r=>!res.cell[r.y*c.W+r.x]);const used=new Set(c.rooms.map(q=>q.name));let n=1;
+  res.rooms.forEach(r=>{while(used.has('房間 '+n))n++;used.add('房間 '+n);c.rooms.push({...r,name:'房間 '+n})});
+  edTrace=null;edTool='D';edRefresh();renderEdTools();toast(`描好了：房間 ${res.rooms.length} 間。接著用「門」補上門（不滿意可以按復原）`)}
+function renderEdTools(){const c=state.custom;if(!c.bg&&(edTool==='bgmove'||edTool==='measure'||edTool==='crop'))edTool='room';
+  $('#edTools').innerHTML=ED_TOOLS.filter(t=>!t[4]).map(([k,n,,col])=>`<button class="tbtn${edTool===k?' on':''}" type="button" data-tool="${k}"><span class="sw" style="background:${col}"></span>${n}</button>`).join('')
     +`<button class="tbtn" type="button" data-tool="undo"${edUndo.length?'':' disabled'}>復原</button>`;
   $('#palHint').textContent=(ED_TOOLS.find(t=>t[0]===edTool)||[])[2]||'';svg.style.cursor=edTool==='pan'||edTool==='bgmove'?'grab':'crosshair'}
 function renderEditInfo(){const c=state.custom,ch=editChecks(),info=$('#info');$('#sideTitle').textContent='畫場地';
-  const li=(cls,t)=>`<li class="${cls}"><b>${t}</b></li>`,bg=c.bg;
-  info.innerHTML=`<p class="desc">選上方的工具在平面圖上畫，1 格 = 0.5 m。畫錯按「復原」或 Ctrl+Z。</p>
+  const li=(cls,t)=>`<li class="${cls}"><b>${t}</b></li>`;
+  info.innerHTML=`<p class="desc">選左側的工具在平面圖上畫，1 格 = 0.5 m。畫錯按「復原」或 Ctrl+Z。</p>
+    <div class="bgcard"><div class="sub">第一步：場地大小</div>
+      <div class="edform"><div class="row"><input type="number" id="edW" min="10" max="60" value="${meters(c.W)}" aria-label="寬"> × <input type="number" id="edH" min="10" max="50" value="${meters(c.H)}" aria-label="長"> m<button class="tbtn" type="button" id="edSize">套用</button></div></div>
+      <p class="desc">寬 10–60 m、長 10–50 m。從左上角往右、往下加大或縮小。有底圖的話，也可以在下面第五步讓場地自動配合底圖。</p></div>
+    ${roomCard()}
+    ${bgCard()}
     <div class="sub">檢查</div><ul class="alerts">${ch.block.map(t=>li('bad',t)).join('')}${ch.warn.map(t=>li('',t)).join('')}${!ch.block.length&&!ch.warn.length?li('ok','可以開始佈置了'):''}</ul>
     ${ch.info.map(t=>`<p class="desc">${t}</p>`).join('')}
     <div class="acts"><button class="tbtn go" type="button" id="edDone2"${ch.block.length?' disabled':''}>完成場地，開始佈置</button></div>
-    ${edMeasure?`<div class="scenario"><b>量比例尺</b>這條線在平面圖上是 ${(Math.hypot(edMeasure.x2-edMeasure.x1,edMeasure.y2-edMeasure.y1)*CELL_M).toFixed(1)} m，實際是幾公尺？
-      <div class="row"><input type="number" id="edMeasM" min="0.5" step="0.5" aria-label="實際長度（公尺）"> m<button class="tbtn" type="button" id="edMeasOK">套用比例</button><button class="tbtn" type="button" id="edMeasNo">取消</button></div></div>`:''}
     <div class="edform">
       <label>場地名稱<input type="text" id="edName" maxlength="20" value="${esc(c.name)}" placeholder="例如：○○國小操場"></label>
-      <label for="edW">場地大小（公尺，寬 10–60、長 10–50）</label><div class="row"><input type="number" id="edW" min="10" max="60" value="${meters(c.W)}" aria-label="寬"> × <input type="number" id="edH" min="10" max="50" value="${meters(c.H)}" aria-label="長"><button class="tbtn" type="button" id="edSize">套用</button></div>
       <label>情境說明<textarea id="edScn" rows="3" placeholder="例如：地震後在操場開設急救站">${esc(c.scenario)}</textarea></label>
       <label>場地條件（一行一項）<textarea id="edFacts" rows="3" placeholder="例如：東側道路只能單向通行">${esc(c.facts)}</textarea></label>
-      ${c.rooms.length?`<div class="sub">房間名稱</div>${c.rooms.map((r,i)=>`<input type="text" data-room="${i}" maxlength="12" value="${esc(r.name)}" aria-label="房間名稱">`).join('')}`:''}
-      <div class="sub">底圖</div>
-      ${bg?`<label>透明度<input type="range" id="edBgOp" min="0.1" max="1" step="0.05" value="${bg.op}"></label>
-        <label>大小<input type="range" id="edBgW" min="10" max="400" step="1" value="${Math.round(bg.w/c.W*100)}"></label>
-        <label class="chk"><input type="checkbox" id="edBgShow"${c.bgShow?' checked':''}> 佈置與模擬時也顯示底圖</label>
-        <p class="desc">用「量比例尺」沿著照片上已知長度的東西拖一條線（例如 1 間教室、1 個停車格），就能把照片縮放成實際大小；再用「移動底圖」對齊。</p>
-        <div class="acts"><button class="tbtn" type="button" id="edBgUp">換一張</button><button class="tbtn danger" type="button" id="edBgDel">移除底圖</button></div>`
-       :`<p class="desc">可以放現場照片、空拍圖或平面圖當底圖，照著描。圖只存在這台裝置的瀏覽器裡，不會上傳。</p><div class="acts"><button class="tbtn" type="button" id="edBgUp">選擇圖片</button></div>`}
+      ${c.rooms.length?`<div class="sub">房間名稱</div>${c.rooms.map((r,i)=>`<div class="row"><input type="text" data-room="${i}" maxlength="12" value="${esc(r.name)}" aria-label="房間名稱"><button class="tbtn" type="button" data-roomdel="${i}" title="移除這間房間的標示" aria-label="移除 ${esc(r.name)}">×</button></div>`).join('')}`:''}
     </div>
     <div class="acts"><button class="tbtn danger" type="button" id="edClear">${edClearArmed?'再按一次確認清空':'清空場地'}</button></div>`}
+function roomCard(){const c=state.custom,r=c.rooms[edRoomSel];
+  if(r)return `<div class="scenario"><b>房間</b><label>名稱<input type="text" id="edRoomName" maxlength="12" value="${esc(r.name)}"></label>
+    <dl class="kv"><dt>大小</dt><dd>${meters(r.w)} × ${meters(r.h)} m</dd><dt>面積</dt><dd>${ping(r.w*r.h)} 坪</dd></dl>
+    <div class="acts"><button class="tbtn danger" type="button" id="edRoomDel">移除房間</button><button class="tbtn" type="button" id="edRoomDone">完成</button></div>
+    <p class="desc">移除只是拿掉房間標示，牆不會改；要拆牆用「橡皮擦」。</p></div>`;
+  if(edTool==='roomtag')return `<div class="scenario"><b>標示房間</b>在平面圖上拖曳框出房間範圍，放開後在這裡命名；點一下已有的房間可以改名、看大小或移除。</div>`;
+  return ''}
+// 底圖的功能全部集中在這張卡片，照使用順序排
+function bgCard(){const c=state.custom,bg=c.bg;
+  if(!bg)return `<div class="bgcard"><div class="sub">第二步：底圖（可省略）</div><p class="desc">可以放逃生平面圖、現場照片或空拍圖當底圖，照著描或自動描圖。圖只存在這台裝置的瀏覽器裡，不會上傳。</p><div class="acts"><button class="tbtn" type="button" id="edBgUp">選擇圖片</button></div></div>`;
+  const tb=(k,n)=>`<button class="tbtn${edTool===k?' on':''}" type="button" data-tool="${k}">${n}</button>`,st=(i,t)=>`<div class="bgstep"><b>${i}</b>${t}</div>`;
+  return `<div class="bgcard"><div class="sub">第二步起：底圖</div>
+    ${st('②','裁切：框出要的範圍，避開標題、圖例')}<div class="acts">${tb('crop','裁切底圖')}${edBgPrev?'<button class="tbtn" type="button" id="edBgUncrop">復原裁切</button>':''}</div>
+    ${st('③','轉正')}<label>旋轉 <span id="edBgRotV">${bg.rot||0}</span>°<input type="range" id="edBgRot" min="-180" max="180" step="0.5" value="${bg.rot||0}"></label>
+      <div class="acts"><button class="tbtn" type="button" id="edBgR90">轉 90°</button></div>
+    ${st('④','量比例尺：沿著已知長度的東西拖一條線（例如 1 間教室、1 個停車格）')}<div class="acts">${tb('measure','量比例尺')}</div>
+    ${edMeasure?`<div class="scenario">這條線在平面圖上是 ${(Math.hypot(edMeasure.x2-edMeasure.x1,edMeasure.y2-edMeasure.y1)*CELL_M).toFixed(1)} m，實際是幾公尺？
+      <div class="row"><input type="number" id="edMeasM" min="0.5" step="0.5" aria-label="實際長度（公尺）"> m<button class="tbtn" type="button" id="edMeasOK">套用比例</button><button class="tbtn" type="button" id="edMeasNo">取消</button></div></div>`:''}
+    ${st('⑤','擺好位置：拖曳移動，或讓場地配合底圖大小')}<div class="acts">${tb('bgmove','移動底圖')}<button class="tbtn" type="button" id="edBgFit">場地大小配合底圖</button></div>
+      <label>大小<input type="range" id="edBgW" min="10" max="400" step="1" value="${Math.round(bg.w/c.W*100)}"></label>
+    ${st('⑥','自動描圖：照著線條畫出牆和房間，門再自己補')}<div class="acts"><button class="tbtn go" type="button" id="edTrace"${edTrace?' disabled':''}>自動描圖</button></div>
+    ${edTrace?traceInfo():''}
+    <div class="bgstep"><b>　</b>顯示</div><label>透明度<input type="range" id="edBgOp" min="0.1" max="1" step="0.05" value="${bg.op}"></label>
+      <label class="chk"><input type="checkbox" id="edBgShow"${c.bgShow?' checked':''}> 佈置與模擬時也顯示底圖</label>
+    <div class="acts"><button class="tbtn" type="button" id="edBgUp">換一張</button><button class="tbtn danger" type="button" id="edBgDel">移除底圖</button></div></div>`}
 
 function save(){try{localStorage.setItem('mrs-layout-v2',JSON.stringify(state));return true}catch(e){return false}}
 function load(){try{const s=JSON.parse(localStorage.getItem('mrs-layout-v2')||'null');if(s&&s.layouts)state=Object.assign(state,s)}catch(e){}}
@@ -801,7 +961,7 @@ function zoneLabel(z){
 }
 
 // ===== 繪製 =====
-let bgEl=null, edLayer, tentLayer, baseLayer, tapeLayer, zoneLayer, ghostLayer, heatLayer, fpLayer, agentLayer, alertLayer;
+let bgEl=null, edLayer, tentLayer, walkLayer, baseLayer, tapeLayer, zoneLayer, ghostLayer, heatLayer, fpLayer, agentLayer, alertLayer;
 const meters=n=>+(n*CELL_M).toFixed(1);
 // 建築外側的尺寸線：標室內淨長寬，畫在區塊上層，擺滿了也看得到
 function drawDim(m){const d=m.dim,g=el('g',{class:'dim'},svg),line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2},g),r=d.x+d.w,b=d.y+d.h,t=.45;
@@ -809,6 +969,14 @@ function drawDim(m){const d=m.dim,g=el('g',{class:'dim'},svg),line=(x1,y1,x2,y2)
   const [g0,g1]=d.gap||[b,b];line(d.side,d.y,d.side,g0);if(d.gap)line(d.side,g1,d.side,b);line(d.side-t,d.y,d.side+t,d.y);line(d.side-t,b,d.side+t,b);
   const label=(x,y,t,rot)=>{const w=t.length*.72+.5,o=rot?{transform:`rotate(-90 ${x} ${y})`}:{};el('rect',{x:x-w/2,y:y-.75,width:w,height:1.5,rx:.25,...o},g);el('text',{x,y:y+.4,...o},g).textContent=t};
   label(d.x+d.w/2,d.top,meters(d.w)+' m');label(d.side,d.sideT??d.y+d.h/2,meters(d.h)+' m',true)}
+// 電梯：從左上角那格往右、往下找出整塊，畫成平面圖的電梯符號
+function drawElevator(m,x,y){let w=1,h=1;while(x+w<m.W&&m.g[y][x+w]==='E')w++;while(y+h<m.H&&m.g[y+h][x]==='E')h++;
+  const g=el('g',{stroke:'var(--m-wall)','stroke-width':.1,fill:'none'},baseLayer),i=.12;
+  el('rect',{x:x+i,y:y+i,width:w-2*i,height:h-2*i},g);
+  if(w>=2&&h>=2){el('path',{d:`M${x+i} ${y+i}L${x+w-i} ${y+h-i}M${x+w-i} ${y+i}L${x+i} ${y+h-i}`,'stroke-opacity':.35},g);
+    const cx=x+w/2,cy=y+h/2,s=Math.min(w,h)*.16;
+    el('path',{d:`M${cx-s} ${cy-.1}L${cx} ${cy-.1-s*1.3}L${cx+s} ${cy-.1}ZM${cx-s} ${cy+.1}L${cx} ${cy+.1+s*1.3}L${cx+s} ${cy+.1}Z`,fill:'var(--m-wall)',stroke:'none'},g)}
+  else el('path',{d:`M${x+.3} ${y+.45}l.2 -.25l.2 .25zM${x+.3} ${y+.55}l.2 .25l.2 -.25z`,fill:'var(--m-wall)',stroke:'none'},g)}
 function drawBase(){renderRad();
   const m=map(); svg.innerHTML='';
   const pd=m.pad||0;svg.setAttribute('viewBox',`${m.vx-pd} ${m.vy-pd} ${(m.vw??m.W-m.vx)+2*pd} ${(m.vh??m.H-m.vy)+2*pd}`);
@@ -818,7 +986,7 @@ function drawBase(){renderRad();
   const gp=el('pattern',{id:'gridp',width:1,height:1,patternUnits:'userSpaceOnUse'},defs);
   el('rect',{x:0,y:0,width:1,height:1,fill:'none',class:'gridline'},gp);
   baseLayer=el('g',{},svg);
-  const CLS={F:'c-floor',D:'c-floor',S:'c-floor',M:'c-floor',B:'c-floor',G:'c-ground',R:'c-road',W:'c-wall',P:'c-pillar',T:'c-toilet',X:'c-xray',N:'c-tent',O:'c-obst'};
+  const CLS={F:'c-floor',D:'c-floor',S:'c-floor',M:'c-floor',B:'c-floor',E:'c-elev',G:'c-ground',R:'c-road',W:'c-wall',P:'c-pillar',T:'c-toilet',X:'c-xray',N:'c-tent',O:'c-obst'};
   const op=el('pattern',{id:'obstp',width:1,height:1,patternUnits:'userSpaceOnUse'},defs);el('path',{d:'M.2 .2L.8 .8M.8 .2L.2 .8',stroke:'var(--m-obstx)','stroke-width':.09},op);
   // 同一列相鄰同色的格子併成一塊畫，元素數量才不會隨格子變細而暴增
   for(let y=Math.max(0,m.vy);y<m.H;y++)for(let x=Math.max(0,m.vx);x<m.W;){const c=m.g[y][x];let e=x+1;while(e<m.W&&m.g[y][e]===c)e++;
@@ -830,13 +998,14 @@ function drawBase(){renderRad();
   // 道路虛線
   for(let y=0;y<m.H;y+=2)for(let x=1;x<m.W;x+=2)if(m.g[y][x]==='R'&&m.g[y][x-1]==='R'){el('line',{x1:x,y1:y+.2,x2:x,y2:y+1.1,stroke:'var(--m-dash)','stroke-width':.12},baseLayer)}
   if(m.custom){el('rect',{x:0,y:0,width:m.W,height:m.H,fill:'none',stroke:'var(--chalk-dim)','stroke-width':.12,'stroke-dasharray':'.6 .4'},baseLayer);
-    const c=state.custom,bg=c.bg;bgEl=bg&&(c.editing||c.bgShow)?el('image',{href:bg.src,x:bg.x,y:bg.y,width:bg.w,height:bg.h,opacity:bg.op,preserveAspectRatio:'none','pointer-events':'none'},baseLayer):null}
+    const c=state.custom,bg=c.bg;bgEl=bg&&(c.editing||c.bgShow)?el('image',{href:bg.src,x:bg.x,y:bg.y,width:bg.w,height:bg.h,opacity:bg.op,transform:bgTf(bg),preserveAspectRatio:'none','pointer-events':'none'},baseLayer):null}
   // 門、出入口
   for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++){
     const c=m.g[y][x];
     if(c==='D'){el('rect',{x:x+.1,y:y+.1,width:.8,height:.8,fill:'none',stroke:'var(--m-door)','stroke-width':.08,'stroke-dasharray':'.15 .1'},baseLayer)}
     if(c==='S'){for(let i=0;i<2;i++)el('line',{x1:x+.25+i*.5,y1:y+.1,x2:x+.25+i*.5,y2:y+.9,stroke:'var(--hl)','stroke-width':.1},baseLayer)}
     if(c==='M'){el('path',{d:`M${x+.15} ${y+.85} L${x+.85} ${y+.15}`,stroke:'var(--ok)','stroke-width':.12,fill:'none'},baseLayer)}
+    if(c==='E'&&!(x>0&&m.g[y][x-1]==='E')&&!(y>0&&m.g[y-1][x]==='E'))drawElevator(m,x,y)
     if(c==='B'){for(let i=0;i<2;i++)el('line',{x1:x+.25+i*.5,y1:y+.15,x2:x+.25+i*.5,y2:y+.85,stroke:'var(--hl)','stroke-width':.1},baseLayer)}
   }
   // 廁所、固定設備標籤
@@ -852,15 +1021,18 @@ function drawBase(){renderRad();
     if(m.feats[k]==='outlet'){el('circle',{cx:.5,cy:.5,r:.26,fill:'none',stroke:'var(--hl)','stroke-width':.07},g);el('line',{x1:.4,y1:.38,x2:.4,y2:.6,stroke:'var(--hl)','stroke-width':.07},g);el('line',{x1:.6,y1:.38,x2:.6,y2:.6,stroke:'var(--hl)','stroke-width':.07},g)}
   }
   // 房間名稱（畫在房間頂端，避免被區塊蓋住）
+  // 房間字縮小（焜哥 2026-12-09：字太大畫面很亂；內建地圖、自訂場地一起）：名稱 1.0、尺寸 0.75（原本 1.6、1.1）
+  const RK={fs:1,nt:.75,y1:1.2,y2:2.1,y3:3,y4:3.9,y5:3};
   m.rooms.forEach(r=>{if(r.small)return;
     if(r.big){el('text',{x:r.x+r.w/2,y:r.y+r.h-.6,class:'roomlbl'},baseLayer).textContent=r.name;return}
-    const fs=Math.min(1.5,(r.w-.7)/r.name.length*1.05);
-    el('text',{x:r.x+r.w/2,y:r.y+1.6,class:'roomlbl','font-size':fs+'px'},baseLayer).textContent=r.name;
+    const fs=Math.min(RK.fs,(r.w-.7)/r.name.length*1.05);
+    // 樣式表的 .roomlbl 會蓋掉 font-size 屬性，所以用 style 指定
+    el('text',{x:r.x+r.w/2,y:r.y+RK.y1,class:'roomlbl',style:`font-size:${fs}px`},baseLayer).textContent=r.name;
     // 窄的房間尺寸、坪數分兩行；字數放不下就縮小
-    const cx=r.lx??r.x+r.w/2,two=r.w<12,note=(t,y,col)=>{const e=el('text',{x:cx,y,class:'roomnote',style:`font-size:${Math.min(1.1,(r.w-.5)/(t.length*.62))}px${col?';fill:'+col:''}`},baseLayer);e.textContent=t};
+    const cx=r.lx??r.x+r.w/2,two=r.w<12,note=(t,y,col)=>{const e=el('text',{x:cx,y,class:'roomnote',style:`font-size:${Math.min(RK.nt,(r.w-.5)/(t.length*.62))}px${col?';fill:'+col:''}`},baseLayer);e.textContent=t};
     const size=`${meters(r.w)} × ${meters(r.h)} m`,area=`${ping(r.w*r.h)} 坪`,dimC='var(--chalk-dim)';
-    if(two){note(size,r.y+2.8,dimC);note(area,r.y+4,dimC)}else note(`${size}・${area}`,r.y+2.8,dimC);
-    if(r.note) note(r.note,r.y+(two?5.2:4));
+    if(two){note(size,r.y+RK.y2,dimC);note(area,r.y+RK.y3,dimC)}else note(`${size}・${area}`,r.y+RK.y2,dimC);
+    if(r.note) note(r.note,r.y+(two?RK.y4:RK.y5));
   });
   if(m.corridor) el('text',{x:m.corridor.x,y:m.corridor.y,class:'roomlbl'},baseLayer).textContent=m.corridor.t;
   m.outLabels.forEach(o=>el('text',{x:o.x,y:o.y,class:'outlbl'},baseLayer).textContent=o.t);
@@ -870,23 +1042,53 @@ function drawBase(){renderRad();
   });
   if(m.custom&&m.arrive){const [x,y]=m.arrive;el('circle',{cx:x+.5,cy:y+.5,r:.85,fill:'#ff6b5e',stroke:'#0b1d30','stroke-width':.14},baseLayer);
     el('text',{x:x+.5,y:y-.7,class:'arrlbl'},baseLayer).textContent='患者抵達'}
-  tentLayer=el('g',{},svg); tapeLayer=el('g',{},svg); zoneLayer=el('g',{},svg); heatLayer=el('g',{'pointer-events':'none'},svg); fpLayer=el('g',{'pointer-events':'none'},svg); agentLayer=el('g',{'pointer-events':'none'},svg); alertLayer=el('g',{'pointer-events':'none'},svg); drawDim(m); ghostLayer=el('g',{},svg); edLayer=el('g',{'pointer-events':'none'},svg); drawEdLayer();
+  tentLayer=el('g',{},svg); walkLayer=el('g',{},svg); tapeLayer=el('g',{},svg); zoneLayer=el('g',{},svg); heatLayer=el('g',{'pointer-events':'none'},svg); fpLayer=el('g',{'pointer-events':'none'},svg); agentLayer=el('g',{'pointer-events':'none'},svg); alertLayer=el('g',{'pointer-events':'none'},svg); drawDim(m); ghostLayer=el('g',{},svg); edLayer=el('g',{'pointer-events':'none'},svg); drawEdLayer();
   applyZoom();
 }
+// 走道（焜哥 2026-12-09）：白色；好幾段重疊、相連時合併成一塊，只畫外圍邊框
+function drawWalks(){walkLayer.innerHTML='';const ws=walks();if(!ws.length)return;const m=map(),W=m.W,H=m.H,on=new Uint8Array(W*H);
+  ws.forEach(t=>{for(let y=Math.max(0,t.y);y<Math.min(H,t.y+t.h);y++)for(let x=Math.max(0,t.x);x<Math.min(W,t.x+t.w);x++)on[y*W+x]=1});
+  const A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&on[y*W+x]===1,base=el('g',{'pointer-events':'none'},walkLayer);
+  for(let y=0;y<H;y++)for(let x=0;x<W;){if(!A(x,y)){x++;continue}let e=x+1;while(A(e,y))e++;el('rect',{x,y,width:e-x+.01,height:1.01,fill:'var(--m-walk)'},base);x=e}
+  // 外圍邊框：同一條邊連起來畫，虛線才會連續
+  let d='';for(let y=0;y<=H;y++)for(const up of [true,false]){for(let x=0;x<W;){const edge=c=>up?A(c,y)&&!A(c,y-1):A(c,y-1)&&!A(c,y);if(!edge(x)){x++;continue}let e=x+1;while(e<W&&edge(e))e++;d+=`M${x} ${y}H${e}`;x=e}}
+  for(let x=0;x<=W;x++)for(const lf of [true,false]){for(let y=0;y<H;){const edge=r=>lf?A(x,r)&&!A(x-1,r):A(x-1,r)&&!A(x,r);if(!edge(y)){y++;continue}let e=y+1;while(e<H&&edge(e))e++;d+=`M${x} ${y}V${e}`;y=e}}
+  el('path',{d,fill:'none',stroke:'var(--m-walk-line)','stroke-width':.1,'stroke-dasharray':'.5 .3'},base);
+  // 每一段：中線、點選範圍；選到的那段加框和縮放圓點
+  ws.forEach(t=>{const g=el('g',{class:'walkway','data-walk':t.id},walkLayer),h=t.w>=t.h,sel=t.id===selWalk,L=h?t.w:t.h;
+    el('rect',{x:t.x,y:t.y,width:t.w,height:t.h,fill:'transparent'},g);
+    if(L>=2)el('line',{x1:h?t.x+.4:t.x+t.w/2,y1:h?t.y+t.h/2:t.y+.4,x2:h?t.x+t.w-.4:t.x+t.w/2,y2:h?t.y+t.h/2:t.y+t.h-.4,stroke:'var(--m-walk-line)','stroke-width':.1,'stroke-dasharray':'.6 .45','stroke-opacity':.6,'pointer-events':'none'},g);
+    if(sel){el('rect',{x:t.x+.05,y:t.y+.05,width:t.w-.1,height:t.h-.1,fill:'none',stroke:'#2b8fd9','stroke-width':.16,'pointer-events':'none'},g);
+      if(mode==='layout')el('circle',{cx:t.x+t.w-.1,cy:t.y+t.h-.1,r:HANDLE_R(),class:'handle','data-whandle':t.id},g)}})}
 function drawTapes(){tapeLayer.innerHTML='';
   tapes().forEach(t=>{const g=el('g',{class:'tape','data-tape':t.id},tapeLayer),h=t.w>=t.h;
     el('rect',{x:t.x+.12,y:t.y+.12,width:t.w-.24,height:t.h-.24,fill:'#ffd23f',class:t.id===selTape?'sel':''},g);
-    el('line',{x1:t.x+(h?.12:.5),y1:t.y+(h?.5:.12),x2:t.x+(h?t.w-.12:.5),y2:t.y+(h?.5:t.h-.12),stroke:'#15181c','stroke-width':.76,'stroke-dasharray':'.7 .7'},g)})}
+    el('line',{x1:t.x+(h?.12:.5),y1:t.y+(h?.5:.12),x2:t.x+(h?t.w-.12:.5),y2:t.y+(h?.5:t.h-.12),stroke:'#15181c','stroke-width':.76,'stroke-dasharray':'.7 .7'},g);
+    if(t.id===selTape&&mode==='layout')el('circle',{cx:h?t.x+t.w-.1:t.x+.5,cy:h?t.y+.5:t.y+t.h-.1,r:HANDLE_R(),class:'handle','data-tphandle':t.id},g)})}
 const PAL_HINT=$('#palHint').textContent;
+const ZN_FS=1;
+const txtW=(t,fs)=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:c===' '?fs*.3:fs*.6),0);
+function wrapLabel(list,maxw,fs){const out=[];
+  const greedy=(t,mw)=>{const tok=t.match(/[A-Za-z0-9.]+|\s+|./gu)||[],L=[];let cur='';
+    tok.forEach(k=>{if(!cur&&/^\s+$/.test(k))return;if(cur&&txtW(cur+k,fs)>mw){L.push(cur.trimEnd());cur=/^\s+$/.test(k)?'':k}else cur+=k});
+    if(cur.trim())L.push(cur.trimEnd());
+    for(let i=1;i<L.length;i++)if(/^[＋、，）]/.test(L[i])){L[i-1]+=L[i][0];L[i]=L[i].slice(1)}   // 標點不要落在行首
+    return L.filter(Boolean)};
+  // 平均分行：先算要幾行，再把每行寬度壓到剛好平均（避免「檢傷掛／號」這種最後一行只剩一個字）
+  list.forEach(t=>{const L=greedy(t,maxw);if(L.length<2){out.push(...L);return}
+    let best=L;for(let mw=txtW(t,fs)/L.length;mw<maxw;mw+=fs*.3){const T=greedy(t,mw);if(T.length===L.length){best=T;break}}
+    out.push(...best)});
+  return out}
 function drawZones(){renderRad();
   const ed=isEditing();document.body.classList.toggle('editing',ed);$('#edTools').hidden=!ed;$('#editDone').hidden=!ed;$('#editMap').hidden=ed||state.mapId!=='custom';
   $('#palTitle').textContent=ed?'畫場地':'遊戲設定';
-  if(ed){tapeLayer.innerHTML='';tentLayer.innerHTML='';zoneLayer.innerHTML='';renderEdTools();renderInfo();save();return}
+  if(ed){tapeLayer.innerHTML='';walkLayer.innerHTML='';tentLayer.innerHTML='';zoneLayer.innerHTML='';renderEdTools();renderInfo();save();return}
   $('#palHint').textContent=PAL_HINT;
-  svg.style.cursor=infoFunc||tapeMode||tentMode?'crosshair':'';
+  svg.style.cursor=infoFunc||tapeMode||tentMode||walkMode?'crosshair':'';
+  $('#walkBtn').classList.toggle('on',walkMode);$('#walkBtn').textContent=walkMode?'結束畫走道':'走道';
   $('#tapeBtn').classList.toggle('on',tapeMode);$('#tapeBtn').textContent=tapeMode?'結束畫線':'封鎖線';
   $('#tentBtn').classList.toggle('on',tentMode);$('#tentBtn').textContent=tentMode?'取消搭帳篷':'搭帳篷';
-  drawTents(); drawTapes();
+  drawTents(); drawWalks(); drawTapes();
   zoneLayer.innerHTML='';
   const grp=zoneGroups();
   zones().forEach(z=>{
@@ -898,11 +1100,12 @@ function drawZones(){renderRad();
     // 合併的功能：頂端色條
     if(z.funcs.length>1){const bw=(z.w-.5)/z.funcs.length;z.funcs.forEach((f,i)=>el('rect',{x:z.x+.25+i*bw,y:z.y+.25,width:bw,height:.5,fill:FUNCS[f].color,'pointer-events':'none'},g))}
     if(!noLabel){const names=zoneLabel(z); const cx=z.x+z.w/2;
-    const lines=names.length>1&&z.w<9?names:[names.join('＋')];
-    const lh=1.4, total=lines.length*lh+(z.h>=4?1:0); let y0=z.y+z.h/2-total/2+1;
+    // 名稱固定字級、放不下就換行（焜哥 2026-12-09：不要自動縮小）；英文、數字整個字不拆開
+    const lines=wrapLabel(names.length>1&&z.w<9?names:[names.join('＋')],z.w-.4,ZN_FS);
+    const lh=1.05, total=lines.length*lh+(z.h>=4?.8:0); let y0=z.y+z.h/2-total/2+.8;   // 區塊名稱縮小（焜哥 2026-12-09）
     lines.forEach((t,i)=>{const tx=el('text',{x:cx,y:y0+i*lh,class:'zn'},g);tx.textContent=t;
-      const maxw=z.w-.5; tx.setAttribute('font-size',Math.min(1.5,maxw/Math.max(1,t.length)*1.0)+'px')});
-    if(z.h>=4) el('text',{x:cx,y:y0+lines.length*lh-.2,class:'za'},g).textContent=ping(G.m.reduce((n,q)=>n+q.w*q.h,0))+' 坪';}
+      tx.style.fontSize=ZN_FS+'px'});
+    if(z.h>=4) el('text',{x:cx,y:y0+lines.length*lh-.15,class:'za'},g).textContent=ping(G.m.reduce((n,q)=>n+q.w*q.h,0))+' 坪';}
     if(z.id===selected&&mode==='layout') el('circle',{cx:z.x+z.w-.1,cy:z.y+z.h-.1,r:HANDLE_R(),class:'handle','data-handle':z.id},g);
   });
   // 併成一區的外框：只畫與區外相鄰的邊
@@ -946,11 +1149,18 @@ function renderInfo(){
   if(isEditing()){renderEditInfo();return}
   if(mode==='sim'){renderSimInfo();return}
   const info=$('#info'), m=map();
+  const wk=walks().find(t=>t.id===selWalk);
+  if(wk){$('#sideTitle').textContent='走道';
+    info.innerHTML=`<dl class="kv"><dt>大小</dt><dd>${meters(wk.w)} × ${meters(wk.h)} m</dd></dl>
+      <p class="desc">只是標示：患者、擔架、工作人員的路線會優先走在走道上（繞路不超過約 1.7 倍就會走走道）。不會擋住任何東西。拖曳可以移動，拖右下角圓點可以改大小。</p>
+      <div class="acts"><button class="tbtn danger" type="button" id="walkDel">刪除走道</button></div>`;return}
+  if(walkMode){$('#sideTitle').textContent='畫走道';
+    info.innerHTML=`<p>在平面圖上拖曳拉出長方形，可以連續畫好幾段。</p><p class="desc">只是標示，不擋任何東西；患者、擔架、工作人員會優先走在走道上。走道至少 1 m 寬（2 格），畫得比較窄會自動補到 1 m，擔架才過得去。</p>`;return}
   const tp=tapes().find(t=>t.id===selTape);
   if(tp){
     $('#sideTitle').textContent='封鎖線';
     info.innerHTML=`<dl class="kv"><dt>長度</dt><dd>${(Math.max(tp.w,tp.h)*CELL_M).toFixed(1)} m</dd></dl>
-      <p class="desc">患者和擔架不能穿過，要繞路；工作人員可以穿過。</p>
+      <p class="desc">患者和擔架不能穿過，要繞路；工作人員可以穿過。拖曳可以移動，拖線尾圓點可以改長度。</p>
       <div class="acts"><button class="tbtn danger" type="button" id="tapeDel">刪除封鎖線</button></div>`;
     return;
   }
@@ -1014,8 +1224,9 @@ function renderInfo(){
       ${m.g0.some(r=>r.includes('O'))?legendRow('<rect x="2" y="2" width="18" height="12" fill="var(--m-obst)"/><path d="M5 4 L17 12 M17 4 L5 12" stroke="var(--m-obstx)"/>','障礙物（不能走、不能擺）'):''}
       ${m.custom?legendRow('<circle cx="11" cy="8" r="5" fill="#ff6b5e" stroke="#0b1d30"/>','患者抵達點'):''}
       ${legendRow('<rect x="2" y="5" width="18" height="6" fill="#ffd23f"/><line x1="2" y1="8" x2="20" y2="8" stroke="#15181c" stroke-width="6" stroke-dasharray="3 3"/>','封鎖線（患者不能穿過）')}
-      ${legendRow('<g stroke="var(--hl)" stroke-width="1.5"><line x1="6" y1="2" x2="6" y2="14"/><line x1="10" y1="2" x2="10" y2="14"/><line x1="14" y1="2" x2="14" y2="14"/></g>','樓梯／台階（擔架不能過）')}
+      ${legendRow('<g stroke="var(--hl)" stroke-width="1.5"><line x1="6" y1="2" x2="6" y2="14"/><line x1="10" y1="2" x2="10" y2="14"/><line x1="14" y1="2" x2="14" y2="14"/></g>','樓梯／台階（擔架每公尺 30 秒）')}
       ${legendRow('<path d="M4 13 L17 3 M10 3 L17 3 L17 10" stroke="var(--ok)" stroke-width="2" fill="none"/>','坡道（擔架可以過）')}
+      ${m.g0.some(r=>r.includes('E'))?legendRow('<rect x="4" y="2" width="14" height="12" fill="var(--m-elev)" stroke="var(--m-wall)"/><path d="M8 7l3-3.5l3 3.5zM8 9l3 3.5l3-3.5z" fill="var(--m-wall)"/>','電梯（擔架可以過）'):''}
       ${legendRow('<rect x="5" y="3" width="12" height="10" fill="none" stroke="var(--m-door)" stroke-dasharray="2 1.5"/>','門')}
       ${legendRow('<circle cx="11" cy="8" r="5" fill="none" stroke="var(--hl)" stroke-width="1.4"/><line x1="9" y1="6" x2="9" y2="10" stroke="var(--hl)" stroke-width="1.4"/><line x1="13" y1="6" x2="13" y2="10" stroke="var(--hl)" stroke-width="1.4"/>','插座')}
       ${legendRow('<rect x="5" y="4" width="12" height="8" rx="3" fill="none" stroke="var(--sink)" stroke-width="1.4"/><circle cx="11" cy="8" r="1.3" fill="var(--sink)"/>','水槽')}
@@ -1143,7 +1354,7 @@ function bedCrit(){if(!lastCheck||!lastCheck.plan)return null;const m=map(),W=m.
   return c}
 function itemCells(it){const I=ITEMS[it.k],c=[];for(let v=0;v<ih(it);v++)for(let u=0;u<iw(it);u++)c.push([it.x+u,it.y+v]);return c}
 // 器材擺在任何走得到的地板上（不用在功能區裡）；不能疊在別的器材、牆、樓梯上
-function itemSpotOK(it){const m=map();return itemCells(it).every(([x,y])=>x>=0&&y>=0&&x<m.W&&y<m.H&&WALKABLE.has(m.g[y][x])&&!isStair(m.g[y][x]))&&!fitems().some(o=>o!==it&&itemCells(o).some(([u,v])=>itemCells(it).some(([x,y])=>x===u&&y===v)))}
+function itemSpotOK(it){const m=map();return itemCells(it).every(([x,y])=>x>=0&&y>=0&&x<m.W&&y<m.H&&WALKABLE.has(m.g[y][x])&&!noStand(m.g[y][x]))&&!fitems().some(o=>o!==it&&itemCells(o).some(([u,v])=>itemCells(it).some(([x,y])=>x===u&&y===v)))}
 function rotItem(){if(!selItem)return;const it=fitems()[selItem.i];if(!it||ITEMS[it.k].w===ITEMS[it.k].h)return;it.rot=!it.rot;
   if(!itemSpotOK(it)){it.rot=!it.rot;toast('這裡轉不過來：會壓到牆或其他器材，先挪一下再轉');return}save();drawZones();drawItemFx();renderInfo()}
 function delItem(){if(!selItem)return;const it=fitems()[selItem.i];if(!it)return;fitems().splice(selItem.i,1);selItem=null;drawZones();drawItemFx();renderInfo();toast(`已移除${ITEMS[it.k].name}`)}
@@ -1158,10 +1369,14 @@ let drag=null; const floating=document.createElement('div'); floating.className=
 function toCell(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const ctm=svg.getScreenCTM();if(!ctm)return null;const p=pt.matrixTransform(ctm.inverse());return {fx:p.x,fy:p.y,cx:Math.floor(p.x),cy:Math.floor(p.y)}}
 function overMap(ev){const r=wrap.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom}
 function showGhost(r,ok){ghostLayer.innerHTML='';if(!r)return;el('rect',{x:r.x+.05,y:r.y+.05,width:r.w-.1,height:r.h-.1,rx:.27,class:'ghost'+(ok?'':' bad')},ghostLayer)}
-let tapeMode=false, selTape=null;
-$('#tapeBtn').addEventListener('click',()=>{tapeMode=!tapeMode;tentMode=false;selected=null;infoFunc=null;selTape=null;selTent=null;drawZones()});
+let tapeMode=false, selTape=null, walkMode=false, selWalk=null;
+const WALK_DEF={w:10,h:2}, TAPE_DEF={w:10,h:1};   // 從按鈕拖進地圖的預設大小：走道 5 × 1 m、封鎖線 5 m
+$('#tapeBtn').addEventListener('pointerdown',ev=>{if(mode!=='layout'||isEditing())return;drag={kind:'tppending',sx:ev.clientX,sy:ev.clientY}});   // 從按鈕拖進地圖：預設 5 × 1 m
+$('#walkBtn').addEventListener('pointerdown',ev=>{if(mode!=='layout'||isEditing())return;drag={kind:'wpending',sx:ev.clientX,sy:ev.clientY}});
+$('#walkBtn').addEventListener('click',()=>{walkMode=!walkMode;tapeMode=false;tentMode=false;selected=null;infoFunc=null;selTape=null;selTent=null;selWalk=null;drawZones()});
+$('#tapeBtn').addEventListener('click',()=>{tapeMode=!tapeMode;tentMode=false;walkMode=false;selWalk=null;selected=null;infoFunc=null;selTape=null;selTent=null;drawZones()});
 let tentMode=false, selTent=null, tentShape='rect';
-$('#tentBtn').addEventListener('click',()=>{tentMode=!tentMode;tapeMode=false;selected=null;infoFunc=null;selTape=null;selTent=null;drawZones()});
+$('#tentBtn').addEventListener('click',()=>{tentMode=!tentMode;tapeMode=false;walkMode=false;selWalk=null;selected=null;infoFunc=null;selTape=null;selTent=null;drawZones()});
 let toastT; function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,1800)}
 
 // 卡片：按下後移動超過 6px 才開始拖曳；沒移動就是點擊看說明
@@ -1183,11 +1398,18 @@ svg.addEventListener('pointerdown',ev=>{
   if(itemMode){const c=toCell(ev),m=map();
     if(c&&WALKABLE.has(m.g[c.cy][c.cx])){placeItem(itemMode,c.cx,c.cy);ev.preventDefault();return}
     itemMode=null;renderInfo()}  // 點到牆外就取消，不要把地圖鎖住
-  selTape=null; selTent=null;
+  selTape=null; selTent=null; selWalk=null;
+  if(walkMode){const c=toCell(ev);if(c){drag={kind:'walk',ax:c.cx,ay:c.cy,sx:ev.clientX,sy:ev.clientY,moved:false};ev.preventDefault()}return}
   if(tentMode){const c=toCell(ev);if(c){drag={kind:'tent',ax:c.cx,ay:c.cy,sx:ev.clientX,sy:ev.clientY,moved:false};ev.preventDefault()}return}
   if(tapeMode){const c=toCell(ev);if(c){drag={kind:'tape',ax:c.cx,ay:c.cy,sx:ev.clientX,sy:ev.clientY,moved:false};ev.preventDefault()}return}
+  const tph=ev.target.closest('[data-tphandle]');
+  if(tph){const t=tapes().find(q=>q.id==tph.dataset.tphandle);if(t){drag={kind:'tpresize',t,r:null};ev.preventDefault();return}}
   const tg=ev.target.closest('[data-tape]');
-  if(tg){selTape=+tg.dataset.tape;selected=null;infoFunc=null;drawZones();ev.preventDefault();return}
+  if(tg){const t=tapes().find(q=>q.id==tg.dataset.tape),c=toCell(ev);if(t&&c){selected=null;infoFunc=null;drag={kind:'tpmove',t,ox:c.cx-t.x,oy:c.cy-t.y,r:null,moved:false,sx:ev.clientX,sy:ev.clientY};ev.preventDefault();return}}
+  const twh=ev.target.closest('[data-whandle]');
+  if(twh){const t=walks().find(q=>q.id==twh.dataset.whandle);if(t){selWalk=t.id;drag={kind:'wresize',t,r:null};ev.preventDefault();return}}
+  const tw=ev.target.closest('[data-walk]');
+  if(tw&&!infoFunc){const t=walks().find(q=>q.id==tw.dataset.walk),c=toCell(ev);if(t&&c){selected=null;drag={kind:'wmove',t,ox:c.cx-t.x,oy:c.cy-t.y,r:null,moved:false,sx:ev.clientX,sy:ev.clientY};ev.preventDefault();return}}
   const th=ev.target.closest('[data-thandle]');
   if(th){const t=tents().find(q=>q.id==th.dataset.thandle);drag={kind:'tresize',t};ev.preventDefault();return}
   const h=ev.target.closest('[data-handle]');
@@ -1224,6 +1446,26 @@ window.addEventListener('pointermove',ev=>{
     } else {showGhost(null);drag.target=null}
     return;
   }
+  if(drag.kind==='tppending'){if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<6)return;drag.kind='tpnew';floating.textContent='封鎖線';floating.hidden=false}
+  if(drag.kind==='tpnew'){floating.style.left=ev.clientX+'px';floating.style.top=ev.clientY+'px';
+    if(overMap(ev)){const c=toCell(ev);if(!c)return;const r={x:c.cx-(TAPE_DEF.w>>1),y:c.cy,...TAPE_DEF};drag.r=r;showGhost(r,tapeOK(r))}else{showGhost(null);drag.r=null}return}
+  if(drag.kind==='tpmove'){const c=toCell(ev);if(!c)return;if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4)drag.moved=true;if(!drag.moved)return;
+    const r={x:c.cx-drag.ox,y:c.cy-drag.oy,w:drag.t.w,h:drag.t.h};drag.r=r;showGhost(r,tapeOK(r));return}
+  if(drag.kind==='tpresize'){const c=toCell(ev);if(!c)return;const t=drag.t,hz=t.w>=t.h&&!(t.w===1&&t.h===1&&Math.abs(c.fy-t.y)>Math.abs(c.fx-t.x));
+    const r=hz?{x:t.x,y:t.y,w:Math.max(1,Math.round(c.fx-t.x)),h:1}:{x:t.x,y:t.y,w:1,h:Math.max(1,Math.round(c.fy-t.y))};drag.r=r;
+    showGhost(r,tapeOK(r));const tx=el('text',{x:r.x+r.w/2,y:r.y+r.h/2-.8,class:'ghost-size'},ghostLayer);tx.textContent=(Math.max(r.w,r.h)*CELL_M).toFixed(1)+' m';return}
+  if(drag.kind==='wpending'){if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<6)return;drag.kind='wnew';floating.textContent='走道';floating.hidden=false}
+  if(drag.kind==='wnew'){floating.style.left=ev.clientX+'px';floating.style.top=ev.clientY+'px';
+    if(overMap(ev)){const c=toCell(ev);if(!c)return;const r={x:c.cx-(WALK_DEF.w>>1),y:c.cy-(WALK_DEF.h>>1),...WALK_DEF};drag.r=r;showGhost(r,walkOK(r))}else{showGhost(null);drag.r=null}return}
+  if(drag.kind==='wmove'){const c=toCell(ev);if(!c)return;if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4)drag.moved=true;if(!drag.moved)return;
+    const r={x:c.cx-drag.ox,y:c.cy-drag.oy,w:drag.t.w,h:drag.t.h};drag.r=r;showGhost(r,walkOK(r));return}
+  if(drag.kind==='wresize'){const c=toCell(ev);if(!c)return;const t=drag.t,r={x:t.x,y:t.y,w:Math.max(WALK_MIN,Math.round(c.fx-t.x)),h:Math.max(WALK_MIN,Math.round(c.fy-t.y))};drag.r=r;
+    showGhost(r,walkOK(r));const tx=el('text',{x:r.x+r.w/2,y:r.y+r.h/2+.5,class:'ghost-size'},ghostLayer);tx.textContent=`走道 ${meters(r.w)} × ${meters(r.h)} m`;return}
+  if(drag.kind==='walk'){const c=toCell(ev);if(!c)return;
+    if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4) drag.moved=true;
+    if(!drag.moved) return;
+    const r={x:Math.min(drag.ax,c.cx),y:Math.min(drag.ay,c.cy),w:Math.max(WALK_MIN,Math.abs(c.cx-drag.ax)+1),h:Math.max(WALK_MIN,Math.abs(c.cy-drag.ay)+1)};drag.r=r;
+    showGhost(r,walkOK(r));const t=el('text',{x:r.x+r.w/2,y:r.y+r.h/2+.5,class:'ghost-size'},ghostLayer);t.textContent=`走道 ${meters(r.w)} × ${meters(r.h)} m`;return}
   if(drag.kind==='tape'){const c=toCell(ev);if(!c)return;
     if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4) drag.moved=true;
     if(!drag.moved) return;
@@ -1256,7 +1498,18 @@ window.addEventListener('pointerup',ev=>{
     if(!d.moved){selTent=d.t.id;drawZones();return}
     if(tentOK(d.r,d.t)){moveTent(d.t,{x:d.r.x,y:d.r.y});selTent=d.t.id;tentsChanged()}else{toast('這裡搭不下');selTent=d.t.id;drawZones()}return}
   if(d.kind==='tresize'){selTent=d.t.id;if(d.r&&d.ok){d.t.w=d.r.w;d.t.h=d.r.h;tentsChanged()}else{if(d.r)toast('這個大小搭不下，或裡面的區塊會超出帳篷');drawZones()}return}
-  if(d.kind==='pending'){tapeMode=false;selTape=null;infoFunc=infoFunc===d.func?null:d.func;selected=null;drawZones();return}
+  if(d.kind==='pending'){tapeMode=false;walkMode=false;selWalk=null;selTape=null;infoFunc=infoFunc===d.func?null:d.func;selected=null;drawZones();return}
+  if(d.kind==='tppending')return;   // 只點一下：交給按鈕的 click 切換畫線模式
+  if(d.kind==='tpnew'){if(!d.r||!tapeOK(d.r)){if(overMap(ev))toast('封鎖線不能壓到牆、區塊或入口');return}
+    const t={id:state.nextId++,...d.r};tapes().push(t);selTape=t.id;selected=null;infoFunc=null;drawZones();toast('已放上封鎖線，拖曳可以移動，拖線尾圓點可以改長度');return}
+  if(d.kind==='tpmove'){selTape=d.t.id;if(d.moved&&d.r){if(tapeOK(d.r)){d.t.x=d.r.x;d.t.y=d.r.y}else toast('封鎖線不能壓到牆、區塊或入口')}drawZones();return}
+  if(d.kind==='tpresize'){selTape=d.t.id;if(d.r){if(tapeOK(d.r)){Object.assign(d.t,d.r)}else toast('封鎖線不能壓到牆、區塊或入口')}drawZones();return}
+  if(d.kind==='wpending')return;   // 只點一下：交給按鈕的 click 切換畫走道模式
+  if(d.kind==='wnew'){if(!d.r){if(overMap(ev))toast('走道不能放在牆上或場地外');return}if(!walkOK(d.r)){toast('走道不能放在牆上或場地外');return}
+    const t={id:state.nextId++,...d.r};walks().push(t);selWalk=t.id;selected=null;infoFunc=null;drawZones();toast('已放上走道，拖曳可以移動，拖右下角圓點可以改大小');return}
+  if(d.kind==='wmove'){selWalk=d.t.id;if(d.moved&&d.r){if(walkOK(d.r)){d.t.x=d.r.x;d.t.y=d.r.y}else toast('走道不能放在牆上或場地外')}drawZones();return}
+  if(d.kind==='wresize'){selWalk=d.t.id;if(d.r){if(walkOK(d.r)){d.t.w=d.r.w;d.t.h=d.r.h}else toast('走道不能壓到牆或超出場地')}drawZones();return}
+  if(d.kind==='walk'){if(!d.moved||!d.r)return;if(walkOK(d.r)){walks().push({id:state.nextId++,...d.r});drawZones()}else toast('走道不能畫在牆上或場地外');return}
   if(d.kind==='tape'){if(!d.moved)return;if(tapeOK(d.r)){tapes().push({id:state.nextId++,...d.r});drawZones()}else toast('封鎖線不能壓到牆、區塊或入口');return}
   if(d.kind==='draw'){  // 點卡片後在平面圖上拖曳畫出範圍；只點一下就用預設大小
     const c=toCell(ev),r=d.moved?d.r:c&&autoFit(d.func,c.cx,c.cy);
@@ -1311,17 +1564,28 @@ $('#info').addEventListener('click',ev=>{
     if(dk){if(tt.doors.includes(dk)){if(tt.doors.length<2){toast('至少要留一個門');return}tt.doors=tt.doors.filter(k=>k!==dk)}else tt.doors.push(dk);tentsChanged();return}
     if(id==='tentDel'){deleteTent(tt);return}
     if(id==='tentDone'){selTent=null;drawZones();return}}
-  if(isEditing()){const c=state.custom;
+  if(isEditing()){const c=state.custom,tk=ev.target.closest('[data-tool]');
+    if(tk){edTool=tk.dataset.tool;if(edTool!=='measure')edMeasure=null;drawEdLayer();renderEdTools();renderInfo();return}
     if(id==='edDone2'){editFinish();return}
+    if(id==='edRoomDel'){roomDel(edRoomSel);return}
+    if(id==='edRoomDone'){edRoomSel=-1;drawEdLayer();renderInfo();return}
+    if(ev.target.dataset.roomdel!=null){roomDel(+ev.target.dataset.roomdel);return}
     if(id==='edSize'){edResize(+$('#edW').value,+$('#edH').value);return}
     if(id==='edBgUp'){$('#bgFile').click();return}
-    if(id==='edBgDel'){c.bg=null;edMeasure=null;save();drawBase();drawZones();toast('已移除底圖');return}
+    if(id==='edBgDel'){c.bg=null;edMeasure=null;edTrace=null;edBgPrev=null;save();drawBase();drawZones();toast('已移除底圖');return}
+    if(id==='edBgR90'&&c.bg){c.bg.rot=(((c.bg.rot||0)+90+180)%360+360)%360-180;drawBase();drawZones();bgChanged();return}
+    if(id==='edBgFit'&&c.bg){fitBg();return}
+    if(id==='edBgUncrop'&&edBgPrev){c.bg=edBgPrev;edBgPrev=null;drawBase();drawZones();bgChanged();toast('已復原裁切');return}
+    if(id==='edTrace'&&c.bg){edTrace={sens:5,minLen:2.5,res:null};edMeasure=null;renderInfo();traceRun();return}
+    if(id==='edTrNo'){edTrace=null;drawEdLayer();renderInfo();return}
+    if(id==='edTrOK'){traceApply();return}
     if(id==='edMeasNo'){edMeasure=null;drawEdLayer();renderInfo();return}
     if(id==='edMeasOK'){const v=+$('#edMeasM').value,bg=c.bg,mm=edMeasure;if(!(v>0)||!bg||!mm){toast('先填實際長度（公尺）');return}
-      const L=Math.hypot(mm.x2-mm.x1,mm.y2-mm.y1),k=v/CELL_M/L;bg.x=mm.x1+(bg.x-mm.x1)*k;bg.y=mm.y1+(bg.y-mm.y1)*k;bg.w*=k;bg.h*=k;edMeasure=null;save();drawBase();drawZones();toast(`底圖已縮放成實際大小（${v} m）`);return}
+      const L=Math.hypot(mm.x2-mm.x1,mm.y2-mm.y1),k=v/CELL_M/L;bg.x=mm.x1+(bg.x-mm.x1)*k;bg.y=mm.y1+(bg.y-mm.y1)*k;bg.w*=k;bg.h*=k;edMeasure=null;drawBase();drawZones();bgChanged();toast(`底圖已縮放成實際大小（${v} m）`);return}
     if(id==='edClear'){if(!edClearArmed){edClearArmed=true;renderInfo();setTimeout(()=>{edClearArmed=false;if(isEditing())renderInfo()},2500);return}
       edClearArmed=false;edSnap();c.g=Array.from({length:c.H},()=>'G'.repeat(c.W));c.feats={};c.rooms=[];c.arrive=null;edRefresh();toast('已清空場地（可以復原）');return}
     return}
+  if(ev.target.id==='walkDel'){state.walks[LK(state.mapId)]=walks().filter(t=>t.id!==selWalk);selWalk=null;drawZones();toast('已刪除');return}
   if(ev.target.id==='tapeDel'){state.tapes[LK(state.mapId)]=tapes().filter(t=>t.id!==selTape);selTape=null;drawZones();toast('已刪除');return}
   const z=zones().find(q=>q.id===selected);
   if(ev.target.id==='back'){infoFunc=null;drawZones();return}
@@ -1335,14 +1599,17 @@ $('#info').addEventListener('change',ev=>{if(ev.target.id!=='tentDw')return;cons
 // 畫場地：側欄表單（打字時不重畫側欄，才不會失去焦點）
 $('#info').addEventListener('change',ev=>{if(!isEditing())return;const c=state.custom,t=ev.target;
   if(t.id==='edName')c.name=t.value;else if(t.id==='edScn')c.scenario=t.value;else if(t.id==='edFacts')c.facts=t.value;
+  else if(t.id==='edRoomName'){const r=c.rooms[edRoomSel];if(r)r.name=t.value.trim()||r.name;rebuildCustom();drawBase();drawZones();return}
   else if(t.dataset.room!=null){const r=c.rooms[+t.dataset.room];if(r)r.name=t.value.trim()||r.name;rebuildCustom();drawBase();drawZones();return}
-  else if(t.id==='edBgShow')c.bgShow=t.checked;else if(t.id==='edBgOp'||t.id==='edBgW'){save();return}else return;
+  else if(t.id==='edBgShow')c.bgShow=t.checked;else if(t.id==='edBgOp'){save();return}else if(t.id==='edBgW'||t.id==='edBgRot'){bgChanged();return}
+  else if(t.id==='edTrSens'||t.id==='edTrMin'){if(edTrace){edTrace[t.id==='edTrSens'?'sens':'minLen']=+t.value;edTrace.res=null;renderInfo();traceRun()}return}else return;
   rebuildCustom();save()});
 $('#info').addEventListener('input',ev=>{if(!isEditing())return;const c=state.custom,bg=c.bg,t=ev.target;if(!bg)return;
   if(t.id==='edBgOp'){bg.op=+t.value;if(bgEl)bgEl.setAttribute('opacity',bg.op)}
-  if(t.id==='edBgW'){const ar=bg.h/bg.w;bg.w=c.W*t.value/100;bg.h=bg.w*ar;if(bgEl){bgEl.setAttribute('width',bg.w);bgEl.setAttribute('height',bg.h)}}});
+  if(t.id==='edBgW'){const ar=bg.h/bg.w;bg.w=c.W*t.value/100;bg.h=bg.w*ar;if(bgEl){bgEl.setAttribute('width',bg.w);bgEl.setAttribute('height',bg.h);bgEl.setAttribute('transform',bgTf(bg))}}
+  if(t.id==='edBgRot'){bg.rot=+t.value;if(bgEl)bgEl.setAttribute('transform',bgTf(bg));const o=$('#edBgRotV');if(o)o.textContent=bg.rot}});
 $('#edTools').addEventListener('click',ev=>{const b=ev.target.closest('[data-tool]');if(!b)return;const k=b.dataset.tool;if(k==='undo'){edUndoDo();return}
-  edTool=k;if(k!=='measure')edMeasure=null;drawEdLayer();renderEdTools();renderInfo()});
+  edTool=k;if(k!=='measure')edMeasure=null;if(k!=='roomtag')edRoomSel=-1;drawEdLayer();renderEdTools();renderInfo()});
 $('#editDone').onclick=()=>editFinish();
 $('#editMap').onclick=()=>editEnter();
 // 底圖：縮成長邊 1600 px 的 JPEG，存在這台裝置的瀏覽器
@@ -1351,7 +1618,7 @@ $('#bgFile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target
   const rd=new FileReader();rd.onload=()=>{const im=new Image();
     im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));
       cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const c=state.custom;
-      c.bg={src:cv.toDataURL('image/jpeg',.8),x:0,y:0,w:c.W,h:c.W*cv.height/cv.width,op:.5};edTool='measure';edMeasure=null;
+      c.bg={src:cv.toDataURL('image/jpeg',.9),x:0,y:0,w:c.W,h:c.W*cv.height/cv.width,op:.5,rot:0};edTool='measure';edMeasure=null;edTrace=null;edBgPrev=null;
       drawBase();drawZones();toast(save()?'已放上底圖，用「量比例尺」調成實際大小':'圖片太大存不下，重新整理後會消失')};
     im.onerror=()=>toast('這張圖片打不開，請換 JPG 或 PNG');im.src=rd.result};
   rd.readAsDataURL(f)});
@@ -1360,6 +1627,7 @@ window.addEventListener('keydown',ev=>{
   if(isEditing()){if(!typing&&(ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();edUndoDo()}
     if(ev.key==='Escape'&&edMeasure){edMeasure=null;drawEdLayer();renderInfo()}return}
   if((ev.key==='Delete'||ev.key==='Backspace')&&selTent&&!typing){const t=tents().find(q=>q.id===selTent);if(t)deleteTent(t);return}
+  if((ev.key==='Delete'||ev.key==='Backspace')&&selWalk&&!/input|textarea/i.test(document.activeElement.tagName)){state.walks[LK(state.mapId)]=walks().filter(t=>t.id!==selWalk);selWalk=null;drawZones();return}
   if((ev.key==='Delete'||ev.key==='Backspace')&&selTape&&!/input|textarea/i.test(document.activeElement.tagName)){state.tapes[LK(state.mapId)]=tapes().filter(t=>t.id!==selTape);selTape=null;drawZones();return}
   if((ev.key==='Delete'||ev.key==='Backspace')&&selected&&!/input|textarea/i.test(document.activeElement.tagName)){state.layouts[LK(state.mapId)]=zones().filter(q=>q.id!==selected);selected=null;drawZones()}
   if((ev.key==='r'||ev.key==='R')&&itemMode&&mode==='layout'&&ITEMS[itemMode].w!==ITEMS[itemMode].h&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){placeRot=!placeRot;renderItemSec();drawItemFx();ev.preventDefault();return}
@@ -1373,7 +1641,7 @@ window.addEventListener('keydown',ev=>{
 const P = {
   dt:.25, speedup:40, duration:14400,         // 4 小時營運，1× 約 6 分鐘、預設 2× 約 3 分鐘
   walk:1/CELL_M,                              // 步行 1 m/s
-  stretcherMul:.5, stairWalkMul:.5, stairStretcherMul:.2,
+  stretcherMul:.5, stairWalkMul:.5, stairStretcherMul:1/15,   // 擔架過樓梯每公尺 30 秒（焜哥 2026-12-08；轉入轉出不另計）
   cellCap:2, squeezeAfter:3,                  // 每格最多 2 人（擔架算 2）；卡住 3 秒後硬擠過去
   xray:{rate:.4,t:120,at:.6,isoClean:300}, // 有 X 光機的場地（焜哥 2026-11-17）：診療中約 4 成要照 X 光，一次 2 分；照到診療 4 成時離床去照；疑似傳染照完消毒 5 分（遊戲假設）
   jam:{shift:60,squeeze:120,temp:300,shiftAdd:60,slow:.5}, // 路被擋住（焜哥 2026-11-15）：1 分挪動擋路患者（被挪的多花 1 分）→ 2 分硬擠過患者旁（速度減半）→ 5 分就地設臨時醫療點
@@ -1463,12 +1731,15 @@ function makeSchedule(){
 }
 
 // ---- 尋路：Dijkstra 距離場（8 方向、不切角）----
-const WALKABLE=new Set(['F','D','S','M','B','G','R']);
+const WALKABLE=new Set(['F','D','S','M','B','E','G','R']);
+// 樓梯、電梯：可以走，但不能站人等候、不能擺東西
+const noStand=c=>isStair(c)||c==='E';
 const isStair=c=>c==='S'||c==='B';
 // 走得過嗎：牆與患者佔地都不能過；擔架需要 1 m 寬（整個 2×2 空地才算）
 // 患者動線：管制區不能穿越；其他功能區有走道就繞走道（要去的那一區除外）
 const HARD_F=['morgue','store','waste','or'], SOFT_F=['major','mid','minor','obs','iso','xray','triage','pharm','admin','rest','gen','borpTri','pacu','decon'], AVOID=25;
 function buildNoGo(){const W=map().W;sim.pzone=new Int16Array(W*map().H);sim.pkind=new Uint8Array(W*map().H);
+  sim.wway=new Uint8Array(W*map().H);walks().forEach(t=>zoneCells(t).forEach(([x,y])=>sim.wway[y*W+x]=1));
   zones().forEach(z=>{if(z.funcs.includes('public')||z.funcs.includes('amb'))return;
     const k=z.funcs.every(f=>HARD_F.includes(f))?2:z.funcs.some(f=>HARD_F.includes(f)||SOFT_F.includes(f))?1:0;
     if(k)zoneCells(z).forEach(([x,y])=>{sim.pzone[y*W+x]=z.id;sim.pkind[y*W+x]=k})});
@@ -1483,10 +1754,10 @@ function wideL(){if(sim.wideL)return sim.wideL;const m=map(),W=m.W,H=m.H,w=sim.w
   for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const i=y*W+x;if(ok(i)&&ok(i+1)&&ok(i+W)&&ok(i+W+1)){w[i]=1;w[i+1]=1;w[i+W]=1;w[i+W+1]=1}}return w}
 function cellCost(i,str,ex,fz,lo,iso,wst){const m=map(),c=m.g[(i/m.W)|0][i%m.W];
   // 清運垃圾（焜哥 2026-12-01）：盡量走白色走道，經過別的功能區、公共空間成本 ×25；出發區和廢棄物區不算
-  if(wst){if(!WALKABLE.has(c)||(lo?!sim.walk[i]:sim.fp[i]))return Infinity;const z=sim.pzone[i],inZ=(z>0&&z!==ex&&z!==fz)||(sim.zbit&&(sim.zbit[i]&1)&&z!==fz);return (isStair(c)?2:1)*(inZ?AVOID:1)}
+  if(wst){if(!WALKABLE.has(c)||(lo?!sim.walk[i]:sim.fp[i]))return Infinity;const z=sim.pzone[i],inZ=(z>0&&z!==ex&&z!==fz)||(sim.zbit&&(sim.zbit[i]&1)&&z!==fz);return (isStair(c)?2:1)*(inZ?AVOID:1)*(sim.wway&&sim.wway[i]?WALKWAY_MUL:1)}
   if(!WALKABLE.has(c)||(lo?!sim.walk[i]||(str&&!wideL()[i]):sim.fp[i]||(str&&!sim.wide[i])))return Infinity;
   const k=ex===undefined||sim.pzone[i]===ex||(fz&&sim.pzone[i]===fz)?0:sim.pkind[i];if(k===2)return Infinity;
-  return (isStair(c)?(str?6:2):1)*(k?AVOID:1)*(iso&&(sim.zbit[i]&1)&&sim.pzone[i]!==ex?ISO_PUB:1)}
+  return (isStair(c)?(str?15:2):1)*(k?AVOID:1)*(iso&&(sim.zbit[i]&1)&&sim.pzone[i]!==ex?ISO_PUB:1)*(sim.wway&&sim.wway[i]?WALKWAY_MUL:1)}
 // 隔離／疑似傳染患者（焜哥 2026-11-22）：公共空間幾乎不能走（成本 ×300，只有完全沒有別條路才會穿過）
 const ISO_PUB=300,isoPat=a=>a.staff?(a.task&&a.task.k==='waste'&&a.task.got?'w':false):!a.fam&&(a.cat==='i'||a.exposure)?'i':true;
 // fz：患者目前所在的管制區（例如剛開完刀在手術室裡），要走得出來
@@ -1555,10 +1826,12 @@ function gridRects(z,bed,horiz,gap,lead,end,head){
   const offL=end&&along.length?L-along[along.length-1]-CM-tail:0;
   bands.forEach((t,band)=>along.forEach(u=>{const a=u+offL,b=t+off;out.push(horiz?{x:z.x+a,y:z.y+b,w:CM,h:d,band}:{x:z.x+b,y:z.y+a,w:d,h:CM,band})}));
   return out}
+// 擔架要能停在床的長邊旁邊並排過床，不能只到床頭、床尾（焜哥 2026-12-09：從床尾縱向抬不行）；座位（正方形）不受影響
+function sideNear(r,a){const m=map(),W=m.W,H=m.H,vert=r.h>r.w,n=vert?r.h:r.w;for(let i=0;i<n;i++){const c=vert?[[r.x-1,r.y+i],[r.x+r.w,r.y+i]]:[[r.x+i,r.y-1],[r.x+i,r.y+r.h]];for(const [x,y] of c)if(x>=0&&y>=0&&x<W&&y<H&&a[y*W+x])return true}return false}
 function rectFree(r,ok){for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(!ok(x,y))return false;return true}
 const stepsIn=r=>{const v=sim.d0[r.y*map().W+r.x];return v<0?1e6:v};
 // 試擺一種排法：近入口的先放，會擋住出入口、定點或前面床位的就不放
-function gridTry(rects,needStr,strict){const W=map().W,kept=[],w=sim.rw,s=sim.rs,near=(r,arr)=>around(r).some(([x,y])=>arr[y*W+x]);let score=0;
+function gridTry(rects,needStr,strict){const W=map().W,kept=[],w=sim.rw,s=sim.rs,near=(r,arr)=>arr===s&&r.w!==r.h?sideNear(r,arr):around(r).some(([x,y])=>arr[y*W+x]);let score=0;
   const m=map(),floor=(x,y)=>m.g[y][x]==='F'&&!sim.fp[y*W+x]&&!sim.slotCell[y*W+x]&&!sim.nobed[y*W+x];
   rects=rects.filter(r=>rectFree(r,floor)&&(!sim.bedFilter||sim.bedFilter(r))).sort((p,q)=>stepsIn(p)-stepsIn(q));
   for(const r of rects){markFp(r,1);computeWide();reach(false,w);reach(true,s);
@@ -1633,7 +1906,7 @@ function gridBest0(z,bed,needStr){let best=null;
   const head=bed;
   const grids=[];
   for(const horiz of [true,false])for(const gap of [2,1])for(const lead of [false,true])for(const end of [false,true]){
-    const t=gridTry(gridRects(z,bed,horiz,gap,lead,end,head),needStr);grids.push(t);if(!best||t.score>best.score)best=t}
+    const t=gridTry(gridRects(z,bed,horiz,gap,lead,end,head),needStr,bed);grids.push(t);if(!best||t.score>best.score)best=t}   // 床一律要擔架推得到（焜哥 2026-12-08：每張床都要能從抵達點搬上床、搬離開），座位不用
   if(!bed)return best;
   if(z.w*z.h>200)return tidyBest(   // 大區（> 約 15 坪）混擺搜尋太慢，只比整齊排法（舊有效能限制）
     z,z.funcs.includes('major'),needStr,best);
@@ -1642,17 +1915,17 @@ function gridBest0(z,bed,needStr){let best=null;
     tidy=t=>t.kept.filter(r=>t.kept.some(o=>o!==r&&(o.w>o.h)===(r.w>r.h)&&(o.x===r.x||o.y===r.y))).length,   // 整齊度：跟別張床同方向、對齊同一排或同一列的床數
     better=t=>t.kept.length>best.kept.length||(t.kept.length===best.kept.length&&tidy(t)>tidy(best));
   const seen=new Set(),bases=grids.filter(t=>t.kept.length).sort((p,q)=>q.kept.length-p.kept.length).filter(t=>{const k=t.kept.map(r=>r.x+','+r.y+','+r.w).sort().join(';');if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
-  for(const g of bases)for(const rs of packRects(z,major,g.kept)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,needStr);if(better(t))best=t;if(t.kept.length===rs.length)break}
-  for(const rs of packRects(z,major)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,needStr);if(better(t))best=t;if(t.kept.length===rs.length)break}
+  for(const g of bases)for(const rs of packRects(z,major,g.kept)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,true);if(better(t))best=t;if(t.kept.length===rs.length)break}
+  for(const rs of packRects(z,major)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,true);if(better(t))best=t;if(t.kept.length===rs.length)break}
   return tidyBest(z,major,needStr,best)}
 // 整齊的排法床數不少於目前最好的，就換成整齊的
 function tidyBest(z,major,needStr,best){const n=best?best.kept.length:0;let tried=0;
-  for(const c of bandRects(z,major)){if(c.rs.length<n||tried>=40)break;tried++;const t=gridTry(c.rs,needStr,needStr);if(t.kept.length===c.rs.length&&t.kept.length>=n)return t}
+  for(const c of bandRects(z,major)){if(c.rs.length<n||tried>=40)break;tried++;const t=gridTry(c.rs,needStr,true);if(t.kept.length===c.rs.length&&t.kept.length>=n)return t}
   return best}
 function buildPlan(){const W=map().W,zs=zones().filter(z=>z.funcs.some(f=>GRID_F.includes(f))),rank=z=>Math.min(...z.funcs.map(f=>GRID_F.includes(f)?GRID_F.indexOf(f):9));
   // 相同功能緊貼的區塊合併成一區，用合併後的形狀重新排最多床（焜哥 2026-11-20）；外接矩形裡不屬於這一區的格子不能擺床，但可以走
   const units=groupUnits(zs).sort((p,q)=>rank(p.z)-rank(q.z));
-  const placed=[];sim.prevBeds=[];   // 已排好的隔壁區床位：後排的區不能擋到它們的走道、擔架路線（焜哥 2026-11-20）
+  const placed=[];sim.prevBeds=[];   // BORP 床的位置是定點（sim.anchors、手術室門口 sim.gates），gridTry 已保證一般床不會堵住它們的擔架通道   // 已排好的隔壁區床位：後排的區不能擋到它們的走道、擔架路線（焜哥 2026-11-20）
   for(const {z,L} of units){maskUnit(z,L);const wantBed=z.funcs.some(isSpace),needStr=z.funcs.some(f=>BED_F.includes(f));
     let g=wantBed?gridBest(z,true,needStr):null,bed=wantBed;
     if(!g||!g.kept.length){g=gridBest(z,false,false);bed=false}
@@ -1744,7 +2017,19 @@ function buildResources(){
 }
 // BORP 三區＋遺體區的床位（焜哥 2026-11-15）：手術台擺在手術室正中央；BORP 檢傷分類區、術後恢復區照 2 坪 1 床排成一排排的床（1×2 m），挑最靠區域正中間的床位（焜哥 2026-12-01）
 // 只畫床、患者躺在床中間那格；床不當障礙物（跟其他區開場排的床位一樣），所以不影響通道檢查
+// BORP 床（手術台、檢傷分類、術後恢復）也要擔架推得到床邊（焜哥 2026-12-08）：把這幾張床和已排好的 BORP 床都當障礙物，看床邊接不接得到擔架通道
+const BORP_STR=['or','borpTri','pacu'];
+// L：這張床所在的區塊（可以是管制區，例如手術室：擔架可以進自己要去的那一區，其他管制區、封鎖線不能穿過）
+function borpStrOK(rs,L){const m=map(),W=m.W,N=W*m.H,set=[],hard=new Uint8Array(N);
+  zones().forEach(z=>{if(L.some(q=>q.id===z.id)||z.funcs.includes('public')||z.funcs.includes('amb')||!z.funcs.every(f=>HARD_F.includes(f)))return;zoneCells(z).forEach(([x,y])=>hard[y*W+x]=1)});
+  tapes().forEach(t=>zoneCells(t).forEach(([x,y])=>hard[y*W+x]=1));
+  [...sim.borpBeds.filter(b=>BORP_STR.includes(b.f)),...rs].forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){const i=y*W+x;if(!sim.fp[i]){sim.fp[i]=1;set.push(i)}}});
+  computeWide();const can=i=>sim.walk[i]&&!sim.fp[i]&&sim.wide[i]&&!hard[i],seen=new Uint8Array(N),q=[];
+  sim.entries.forEach(([x,y])=>{const i=y*W+x;if(can(i)&&!seen[i]){seen[i]=1;q.push(i)}});
+  for(let h=0;h<q.length;h++){const i=q[h],x=i%W;for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<N&&!seen[j]&&can(j)){seen[j]=1;q.push(j)}}
+  const ok=rs.every(r=>r.w!==r.h?sideNear(r,seen):around(r).some(([x,y])=>seen[y*W+x]));set.forEach(i=>sim.fp[i]=0);computeWide();return ok}
 function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])&&!sim.fp[y*W+x]&&!sim.nobed[y*W+x];sim.borpBeds=[];  // 室外的遺體區擺在空地（G）上
+  sim.entries=[m.arrive,...zones().filter(z=>z.funcs.includes('amb')).map(z=>[z.x+Math.floor(z.w/2),z.y+Math.floor(z.h/2)])];
   // 相同功能緊貼的區塊合併後一起排床（手術台擺在合併後範圍的正中央）（焜哥 2026-11-20）
   ['or','borpTri','pacu','morgue','deconT','deconG'].forEach(f=>groupUnits(sim.R[f].zones).forEach(({z,L})=>{const sl=sim.R[f].slots.filter(s=>L.some(q=>q.id===s.zone));if(!sl.length)return;
     maskUnit(z,L);
@@ -1752,7 +2037,7 @@ function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])
     if(f==='or'){const horiz=z.w>=z.h,bw=horiz?2*CM:CM,bh=horiz?CM:2*CM,cx=z.x+(z.w-bw)/2,cy=z.y+(z.h-bh)/2,c=[];
       for(let y=z.y;y+bh<=z.y+z.h;y++)for(let x=z.x;x+bw<=z.x+z.w;x++)c.push({x,y,w:bw,h:bh,d:Math.hypot(x-cx,y-cy)});
       c.sort((p,q)=>p.d-q.d);rects=[];for(const r of c){if(rects.length>=sl.length)break;
-        if(rectFree(r,ok)&&rects.every(o=>r.x>=o.x+o.w+CM||o.x>=r.x+r.w+CM||r.y>=o.y+o.h+CM||o.y>=r.y+r.h+CM))rects.push(r)}}
+        if(rectFree(r,ok)&&rects.every(o=>r.x>=o.x+o.w+CM||o.x>=r.x+r.w+CM||r.y>=o.y+o.h+CM||o.y>=r.y+r.h+CM)&&borpStrOK([...rects,r],L))rects.push(r)}}
     else if(f==='deconT'||f==='deconG'){   // 除污區（焜哥 2026-12-01）：沿長邊切兩半，前半技術除污（床）、後半一般除污（座位），各自排在半區正中間
       const hz=z.w>=z.h,hw=Math.ceil((hz?z.w:z.h)/2),sub=f==='deconT'?(hz?{x:z.x,y:z.y,w:hw,h:z.h}:{x:z.x,y:z.y,w:z.w,h:hw}):(hz?{x:z.x+hw,y:z.y,w:z.w-hw,h:z.h}:{x:z.x,y:z.y+hw,w:z.w,h:z.h-hw});
       const cx=sub.x+sub.w/2,cy=sub.y+sub.h/2,dc=r=>Math.hypot(r.x+r.w/2-cx,r.y+r.h/2-cy);let c=[];
@@ -1771,7 +2056,9 @@ function placeBorpBeds(){const m=map(),W=m.W,ok=(x,y)=>'FGR'.includes(m.g[y][x])
         const ix=Math.round(cx-(bx0+bx1)/2),iy=Math.round(cy-(by0+by1)/2),cand=[];
         for(let dy=-Math.abs(iy)-1;dy<=Math.abs(iy)+1;dy++)for(let dx=-Math.abs(ix)-1;dx<=Math.abs(ix)+1;dx++)cand.push([dx,dy,Math.hypot(dx-ix,dy-iy)]);
         cand.sort((p,q)=>p[2]-q[2]);for(const [dx,dy] of cand){const mv=rects.map(r=>({...r,x:r.x+dx,y:r.y+dy}));
-          if(mv.every(r=>r.x>=x0&&r.y>=y0&&r.x+r.w<=x1&&r.y+r.h<=y1&&rectFree(r,ok))){rects=mv;break}}}}
+          if(mv.every(r=>r.x>=x0&&r.y>=y0&&r.x+r.w<=x1&&r.y+r.h<=y1&&rectFree(r,ok))){rects=mv;break}}}
+      // 擔架推不到：改成從最靠中間的床位一張一張挑，每張都要推得到
+      if(BORP_STR.includes(f)&&rects.length&&!borpStrOK(rects,L)){rects=[];for(const r of best){if(rects.length>=sl.length)break;if(borpStrOK([...rects,r],L))rects.push(r)}}}
     rects.forEach((r,i)=>{const s=sl[i];sim.slotCell[s.y*W+s.x]=0;s.x=r.x+(r.w>>1);s.y=r.y+(r.h>>1);sim.slotCell[s.y*W+s.x]=1;
       for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sim.planCell[y*W+x]=1;sim.borpBeds.push({...r,f})});sim.nobed.fill(0)}))}
 const has=f=>sim.R[f]&&(isSpace(f)||f==='public'?sim.R[f].zones.length>0:sim.R[f].slots.length>0);
@@ -2137,12 +2424,12 @@ function nearFree(zs,str){
   const m=map(),W=m.W,seen=new Uint8Array(W*m.H),q=[];
   zs.forEach(z=>zoneCells(z).forEach(([x,y])=>{seen[y*W+x]=1;q.push([x,y])}));
   // 先在區塊裡面找空格（避開檢傷位、座位、床、走道），裡面站滿了才往外排（焜哥 2026-11-20）
-  {const ok=j=>{const x=j%W,y=(j/W)|0;return WALKABLE.has(m.g[y][x])&&!isStair(m.g[y][x])&&!sim.fp[j]&&!sim.stand[j]&&!sim.slotCell[j]&&!sim.planCell[j]&&!sim.aisle[j]&&!sim.occ[j]&&(!str||sim.wide[j])&&![j-1,j+1,j-W,j+W].some(k=>sim.slotCell[k])};
+  {const ok=j=>{const x=j%W,y=(j/W)|0;return WALKABLE.has(m.g[y][x])&&!noStand(m.g[y][x])&&!sim.fp[j]&&!sim.stand[j]&&!sim.slotCell[j]&&!sim.planCell[j]&&!sim.aisle[j]&&!sim.occ[j]&&(!str||sim.wide[j])&&![j-1,j+1,j-W,j+W].some(k=>sim.slotCell[k])};
    const nb=j=>[j-1,j+1,j-W,j+W].filter(k=>k>=0&&k<W*m.H&&sim.walk[k]&&!sim.fp[k]).length;
    const c=q.map(([x,y])=>y*W+x).filter(ok).sort((p,r)=>nb(r)-nb(p)||p-r)[0];if(c!=null)return [c%W,(c/W)|0]}
   for(let i=0;i<q.length&&i<20000;i++){const [x,y]=q[i];
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=m.H)continue;const j=ny*W+nx;if(seen[j])continue;seen[j]=1;
-      if(!WALKABLE.has(m.g[ny][nx])||isStair(m.g[ny][nx])||sim.fp[j])continue;
+      if(!WALKABLE.has(m.g[ny][nx])||noStand(m.g[ny][nx])||sim.fp[j])continue;
       if(!sim.stand[j]&&!sim.slotCell[j]&&!sim.planCell[j]&&!sim.pkind[j]&&!sim.aisle[j]&&(!str||sim.wide[j])) return [nx,ny];
       q.push([nx,ny])}}
   return null;
@@ -2245,7 +2532,7 @@ function toObs(a){
 }
 function rel(a){if(a.slot){const s=a.slot;a.slot=null;freeSlot(s)}}
 function toPharmOrExit(a){ rel(a); if(has('pharm')) want(a,'pharm'); else exit(a) }
-function exitCells(){const m=map(),c=[];for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++)if('SMB'.includes(m.g[y][x]))c.push([x,y]);return c}
+function exitCells(){const m=map(),c=[];for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++)if('SMBE'.includes(m.g[y][x]))c.push([x,y]);return c}
 function exit(a){ if(a.slot){const s=a.slot;a.slot=null;freeSlot(s)} setGoal(a,sim.exits,'exit') }
 // 隔離患者處置完：走最短的路離站——救護車區、大門、後門、坡道都算，挑最近的；一樣不穿公共空間（焜哥 2026-11-22）
 function isoOut(a){if(sim.noAmb&&a.slot){a.svc='hold';a.timer=600;return}
@@ -2400,6 +2687,8 @@ function scanAlerts(){
   const rn=live.filter(a=>a.cat==='r'&&need(a,'nurse')&&!need(a,'doc')&&sim.t-a.ss>120);
   if(rn.length)hit('rnur','bad',rn.length,`${rn.length} 名重症在等護理師`,'床邊護理人力不足，留意檢傷以外的調度','major');
   if(sim.t<(sim.outUntil||0)){const n=live.filter(a=>a.timer>0&&!litFor(a)).length;if(n)hit('out','bad',n,`停電中，${n} 名患者在暗處處置，效率只剩 0.6 倍`,'發電機放室外並接到醫療區、床邊擺照明燈光（指引附件五）','major')}
+  if(sim.dirty&&sim.dirty.size){const nm=[...sim.dirty.keys()].map(id=>{const z=zones().find(q=>q.id===id);return z?zoneLabel(z).join('＋'):''}).filter(Boolean);
+    hit('dirty','bad',nm.length,`${nm.join('、')}被化學污染：處置效率減半，清潔 30 分鐘後恢復`,'污染患者要先到除污區除污再進檢傷；除污區設在入口外、檢傷前',firstZone('decon')?'decon':'triage')}
   const cs=live.filter(a=>a.cs!=null&&sim.t-a.cs>180);
   if(cs.length)hit('carry','bad',cs.length,`${cs.length} 名擔架患者等人抬，最久 ${old(Math.max(...cs.map(a=>sim.t-a.cs)))} 分`,'擔架一趟要 2 人；救護車區、檢傷、重傷區靠近一點，每趟就短','amb');
   const nw=live.filter(a=>a.noWay&&sim.t-a.noWay>60);
@@ -2429,21 +2718,21 @@ function scanAlerts(){
   drawAlerts()}
 const liveAlerts=()=>[...sim.alerts.values()].filter(o=>sim.t-o.last<=ALERT_HOLD).sort((p,q)=>(p.level==='bad'?0:1)-(q.level==='bad'?0:1)||p.first-q.first);
 const ALERT_TAG={rdoc:'等醫師',wdoc:'等醫師',rnur:'等護理師',carry:'等人抬',noway:'路被擋住',qmajor:'沒有空床',qmid:'沒有空床',qminor:'沒有空位',qobs:'留觀客滿',qiso:'隔離客滿',qor:'等手術',qborpTri:'BORP 客滿',qtriage:'檢傷排隊',qpharm:'藥局排隊',stand:'座位不夠',out:'停電',fetch:'等物資',stock:'斷貨',jobs:'後勤塞車',xiso:'傳染交叉',xbody:'遺體交叉',xwaste:'廢棄物交叉'};
-function drawAlerts(){alertLayer.innerHTML='';const by=new Map(),m=map(),fs=1.2;
+function drawAlerts(){alertLayer.innerHTML='';const by=new Map(),m=map(),fs=.85;   // 標籤字縮小（焜哥 2026-12-09，原 1.2）
   liveAlerts().forEach(o=>{const z=firstZone(o.f)||zones().find(q=>q.funcs.some(isTreat));if(!z)return;if(!by.has(z.id))by.set(z.id,{z,l:[]});by.get(z.id).l.push(o)});
   by.forEach(({z,l})=>{const col=l[0].level==='bad'?'var(--bad)':'var(--hl)',x=z.x+z.w-.6,y=z.y+.6;
     el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:.3,fill:'none',stroke:col,'stroke-width':.22,'stroke-dasharray':'.8 .5'},alertLayer);
     const tags=[...new Set(l.map(o=>ALERT_TAG[o.key]))],s=tags.slice(0,2).join('、')+(tags.length>2?` +${tags.length-2}`:''),w=[...s].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:fs*.6),.8);
-    const px=x-1.25-w>=m.vx+.2?x-1.25-w:x+1.25;
-    el('rect',{x:px,y:y-1,width:w,height:2,rx:.4,fill:col,stroke:'#0b1d30','stroke-width':.1},alertLayer);
-    const lb=el('text',{x:px+w/2,y:y+.43,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);lb.textContent=s;
-    el('circle',{cx:x,cy:y,r:1.15,fill:col,stroke:'#0b1d30','stroke-width':.14},alertLayer);
-    const t=el('text',{x,y:y+.55,'text-anchor':'middle','font-size':'1.6px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent='!'});
+    const px=x-.95-w>=m.vx+.2?x-.95-w:x+.95;
+    el('rect',{x:px,y:y-.7,width:w,height:1.4,rx:.3,fill:col,stroke:'#0b1d30','stroke-width':.08},alertLayer);
+    const lb=el('text',{x:px+w/2,y:y+.3,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);lb.textContent=s;
+    el('circle',{cx:x,cy:y,r:.8,fill:col,stroke:'#0b1d30','stroke-width':.1},alertLayer);
+    const t=el('text',{x,y:y+.4,'text-anchor':'middle','font-size':'1.1px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent='!'});
   // 事件後果標記
   (sim.evMarks||[]).forEach(k=>{if(k.until!=null&&sim.t>k.until)return;const pill=(px,py)=>{const w=[...k.text].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:fs*.6),.8);
-      el('rect',{x:px,y:py-1,width:w,height:2,rx:.4,fill:k.col,stroke:'#0b1d30','stroke-width':.1},alertLayer);const t=el('text',{x:px+w/2,y:py+.43,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent=k.text};
-    if(k.z){const z=k.z;el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:.3,fill:k.col,'fill-opacity':.25,stroke:k.col,'stroke-width':.3,'stroke-dasharray':'.6 .4'},alertLayer);pill(z.x+.3,z.y+z.h-1.2);return}
-    const x=k.who?k.who.x:k.x,y=k.who?k.who.y:k.y;el('circle',{cx:x+.5,cy:y+.5,r:1,fill:'none',stroke:k.col,'stroke-width':.3},alertLayer);pill(x+1.8,y+(k.who?2.8:.5))})}
+      el('rect',{x:px,y:py-.7,width:w,height:1.4,rx:.3,fill:k.col,stroke:'#0b1d30','stroke-width':.08},alertLayer);const t=el('text',{x:px+w/2,y:py+.3,'text-anchor':'middle','font-size':fs+'px','font-weight':700,fill:'#0b1d30'},alertLayer);t.textContent=k.text};
+    if(k.z){const z=k.z;el('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:.3,fill:k.col,'fill-opacity':.25,stroke:k.col,'stroke-width':.3,'stroke-dasharray':'.6 .4'},alertLayer);pill(z.x+.3,z.y+z.h-.9);return}
+    const x=k.who?k.who.x:k.x,y=k.who?k.who.y:k.y;el('circle',{cx:x+.5,cy:y+.5,r:1,fill:'none',stroke:k.col,'stroke-width':.3},alertLayer);pill(x+1.6,y+(k.who?2.3:.5))})}
 function alertsHTML(){const l=liveAlerts(),one=o=>`<li class="${o.level}"><b>${o.text}</b><span>${o.tip}</span></li>`;
   return `<div class="sub">現場狀況</div>${l.length?`<p class="desc">驚嘆號：紅＝卡住處置，黃＝要留意</p><ul class="alerts">${l.slice(0,4).map(one).join('')}</ul>${l.length>4?`<p class="desc">還有 ${l.length-4} 項</p>`:''}`:'<p class="desc">目前運作順暢。</p>'}`}
 function alertLog(){const l=[...sim.alerts.values()].sort((p,q)=>p.first-q.first);if(!l.length)return '<p class="desc">這一輪沒有偵測到異常。</p>';
@@ -2532,13 +2821,17 @@ function rtTrace(start,targets,str,pat,fz){const W=map().W;if(!targets.length)re
     for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){if(!u&&!v)continue;const nx=x+u,ny=y+v,j=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=map().H)continue;if(d[j]<bv){bv=d[j];bx=nx;by=ny}}
     if(bx===x&&by===y)break;x=bx;y=by;pts.push([x,y])}return pts}
 function rtRoutes(){const keep=sim,out={};
-  try{buildWorld();const m=map(),W=m.W;sim.zbit=new Uint8Array(W*m.H);zones().forEach(z=>{const b=(z.funcs.includes('public')?1:0)|(z.funcs.some(isTreat)?2:0);if(b)zoneCells(z).forEach(([x,y])=>sim.zbit[y*W+x]|=b)});
+  try{buildWorld();const m=map(),W=m.W;
+    // 每一床、每個座位都有人（焜哥 2026-12-09）：床位當成被佔住，路線只能走床與床之間的走道，擔架寬度也重算
+    const full=[...(sim.plan||[]),...(sim.borpBeds||[])];full.forEach(r=>markFp(r,1));computeWide();sim.fields.clear();out.full=full;
+    sim.zbit=new Uint8Array(W*m.H);zones().forEach(z=>{const b=(z.funcs.includes('public')?1:0)|(z.funcs.some(isTreat)?2:0);if(b)zoneCells(z).forEach(([x,y])=>sim.zbit[y*W+x]|=b)});
     const cells=f=>{const z=firstZone(f);return z?zoneCells(z).filter(([x,y])=>sim.walk[y*W+x]&&!sim.fp[y*W+x]):null},
     amb=zones().filter(z=>z.funcs.includes('amb')).flatMap(zoneCells),pick=l=>l.find(f=>firstZone(f));
     // 診療區那一段分岔到區內每一張床（或座位）：每床一條細線（焜哥 2026-12-01）
-    const beds=f=>{if(!f||!sim.R[f])return null;const l=sim.R[f].plan;return l.length?l.map(r=>{const c=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)c.push([x,y]);return c}):null};
+    // 床上有人，所以目標是床邊走得到的格子；畫到床邊後再補一小段進床的中心
+    const beds=f=>{if(!f||!sim.R[f])return null;const l=sim.R[f].plan;return l.length?l.map(r=>{const c=around(r).filter(([x,y])=>x>=0&&y>=0&&x<W&&y<m.H&&sim.walk[y*W+x]&&!sim.fp[y*W+x]);c.bed=r;return c}).filter(c=>c.length):null};
     const run=(start,stages,str,pat)=>{const segs=[];let cur=start;for(const t of stages){if(!t)continue;
-      if(t.beds){let first=null;for(const c of t.beds){const p=rtTrace(cur,c,str,pat);if(!p)continue;p.thin=true;segs.push(p);if(!first)first=p}if(first)cur=first[first.length-1];continue}
+      if(t.beds){let first=null;for(const c of t.beds){const p=rtTrace(cur,c,str,pat);if(!p)continue;const r=c.bed;p.push([r.x+(r.w-1)/2,r.y+(r.h-1)/2]);p.thin=true;segs.push(p);if(!first)first=p}if(first)cur=first[first.length-2];continue}
       if(!t.length)continue;const p=rtTrace(cur,t,str,pat);if(!p)continue;segs.push(p);cur=p[p.length-1]}return segs};
     const B=f=>{const b=beds(f);return b?{beds:b}:cells(f)};
     if(rtShow.has('g'))out.g=run(m.arrive,[cells('triage'),B(pick(['minor','mid','major'])),cells('pharm'),sim.exits],false,true);
@@ -2549,6 +2842,7 @@ function rtRoutes(){const keep=sim,out={};
   }catch(e){console.error(e)}finally{sim=keep}return out}
 function drawRoutePreview(){if(!svg)return;if(!rtLayer||!rtLayer.isConnected)rtLayer=el('g',{'pointer-events':'none'},svg);rtLayer.innerHTML='';
   if(mode!=='layout'||!rtShow.size||!zones().length)return;const R=rtRoutes();
+  (R.full||[]).forEach(r=>el('rect',{x:r.x+.12,y:r.y+.12,width:r.w-.24,height:r.h-.24,rx:.2,fill:'#8a7a6a','fill-opacity':.28},rtLayer));   // 每床都有人
   RT.forEach((r,ix)=>{const segs=R[r.k];if(!segs)return;const off=(ix-2)*.14;
     segs.forEach(p=>{if(p.length<2)return;el('polyline',{points:p.map(([x,y])=>`${x+.5+off},${y+.5+off}`).join(' '),fill:'none',stroke:r.c,'stroke-width':p.thin?.14:.28,'stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':p.thin?.75:.9,...(r.k==='w'?{'stroke-dasharray':'.6 .35'}:{})},rtLayer);
       const [x,y]=p[p.length-1];el('circle',{cx:x+.5+off,cy:y+.5+off,r:.3,fill:r.c,stroke:'#fff','stroke-width':.06},rtLayer)})})}
@@ -2630,7 +2924,7 @@ function buildWorld(){
 function startSim(){if(rtLayer)rtLayer.innerHTML='';if(litView){litView.remove();litView=null}hideUse();
   if(!zones().length){toast('先擺幾個功能區再開始模擬');return}
   if(isEditing()) return;
-  mode='sim'; selected=null; infoFunc=null; itemMode=null; cordMode=false; cordCur=null; tapeMode=false; selTape=null; tentMode=false; selTent=null; document.body.classList.add('simming');
+  mode='sim'; selected=null; infoFunc=null; itemMode=null; cordMode=false; cordCur=null; tapeMode=false;walkMode=false;selWalk=null; selTape=null; tentMode=false; selTent=null; document.body.classList.add('simming');
   clearTimeout(checkT);buildWorld();const m=map(),N=m.W*m.H,W=m.W;
   sim.toilets=[];for(let y=1;y<m.H-1;y++)for(let x=1;x<m.W-1;x++)if('FGRD'.includes(m.g[y][x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>m.g[y+v][x+u]==='T'))sim.toilets.push([x,y]);
   sim.staffStart=m.staffStart||autoStaffStart(m);
@@ -2716,7 +3010,8 @@ const EVENTS={
       inR=ps.filter(a=>!a.gone&&a.cat==='r').length;
       return `15 人中已到 ${arr} 人，處置完離站 ${out} 人，還在站內 ${arr-out} 人（其中紅色 ${inR} 人）；這批人等最久 ${mx} 分。`};
     return '15 名傷患（紅 3、黃 4、綠 8）在 10 分鐘內陸續抵達'}},
-  hazmat:{name:'化學災害：8 名污染患者',t:2700,ref:'遊戲假設：第 45 分鐘抵達，紅 2、黃 3、綠 3；先除污才能進檢傷',run(){const l=[['r',1,1],['r',1,1],['y',1,1],['y',0,1],['y',0,1],['g',0,1],['g',0,1],['g',0,1]];shuffle(l,sim.rnd);addP(l,30,true);return '8 名化學污染患者抵達，要先除污才能進檢傷'+(has('deconT')||has('deconG')?'':'（沒有除污區，會染污經過的醫療區）')}},
+  hazmat:{name:'化學災害：8 名污染患者，污染區處置效率減半',t:2700,ref:'遊戲假設：第 45 分鐘抵達，紅 2、黃 3、綠 3；先除污才能進檢傷；沒除污就進入的醫療區處置效率 ×0.5（處置時間變 2 倍），派 1 名工作人員清潔 30 分鐘後恢復',run(){
+    sim.evLoss=()=>{const s=sim.stats;return s.dirty?`醫療區被污染 ${s.dirty} 次（${[...s.dirtyZ].join('、')}），污染期間這些區的處置效率減半；清潔共用掉 ${(s.clean||0)*30} 分鐘人力。`:'污染患者都先除污，沒有醫療區被污染，處置效率不受影響。'};const l=[['r',1,1],['r',1,1],['y',1,1],['y',0,1],['y',0,1],['g',0,1],['g',0,1],['g',0,1]];shuffle(l,sim.rnd);addP(l,30,true);return '8 名化學污染患者（紫色）抵達，要先除污才能進檢傷。沒除污就走進醫療區，那一區會被污染：處置效率減半，要派 1 名工作人員清潔 30 分鐘才恢復'+(has('deconT')||has('deconG')?'':'。目前沒有除污區，經過的醫療區都會被污染')}},
   infect:{name:'疑似傳染病患 4 名',ref:'指引 p.14：隔離動線與穿脫防護裝備',run(){addP([['i',0],['i',0],['i',0],['i',0]]);return '4 名疑似傳染患者進站'}},
   noamb:{name:'救護車 2 小時到不了',ref:'指引 p.13：留觀區延長照護',run(){sim.noAmb=true;sim.noAmbUntil=sim.t+7200;return '重症無法轉出，留觀床被長期占用；2 小時後救護車恢復'}},
   death:{name:'3 名重症死亡、家屬崩潰',ref:'指引 p.16：遺體動線；遊戲假設：安撫 20 分',run(){addP([['b',1],['b',1],['b',1]]);const [x,y]=map().arrive;evMark({x,y,text:'家屬崩潰',col:'var(--hl)'});sim.evBase={cross:sim.stats.crossBody};
@@ -2782,7 +3077,7 @@ function evaluate(){
   if(zones().some(z=>z.funcs.includes('admin')&&z.funcs.some(f=>isTreat(f)||f==='obs')))note('行政區和醫療區合併','指揮與照護互相干擾','指引 p.16：行政與醫療區分開');
   if(amb&&maj){const d=walkFrom(amb,maj);if(d&&d>30)note(`救護車到重傷區約 ${Math.round(d)} m`,'擔架每趟都要走很久，占用搬運人力','遊戲假設：30 m 內')}
   if(amb&&obs){const d=walkFrom(obs,amb);if(d&&d>30)note(`留觀區到救護車約 ${Math.round(d)} m`,'轉出路線長，擔架占用人力','指引 p.8、p.16：轉出動線')}
-  if(!amb)note('沒有設救護車停車','擔架患者沒有固定接收與轉出點','指引 p.16');
+  if(!amb&&!arriveIndoor(map()))note('沒有設救護車停車','擔架患者沒有固定接收與轉出點','指引 p.16');
   if(!pub||pub.w*pub.h*PING_PER_CELL<5)note('公共空間不足 5 坪','MCI 時沒有地方轉成檢傷擴充區','指引 p.12、p.15');
   if(sim.dark.size)note(`${[...sim.dark].map(id=>{const z=zones().find(q=>q.id===id);return z?zoneLabel(z).join('＋'):''}).join('、')}沒有接到電`,'插座不夠或太遠，處置變慢','指引附件五');
   if(s.deconG||s.deconT)note(`除污 ${(s.deconG||0)+(s.deconT||0)} 人（一般 ${s.deconG||0}、技術 ${s.deconT||0}）`,'污染患者先除污、再檢傷，醫療區才不會被染污','遊戲假設：一般除污 3 分鐘自己做；技術除污 10 分鐘，1 醫護＋2 名協助');
@@ -2885,7 +3180,7 @@ $('#tutBtn').onclick=()=>{tutI=0;tutShow()};$('#tutSkip').onclick=tutClose;$('#t
 
 // 頂列
 function renderTabs(){const L=[...BUILTIN,{id:'custom',tab:'自訂場地'}];$('#mapSel').innerHTML=L.map(m=>`<option value="${m.id}"${m.id===state.mapId?' selected':''}>${m.tab}</option>`).join('');$('#tabs').innerHTML=[...BUILTIN,{id:'custom',tab:'自訂場地'}].map(m=>`<button class="tab" role="tab" type="button" aria-selected="${m.id===state.mapId}" data-m="${m.id}">${m.tab}</button>`).join('')}
-$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(!b)return;if(mode==='sim')stopSim();state.mapId=b.dataset.m;if(state.mapId==='custom'&&!state.custom){newCustom();rebuildCustom()}selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;edMeasure=null;edUndo=[];renderTabs();drawBase();drawZones();applyZoom()});
+$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(!b)return;if(mode==='sim')stopSim();state.mapId=b.dataset.m;if(state.mapId==='custom'&&!state.custom){newCustom();rebuildCustom()}selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;walkMode=false;selWalk=null;edMeasure=null;edUndo=[];renderTabs();drawBase();drawZones();applyZoom()});
 const hasXray=m=>m.g.some(r=>r.includes('X'))||zones().some(z=>z.funcs.includes('xray'));
 function renderRad(){const b=$('#radBtn');if(!b)return;const x=hasXray(map());b.disabled=!x;const h=$('#radHint');if(h)h.textContent=x?'沒有放射師時由醫師操作 X 光':'要先擺 X 光室（或場地有 X 光機）';b.classList.toggle('on',!!state.rad);b.setAttribute('aria-pressed',String(!!state.rad))}
 renderRtRow();$('#rtRow').addEventListener('click',ev=>{const b=ev.target.closest('[data-rt]');if(!b)return;const k=b.dataset.rt;rtShow.has(k)?rtShow.delete(k):rtShow.add(k);renderRtRow();drawRoutePreview()});
@@ -2894,8 +3189,8 @@ function renderBorp(){const b=$('#borpBtn');b.classList.toggle('on',!!state.borp
 $('#borpBtn').onclick=()=>{if(mode==='sim')stopSim();if(isEditing()){toast('先完成場地再切換');return}
   state.borp=!state.borp;
   if(state.borp){const n=allMaps().map(m=>m.id).filter(id=>!(state.layouts[id+'@b']||[]).length&&!(state.tents[id+'@b']||[]).length&&!(state.tapes[id+'@b']||[]).length);
-    n.forEach(id=>{const c=v=>JSON.parse(JSON.stringify(v||[]));state.layouts[id+'@b']=c(state.layouts[id]);state.tapes[id+'@b']=c(state.tapes[id]);state.tents[id+'@b']=c(state.tents[id])})}
-  selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;itemMode=null;cordMode=false;cordCur=null;
+    n.forEach(id=>{const c=v=>JSON.parse(JSON.stringify(v||[]));state.layouts[id+'@b']=c(state.layouts[id]);state.tapes[id+'@b']=c(state.tapes[id]);state.walks[id+'@b']=c(state.walks[id]);state.tents[id+'@b']=c(state.tents[id])})}
+  selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;walkMode=false;selWalk=null;itemMode=null;cordMode=false;cordCur=null;
   allMaps().forEach(refreshGrid);renderBorp();drawBase();drawZones();applyZoom();save();
   toast(state.borp?'第三類急救站：BORP 進駐，多了 3 張卡片':'回到一般急救站')};
 $('#zoomIn').onclick=()=>{state.zoom=Math.min(3,state.zoom*1.25);applyZoom();save()};
@@ -2905,11 +3200,11 @@ let clearArmed=false,clearT;
 $('#clearMap').onclick=ev=>{
   if(mode==='sim'||isEditing()||!zones().length&&!tents().length&&!tapes().length) return;
   if(!clearArmed){clearArmed=true;ev.target.textContent='再按一次確認清空';clearTimeout(clearT);clearT=setTimeout(()=>{clearArmed=false;ev.target.textContent='清空本圖'},2500);return}
-  clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];state.tents[LK(state.mapId)]=[];fitems().length=0;fcords().length=0;cordCur=null;selItem=null;selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
+  clearArmed=false;ev.target.textContent='清空本圖';state.layouts[LK(state.mapId)]=[];state.tapes[LK(state.mapId)]=[];walks().length=0;state.tents[LK(state.mapId)]=[];fitems().length=0;fcords().length=0;cordCur=null;selItem=null;selected=null;selTape=null;selTent=null;refreshGrid(map());drawBase();drawZones();toast('已清空');
 };
 // 匯出／匯入配置（焜哥 2026-12-01）：區塊、器材、延長線、帳篷、封鎖線；自訂場地連場地一起存
 $('#expLayout').onclick=()=>{if(isEditing()){toast('先完成場地再匯出');return}const k=LK(state.mapId),m=map();
-  const d={app:'medical-station-layout',v:1,saved:new Date().toISOString(),mapId:state.mapId,borp:!!state.borp,layout:zones(),tents:tents(),tapes:tapes(),items:fitems(),cords:fcords()};
+  const d={app:'medical-station-layout',v:1,saved:new Date().toISOString(),mapId:state.mapId,borp:!!state.borp,layout:zones(),tents:tents(),tapes:tapes(),walks:walks(),items:fitems(),cords:fcords()};
   if(state.mapId==='custom')d.custom=state.custom;
   const txt=JSON.stringify(d,null,1),filename=`急救站配置_${m.title||m.tab}${state.borp?'_BORP':''}.json`;
   // 在 claude.ai artifact 裡要走 downloads 能力，一般下載會被擋（12-02）；都不行就顯示文字讓人複製
@@ -2929,9 +3224,9 @@ $('#impFile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().the
   if(d.mapId==='custom'&&!d.custom){toast('配置檔缺少自訂場地資料');return}
   if(mode==='sim')stopSim();state.borp=!!d.borp;state.mapId=d.mapId;if(d.mapId==='custom'){state.custom=d.custom;rebuildCustom()}
   ensureState();const k=LK(d.mapId),c=v=>Array.isArray(v)?JSON.parse(JSON.stringify(v)):[];
-  state.layouts[k]=c(d.layout);state.tents[k]=c(d.tents);state.tapes[k]=c(d.tapes);state.items=state.items||{};state.items[k]=c(d.items);state.cords=state.cords||{};state.cords[k]=c(d.cords);
+  state.layouts[k]=c(d.layout);state.tents[k]=c(d.tents);state.tapes[k]=c(d.tapes);state.walks=state.walks||{};state.walks[k]=c(d.walks);state.items=state.items||{};state.items[k]=c(d.items);state.cords=state.cords||{};state.cords[k]=c(d.cords);
   const mx=Math.max(0,...[...state.layouts[k],...state.tents[k],...state.tapes[k]].map(o=>+o.id||0));state.nextId=Math.max(state.nextId||1,mx+1);
-  selected=null;infoFunc=null;selTent=null;selTape=null;selItem=null;tentMode=false;tapeMode=false;itemMode=null;cordMode=false;cordCur=null;
+  selected=null;infoFunc=null;selTent=null;selTape=null;selItem=null;tentMode=false;tapeMode=false;walkMode=false;selWalk=null;itemMode=null;cordMode=false;cordCur=null;
   allMaps().forEach(refreshGrid);renderBorp();renderTabs();drawBase();drawZones();applyZoom();save();toast('已匯入配置')})};
 window.addEventListener('resize',()=>applyZoom());
 // 手機版：場地下拉、⋯ 選單、下方抽屜分頁
