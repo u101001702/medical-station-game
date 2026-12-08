@@ -1852,7 +1852,7 @@ const m=map(),W=m.W,D=2*CM,inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,
     const sIn=sides.filter(e=>e.every(([u,v])=>inZ(u,v)&&floor(u,v))),sAny=sides.map(e=>e.filter(([u,v])=>inZ(u,v)));
     if(!ends.length||(major?sIn.length<2:!sIn.length))continue;
     const cells=[];for(let v=y;v<y+h;v++)for(let u=x;u<x+w;u++)cells.push(v*W+u);
-    C.push({r,cells,side:sAny.flat().map(([u,v])=>v*W+u),ends:ends.map(e=>e.map(([u,v])=>v*W+u)),d:stepsIn(r)})}
+    C.push({r,cells,side:sAny.flat().map(([u,v])=>v*W+u),sideAll:sides.flat().filter(([u,v])=>u>=0&&v>=0&&u<W&&v<m.H),ends:ends.map(e=>e.map(([u,v])=>v*W+u)),d:stepsIn(r)})}
   C.sort((p,q)=>p.d-q.d);
   const key=r=>r.x+','+r.y+','+r.w+','+r.h,fx=fixed.map(r=>C.find(c=>key(c.r)===key(r)));if(fx.some(c=>!c))return [];
   const occ=new Uint8Array(m.W*m.H),sel=[...fx];fx.forEach(c=>c.cells.forEach(k=>occ[k]=1));let best=fx.slice(),sols=[],nodes=0,used=fx.reduce((n,c)=>n+c.cells.length,0);const area=z.w*z.h,hit=a=>a.some(k=>occ[k]);
@@ -1866,7 +1866,8 @@ const m=map(),W=m.W,D=2*CM,inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)seen[y*W+x]=0;q.length=0;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(!inZ(x,y)&&s0[i]&&wd[i]){seen[i]=1;q.push(i)}}
     for(let h=0;h<q.length;h++){const i=q[h],x=i%W,y=(i/W)|0;for(const [u,v] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){if(u<x0||u>x1||v<y0||v>y1)continue;const j=v*W+u;if(!seen[j]&&wd[j]){seen[j]=1;q.push(j)}}}
-    return sel.every(c=>around(c.r).some(([u,v])=>u>=x0&&u<=x1&&v>=y0&&v<=y1&&seen[v*W+u]))};
+    // 擔架要停在床的長邊旁（和 gridTry 的 sideNear 一致，焜哥 2026-12-09）；只到床頭、床尾的不算
+    return sel.every(c=>c.sideAll.some(([u,v])=>u>=x0&&u<=x1&&v>=y0&&v<=y1&&seen[v*W+u]))};
   // 同一區、周圍格子沒變就沿用上次算好的排法（佈置時每改一下就會重算整站）
   let sig=`${m.id}|${z.x},${z.y},${z.w},${z.h}|${major?1:0}|${fixed.map(key).join(';')}|`;for(let y=Math.max(0,y0-1);y<=Math.min(m.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(W-1,x1+1);x++){const i=y*W+x;sig+=(base(i)?1:0)+(s0[i]?2:0)+(sim.slotCell[i]?4:0)+(sim.nobed[i]?8:0)}
   if(PACK_CACHE.has(sig))return PACK_CACHE.get(sig);
@@ -1918,18 +1919,33 @@ function gridBest0(z,bed,needStr){let best=null;
     better=t=>t.kept.length>best.kept.length||(t.kept.length===best.kept.length&&tidy(t)>tidy(best));
   const seen=new Set(),bases=grids.filter(t=>t.kept.length).sort((p,q)=>q.kept.length-p.kept.length).filter(t=>{const k=t.kept.map(r=>r.x+','+r.y+','+r.w).sort().join(';');if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
   for(const g of bases)for(const rs of packRects(z,major,g.kept)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,true);if(better(t))best=t;if(t.kept.length===rs.length)break}
-  for(const rs of packRects(z,major)){if(rs.length<=best.kept.length)break;const t=gridTry(rs,needStr,true);if(better(t))best=t;if(t.kept.length===rs.length)break}
+  // 同樣床數的幾種排法都試，挑整齊的（焜哥 2026-12-09：原本第一個合格就停，常挑到直橫混雜的）
+  for(const rs of packRects(z,major)){if(rs.length<best.kept.length)break;const t=gridTry(rs,needStr,true);if(better(t))best=t}
   return tidyBest(z,major,needStr,best)}
 // 整齊的排法床數不少於目前最好的，就換成整齊的
 function tidyBest(z,major,needStr,best){const n=best?best.kept.length:0;let tried=0;
   for(const c of bandRects(z,major)){if(c.rs.length<n||tried>=40)break;tried++;const t=gridTry(c.rs,needStr,true);if(t.kept.length===c.rs.length&&t.kept.length>=n)return t}
   return best}
+// ---- 排床背景改進（焜哥 2026-12-09）：先用快速排法顯示，佈置時趁空檔對每一區做「拿掉幾床、重新補床」的局部搜尋，
+// 找到更多床（平手時更整齊）的排法就記下來（依整站配置記，同樣配置再出現直接用，也存在瀏覽器裡），重算後換上 ----
+const tidyN=k=>k.filter(r=>k.some(o=>o!==r&&(o.w>o.h)===(r.w>r.h)&&(o.x===r.x||o.y===r.y))).length;
+const REFINED=new Map();try{const o=JSON.parse(localStorage.getItem('mrs-refine-v1')||'[]');o.forEach(([k,v])=>REFINED.set(k,v))}catch(e){}
+function refineSave(){try{const a=[...REFINED].slice(-150);localStorage.setItem('mrs-refine-v1',JSON.stringify(a))}catch(e){}}
+function strHash(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+t.length.toString(36)}
+function layoutSig(){const k=LK(state.mapId),c=state.custom;
+  return strHash(JSON.stringify([state.mapId,!!state.borp,zones().map(z=>[z.x,z.y,z.w,z.h,z.funcs]),fitems().map(i=>[i.k,i.x,i.y,i.r||0]),tapes().map(t=>[t.x,t.y,t.w,t.h]),tents().map(t=>[t.x,t.y,t.w,t.h,t.shape||'']),walks().map(t=>[t.x,t.y,t.w,t.h]),state.mapId==='custom'&&c?[c.g,c.arrive]:0]))}
+const unitKey=(sig,z)=>sig+'|'+[z.x,z.y,z.w,z.h,z.funcs.join('+')].join(',');
 function buildPlan(){const W=map().W,zs=zones().filter(z=>z.funcs.some(f=>GRID_F.includes(f))),rank=z=>Math.min(...z.funcs.map(f=>GRID_F.includes(f)?GRID_F.indexOf(f):9));
   // 相同功能緊貼的區塊合併成一區，用合併後的形狀重新排最多床（焜哥 2026-11-20）；外接矩形裡不屬於這一區的格子不能擺床，但可以走
-  const units=groupUnits(zs).sort((p,q)=>rank(p.z)-rank(q.z));
+  const units=groupUnits(zs).sort((p,q)=>rank(p.z)-rank(q.z));sim.sig=layoutSig();
   const placed=[];sim.prevBeds=[];   // BORP 床的位置是定點（sim.anchors、手術室門口 sim.gates），gridTry 已保證一般床不會堵住它們的擔架通道   // 已排好的隔壁區床位：後排的區不能擋到它們的走道、擔架路線（焜哥 2026-11-20）
   for(const {z,L} of units){maskUnit(z,L);const wantBed=z.funcs.some(isSpace),needStr=z.funcs.some(f=>BED_F.includes(f));
     let g=wantBed?gridBest(z,true,needStr):null,bed=wantBed;
+    // 背景找到更好的排法：在目前的狀況重新檢查一次（擔架、出入口都要過），合格而且比較好才換上
+    if(wantBed&&sim.sig){const R=REFINED.get(unitKey(sim.sig,z));if(R&&R.length&&(!g||R.length>=g.kept.length)){const major=z.funcs.includes('major');
+      sim.bedFilter=r=>sidesOK(r,false)&&!!headStrip(r)&&(!major||!!bedStrip(r));
+      try{const t=gridTry(R.map((r,i)=>({x:r[0],y:r[1],w:r[2],h:r[3],band:i})),needStr,true);
+        if(t.kept.length===R.length&&(!g||t.kept.length>g.kept.length||tidyN(t.kept)>tidyN(g.kept)))g=t}finally{sim.bedFilter=null}}}
     if(!g||!g.kept.length){g=gridBest(z,false,false);bed=false}
     // 離入口近的那排先編號，同一排依序往下
     const near={};g.kept.forEach(r=>near[r.band]=Math.min(near[r.band]??1e6,stepsIn(r)));
@@ -1937,10 +1953,80 @@ function buildPlan(){const W=map().W,zs=zones().filter(z=>z.funcs.some(f=>GRID_F
     slots.forEach((r,i)=>{const sp={x:r.x,y:r.y,w:r.w,h:r.h,bed,no:i+1};
       if(!bed)sp.seats=[sp];else{const u=r.w>r.h?{x:r.x+CM,y:r.y}:{x:r.x,y:r.y+CM},pair=[{x:r.x,y:r.y,w:CM,h:CM},{...u,w:CM,h:CM}];sp.seats=pair.sort((p,q)=>stepsIn(q)-stepsIn(p))}
       markFp(sp,1);placed.push(sp);z.funcs.forEach(f=>{if(GRID_F.includes(f))sim.R[f].plan.push(sp)})});
-    {computeWide();reach(false,sim.rw);reach(true,sim.rs);const nr=(r,a)=>around(r).some(([x,y])=>a[y*W+x]);placed.slice(-slots.length).forEach(sp=>{if(nr(sp,sim.rw)){sp.sOK=needStr&&nr(sp,sim.rs);sim.prevBeds.push(sp)}})}
+    {computeWide();reach(false,sim.rw);reach(true,sim.rs);const nr=(r,a)=>around(r).some(([x,y])=>a[y*W+x]);placed.slice(-slots.length).forEach(sp=>{if(nr(sp,sim.rw)){sp.sOK=bed&&sideNear(sp,sim.rs);sim.prevBeds.push(sp)}})}
     sim.nobed.fill(0)}
   placed.forEach(r=>{markFp(r,0);for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sim.planCell[y*W+x]=1});
   sim.prevBeds=null;computeWide();sim.plan=placed}
+let RF=null;   // 進行中的背景改進
+function scheduleRefine(){if(mode!=='layout'||isEditing()||!zones().length)return;const sig=layoutSig();if(RF&&RF.sig===sig)return;
+  RF={sig,jobs:null,i:0,changed:false};setTimeout(()=>refineStep(sig),400)}
+function refineStep(sig){const job=RF;if(!job||job.sig!==sig)return;
+  if(mode!=='layout'||isEditing()||layoutSig()!==sig){RF=null;return}
+  if(drag){setTimeout(()=>refineStep(sig),300);return}   // 正在拖東西就等一下，不搶畫面
+  const keep=sim;let done=false;
+  try{
+    if(!job.T){buildWorld();job.T=sim;const T=sim,W=map().W,zs=zones().filter(z=>z.funcs.some(f=>GRID_F.includes(f)));
+      job.jobs=groupUnits(zs).filter(u=>u.z.funcs.some(isSpace)).map(u=>({...u,key:unitKey(sig,u.z),beds:T.plan.filter(r=>r.bed&&u.L.some(q=>r.x>=q.x&&r.y>=q.y&&r.x<q.x+q.w&&r.y<q.y+q.h))})).filter(u=>u.beds.length||u.z.w*u.z.h>=24);
+      job.jobs.forEach(u=>{u.used=0;u.stall=0});}
+    else sim=job.T;
+    const u=job.jobs[job.i];if(!u){done=true;return}
+    const t0=performance.now();refineUnit(u,job,t0+22);u.used+=performance.now()-t0;
+    if(u.used>2500||u.stall>600)job.i++;
+  }catch(e){console.error(e);job.i++}
+  finally{sim=keep;
+    if(done){RF.finished=true;if(job.changed){refineSave();scheduleCheck()}}
+    else setTimeout(()=>refineStep(sig),job.i<job.jobs.length?40:0)}}
+// 一區的局部搜尋：拿掉附近 1–3 床，按「跟現有床對齊的優先、其次隨機」重新補床；床多的贏，一樣多時整齊的贏
+function refineUnit(u,job,until){const T=sim,m=map(),W=m.W,z=u.z,major=z.funcs.includes('major'),D=2*CM;
+  if(job.cur!==u&&u.C){T.plan.forEach(r=>markFp(r,0));u.others.forEach(r=>markFp(r,1));T.nobed.fill(0);maskUnit(z,u.L)}job.cur=u;
+  if(!u.C){ // 第一次：其他區的床固定佔位，這區的床拿掉，產生候選位置
+    u.others=T.plan.filter(r=>!u.beds.includes(r));T.plan.forEach(r=>markFp(r,0));u.others.forEach(r=>markFp(r,1));T.nobed.fill(0);maskUnit(z,u.L);
+    const inZ=(x,y)=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h,floor=(x,y)=>m.g[y][x]==='F'&&!T.fp[y*W+x]&&!T.slotCell[y*W+x]&&!T.nobed[y*W+x];
+    const mk=(r,force)=>{const {x,y,w,h}=r,vert=h>w,line=(f,n)=>[...Array(n).keys()].map(f),
+      sides=vert?[line(i=>[x-1,y+i],h),line(i=>[x+w,y+i],h)]:[line(i=>[x+i,y-1],w),line(i=>[x+i,y+h],w)],
+      ends=(vert?[line(i=>[x+i,y-1],w),line(i=>[x+i,y+h],w)]:[line(i=>[x-1,y+i],h),line(i=>[x+w,y+i],h)]).filter(e=>e.every(([a,b])=>inZ(a,b)&&floor(a,b)));
+      const sIn=sides.filter(e=>e.every(([a,b])=>inZ(a,b)&&floor(a,b)));
+      if(!force&&(!ends.length||(major?sIn.length<2:!sIn.length)))return null;
+      const cells=[];for(let v=y;v<y+h;v++)for(let a=x;a<x+w;a++)cells.push(v*W+a);
+      return {r:{x,y,w,h},cells,side:sides.map(e=>e.filter(([a,b])=>inZ(a,b))).flat().map(([a,b])=>b*W+a),ends:ends.map(e=>e.map(([a,b])=>b*W+a))}};
+    u.C=[];for(const [w,h] of [[CM,D],[D,CM]])for(let y=z.y;y+h<=z.y+z.h;y++)for(let x=z.x;x+w<=z.x+z.w;x++){const r={x,y,w,h};if(!rectFree(r,floor))continue;const c=mk(r);if(c)u.C.push(c)}
+    const key=r=>r.x+','+r.y+','+r.w+','+r.h,byK=new Map(u.C.map(c=>[key(c.r),c]));
+    u.cur=u.beds.map(r=>byK.get(key(r))||mk(r,true));u.best=u.cur.slice();u.bestN=u.cur.length;u.bestT=tidyN(u.cur.map(c=>c.r));
+    // 原本就合格的其他床，改完之後也要合格（擔架停得到長邊、人走得到）
+    u.beds.forEach(r=>markFp(r,1));computeWide();reach(false,T.rw);reach(true,T.rs);
+    const nr=(r,a)=>around(r).some(([x,y])=>x>=0&&y>=0&&x<W&&y<m.H&&a[y*W+x]);
+    u.keepW=u.others.filter(o=>nr(o,T.rw));u.keepS=u.others.filter(o=>o.bed&&sideNear(o,T.rs));
+    u.beds.forEach(r=>markFp(r,0));
+    u.occ=new Uint8Array(W*m.H);u.rnd=mulberry32(7)}
+  const occ=u.occ,hit=a=>a.some(k=>occ[k]),C=u.C;
+  const valid=sel=>{sel.forEach(c=>markFp(c.r,1));computeWide();reach(false,T.rw);reach(true,T.rs);
+    const nr=(r,a)=>around(r).some(([x,y])=>x>=0&&y>=0&&x<W&&y<m.H&&a[y*W+x]);
+    const ok=sel.every(c=>nr(c.r,T.rw)&&sideNear(c.r,T.rs))&&u.keepW.every(o=>nr(o,T.rw))&&u.keepS.every(o=>sideNear(o,T.rs))&&T.exits.every(([x,y])=>T.rw[y*W+x])&&T.anchors.every(i=>T.rs[i])&&T.gates.every(l=>l.some(i=>T.rs[i]));
+    sel.forEach(c=>markFp(c.r,0));return ok};
+  const fits=(sel,c)=>{if(hit(c.cells)||hit(c.side))return false;c.cells.forEach(k=>occ[k]=1);const r=c.ends.some(e=>!hit(e))&&sel.every(o=>!hit(o.side)&&o.ends.some(e=>!hit(e)));c.cells.forEach(k=>occ[k]=0);return r};
+  while(performance.now()<until){
+    // 破壞：以隨機一床（或隨機一點）為中心，拿掉附近的床
+    const sel=u.best.slice(),R=u.rnd;const cx=sel.length&&R()<.85?(()=>{const c=sel[(R()*sel.length)|0].r;return [c.x+c.w/2,c.y+c.h/2]})():[z.x+R()*z.w,z.y+R()*z.h];
+    const rad=R()<.15?6+R()*10:2.5+R()*5;const rest=sel.filter(c=>Math.hypot(c.r.x+c.r.w/2-cx[0],c.r.y+c.r.h/2-cx[1])>rad);
+    occ.fill(0);rest.forEach(c=>c.cells.forEach(k=>occ[k]=1));
+    // 修補：對齊現有床的候選優先，其餘隨機
+    const al=c=>rest.some(o=>(o.r.w>o.r.h)===(c.r.w>c.r.h)&&(o.r.x===c.r.x||o.r.y===c.r.y))?1:0;
+    const cand=C.filter(c=>Math.hypot(c.r.x+c.r.w/2-cx[0],c.r.y+c.r.h/2-cx[1])<=rad+4).map(c=>[c,al(c)*(R()<.7?1:0)+R()*.9]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+    // 在拆掉的那塊做小範圍窮舉（最多 500 步）：床最多、平手時整齊的補法
+    let out=rest.slice(),bestAdd=[],bestScore=-1,nodes=0;const cur=[],cellsFree=new Set();cand.forEach(c=>c.cells.forEach(k=>{if(!occ[k])cellsFree.add(k)}));
+    const score=()=>cur.length*1000+tidyN([...rest,...cur].map(c=>c.r));
+    const dfs=i=>{if(++nodes>500)return;const sc=score();if(sc>bestScore){bestScore=sc;bestAdd=cur.slice()}
+      if((cur.length+Math.floor(cellsFree.size/(D*CM)))*1000+999<bestScore)return;
+      for(let j=i;j<cand.length;j++){const c=cand[j];if(!fits([...rest,...cur],c))continue;cur.push(c);c.cells.forEach(k=>occ[k]=1);dfs(j+1);cur.pop();c.cells.forEach(k=>occ[k]=0);if(nodes>500)return}};
+    dfs(0);out=[...rest,...bestAdd];bestAdd.forEach(c=>c.cells.forEach(k=>occ[k]=1));
+    let n=out.length,t=tidyN(out.map(c=>c.r));
+    if(n<u.bestN||(n===u.bestN&&t<u.bestT)){u.stall++;continue}
+    let ok=valid(out);
+    // 不合格：把新補的床一張一張拿掉再試（最多 3 次）
+    const added=out.filter(c=>!rest.includes(c));for(let k=0;!ok&&k<3&&added.length;k++){const d=added.pop();out.splice(out.indexOf(d),1);n=out.length;t=tidyN(out.map(c=>c.r));if(n<u.bestN||(n===u.bestN&&t<u.bestT))break;ok=valid(out)}
+    if(!ok||n<u.bestN||(n===u.bestN&&t<=u.bestT)){if(ok&&n===u.bestN&&t===u.bestT)u.best=out;u.stall++;continue}   // 一樣好也換過去，搜尋才走得開
+    u.best=out;u.bestN=n;u.bestT=t;u.stall=0;job.changed=true;
+    REFINED.delete(u.key);REFINED.set(u.key,out.map(c=>[c.r.x,c.r.y,c.r.w,c.r.h]))}}
 function drawPlan(){(sim.borpBeds||[]).forEach(r=>{el('rect',{x:r.x+.06,y:r.y+.06,width:r.w-.12,height:r.h-.12,rx:.2,class:r.f==='or'?'plan ortable':'plan'},fpLayer);
   if(r.f==='or'){const t=el('text',{x:r.x+r.w/2,y:r.y+r.h+1,class:'orlbl'},fpLayer);t.textContent='手術台'}});
   sim.plan.forEach(r=>{el('rect',{x:r.x+.06,y:r.y+.06,width:r.w-.12,height:r.h-.12,rx:.2,class:'plan'},fpLayer);
@@ -2809,7 +2895,7 @@ const clock=t=>{const mm=Math.floor(t/60),h=8+Math.floor(mm/60);return `${String
 let checkT=0,lastCheck=null;
 function scheduleCheck(){clearTimeout(checkT);
   if(mode!=='layout'||isEditing()||!zones().length){lastCheck=null;if(alertLayer)alertLayer.innerHTML='';if(fpLayer)fpLayer.innerHTML='';return}
-  checkT=setTimeout(()=>{if(mode!=='layout'||isEditing())return;lastCheck=layoutCheck();drawCheck();renderInfo();drawRoutePreview()},350)}
+  checkT=setTimeout(()=>{if(mode!=='layout'||isEditing())return;lastCheck=layoutCheck();drawCheck();renderInfo();drawRoutePreview();scheduleRefine()},350)}
 // ---- 動線預覽（焜哥 2026-12-01）：佈置時直接畫出各類患者、垃圾預計的路線，不跑模擬 ----
 const RT=[{k:'g',n:'輕症',c:'var(--ln-pg)'},{k:'y',n:'中症',c:'var(--ln-py)'},{k:'r',n:'重症（擔架）',c:'var(--ln-pr)'},{k:'i',n:'疑似傳染',c:'var(--ln-pi)'},{k:'w',n:'垃圾',c:'var(--ln-waste)'}];
 let rtShow=new Set(),rtLayer=null;
