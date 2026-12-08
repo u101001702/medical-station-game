@@ -137,6 +137,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .gridline{stroke:var(--line-faint);stroke-width:.04}
 .roomlbl{fill:var(--chalk-dim);font-family:var(--f-display);font-size:1.4px;text-anchor:middle;pointer-events:none}
 .dim{pointer-events:none}.dim line{stroke:var(--chalk);stroke-width:.1}.dim text{fill:var(--chalk);font-family:var(--f-mono);font-size:1.15px;text-anchor:middle}.dim rect{fill:var(--dim-bg);stroke:var(--chalk);stroke-width:.06}
+body.noroomnote .roomnote,body.noroomnote .roomlbl{display:none}   /* 頂端「底圖分區說明」開關（焜哥 2026-12-09） */
 .roomnote{fill:var(--hl);font-family:var(--f-body);font-size:1px;text-anchor:middle;pointer-events:none}
 .outlbl{fill:var(--outlbl);font-family:var(--f-display);font-size:1.6px;pointer-events:none}
 .fxlbl{fill:var(--chalk);font-family:var(--f-body);font-size:1px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -259,7 +260,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
   .msel{display:block;flex:1 1 auto;min-width:0;font:inherit;font-size:14px;color:var(--chalk);background:var(--panel);border:1px solid var(--panel-line);border-radius:6px;padding:5px 6px}
   .mmore{display:inline-block}
   .tools{margin-left:0;width:100%;gap:5px}
-  .tools>*:not(#runSim):not(#moreBtn):not(#editDone){display:none}
+  .tools>*:not(#runSim):not(#moreBtn):not(#editDone):not(#roomNoteBtn){display:none}
   .psec-map{display:none!important}
   body.more .tools{flex-wrap:wrap}
   body.more .tools>*:not([hidden]){display:inline-block!important}
@@ -291,6 +292,7 @@ button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
     <select class="msel" id="mapSel" aria-label="場地"></select>
 
     <div class="tools">
+      <button class="tbtn on" id="roomNoteBtn" type="button" aria-pressed="true" title="顯示／隱藏地圖背景的房間、走廊名稱和說明（尺寸、坪數、有水槽等）。開始運作後預設關閉">底圖分區說明</button>
       <button class="tbtn" id="themeBtn" type="button" title="切換白底／深藍藍圖配色">藍圖</button>
       <button class="tbtn" id="zoomOut" type="button" aria-label="縮小">－</button>
       <button class="tbtn" id="zoomFit" type="button">符合視窗</button>
@@ -1021,8 +1023,8 @@ function drawBase(){renderRad();
     if(m.feats[k]==='outlet'){el('circle',{cx:.5,cy:.5,r:.26,fill:'none',stroke:'var(--hl)','stroke-width':.07},g);el('line',{x1:.4,y1:.38,x2:.4,y2:.6,stroke:'var(--hl)','stroke-width':.07},g);el('line',{x1:.6,y1:.38,x2:.6,y2:.6,stroke:'var(--hl)','stroke-width':.07},g)}
   }
   // 房間名稱（畫在房間頂端，避免被區塊蓋住）
-  // 房間字縮小（焜哥 2026-12-09：字太大畫面很亂；內建地圖、自訂場地一起）：名稱 1.0、尺寸 0.75（原本 1.6、1.1）
-  const RK={fs:1.4,nt:1,y1:1.6,y2:2.8,y3:4,y4:5.2,y5:4};   // 12-09 縮小後手機看太小，放大回原本大小（焜哥）
+  // 房間字：名稱 1.4、尺寸坪數 1.0（焜哥 2026-12-09 指定）
+  const RK={fs:1.4,nt:1,y1:1.6,y2:2.8,y3:4,y4:5.2,y5:4};
   m.rooms.forEach(r=>{if(r.small)return;
     if(r.big){el('text',{x:r.x+r.w/2,y:r.y+r.h-.6,class:'roomlbl'},baseLayer).textContent=r.name;return}
     const fs=RK.fs;
@@ -1034,7 +1036,7 @@ function drawBase(){renderRad();
     if(two){note(size,r.y+RK.y2,dimC);note(area,r.y+RK.y3,dimC)}else note(`${size}・${area}`,r.y+RK.y2,dimC);
     if(r.note) note(r.note,r.y+(two?RK.y4:RK.y5));
   });
-  if(m.corridor) el('text',{x:m.corridor.x,y:m.corridor.y,class:'roomlbl'},baseLayer).textContent=m.corridor.t;
+  if(m.corridor) el('text',{x:m.corridor.x,y:m.corridor.y,class:'roomlbl corrlbl'},baseLayer).textContent=m.corridor.t;
   m.outLabels.forEach(o=>el('text',{x:o.x,y:o.y,class:'outlbl'},baseLayer).textContent=o.t);
   m.entrances.forEach(e=>{
     const off={w:[-.4,0,'end'],e:[1.4,0,'start'],n:[.5,-.6,'middle'],s:[.5,2.4,'middle']}[e.side];
@@ -2921,7 +2923,9 @@ function buildWorld(){
   {computeWide();reach(true,sim.rs);sim.gates=sim.gates.filter(l=>l.some(i=>sim.rs[i]));sim.anchors=sim.anchors.filter(i=>sim.rs[i])}
   buildPlan();
 }
-function startSim(){if(rtLayer)rtLayer.innerHTML='';if(litView){litView.remove();litView=null}hideUse();
+// 底圖分區說明開關：佈置時預設打開，開始運作後預設關閉；中途可以隨時用頂端按鈕切換
+function setRoomNote(on){document.body.classList.toggle('noroomnote',!on);const b=$('#roomNoteBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+function startSim(){setRoomNote(false);if(rtLayer)rtLayer.innerHTML='';if(litView){litView.remove();litView=null}hideUse();
   if(!zones().length){toast('先擺幾個功能區再開始模擬');return}
   if(isEditing()) return;
   mode='sim'; selected=null; infoFunc=null; itemMode=null; cordMode=false; cordCur=null; tapeMode=false;walkMode=false;selWalk=null; selTape=null; tentMode=false; selTent=null; document.body.classList.add('simming');
@@ -2955,7 +2959,7 @@ function loop(now){
   if(mode==='sim') rafId=requestAnimationFrame(loop);
 }
 function endSim(){sim.ended=true;renderUse();sim.running=false;if(!sim.lines.size)sim.showPat=sim.showStaff=true;alertLayer.innerHTML='';drawHeat();renderInfo();renderSimBar();if(isMobile())setMTab('side')}
-function stopSim(){if(litView){litView.remove();litView=null}hideUse();
+function stopSim(){setRoomNote(true);if(litView){litView.remove();litView=null}hideUse();
   document.querySelectorAll('.outdark').forEach(e=>e.remove());
   cancelAnimationFrame(rafId); mode='layout'; sim=null; document.body.classList.remove('simming');
   if(agentLayer) agentLayer.innerHTML=''; if(alertLayer) alertLayer.innerHTML=''; if(heatLayer) heatLayer.innerHTML=''; if(fpLayer) fpLayer.innerHTML='';
@@ -3240,6 +3244,7 @@ const isDark=()=>document.documentElement.dataset.theme==='dark';
 function setTheme(t){const r=document.documentElement;if(t==='dark')r.dataset.theme='dark';else delete r.dataset.theme;
   const b=$('#themeBtn');b.textContent=t==='dark'?'白底':'藍圖';b.setAttribute('aria-label',t==='dark'?'切換成白底':'切換成深藍藍圖');
   try{localStorage.setItem('mrs-theme',t)}catch(e){} if(sim&&heatLayer)drawHeat()}
+$('#roomNoteBtn').addEventListener('click',()=>setRoomNote(document.body.classList.contains('noroomnote')));
 $('#themeBtn').addEventListener('click',()=>setTheme(isDark()?'light':'dark'));
 
 function start(data){
