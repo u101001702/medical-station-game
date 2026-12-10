@@ -284,6 +284,46 @@ body.noroomnote .roomnote,body.noroomnote .roomlbl{display:none}   /* 頂端「�
   .palette h2{display:none}
   .pane h2{font-size:15px;padding:8px 10px 4px}
 }
+/* 列印配置圖（焜哥 2026-12-10）：畫面上是預覽，列印時只印 #printSheet */
+#printSheet{position:fixed;inset:0;z-index:200;overflow:auto;background:#8a96a3;color:#17222d;font-family:var(--f-body)}
+#printSheet .pbar{position:sticky;top:0;z-index:1;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#17222d;color:#fff;font-size:14px}
+#printSheet .pbar span{flex:1}
+#printSheet .pbar .tbtn{background:#fff;color:#17222d;border-color:#fff}#printSheet .pbar .tbtn.go{background:#1e8f4e;color:#fff;border-color:#1e8f4e}
+#printSheet .pg{width:420mm;height:297mm;box-sizing:border-box;padding:10mm;margin:12px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+#printSheet .ph{display:flex;align-items:flex-end;gap:10mm;border-bottom:.6mm solid #17222d;padding-bottom:2mm;margin-bottom:3mm}
+#printSheet .ph h1{font-family:var(--f-display);font-size:9mm;margin:0;line-height:1}
+#printSheet .ph .f{font-size:4mm;display:flex;gap:8mm;flex-wrap:wrap;flex:1}
+#printSheet .ph .f b{font-weight:500;color:#566676;margin-right:1.5mm}
+#printSheet .ph .f u{display:inline-block;min-width:40mm;text-decoration:none;border-bottom:.3mm solid #17222d}
+#printSheet .pbody{flex:none;height:248mm;display:flex;gap:5mm}
+#printSheet .pmap{flex:1;min-width:0;height:100%}
+#printSheet .pmap svg{width:100%;height:100%}
+#printSheet .plg{width:62mm;font-size:3.3mm;line-height:1.45}
+#printSheet .plg h3,#printSheet .pt h3{font-size:4mm;margin:0 0 1.5mm;border-left:1.2mm solid #17222d;padding-left:2mm}
+#printSheet .plg ul{list-style:none;margin:0 0 4mm;padding:0}
+#printSheet .plg li{display:flex;align-items:center;gap:2mm;margin:.8mm 0}
+#printSheet .plg i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:7mm;height:4.5mm;border:.3mm solid #17222d;border-radius:.6mm;font-style:normal;font-size:2.8mm}
+#printSheet .pt{font-size:3.6mm}
+#printSheet table{border-collapse:collapse;width:100%;margin-bottom:5mm}
+#printSheet th,#printSheet td{border:.25mm solid #8a99a8;padding:1.2mm 2mm;text-align:left;vertical-align:top}
+#printSheet th{background:#e9eef3}
+#printSheet td.n{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+#printSheet .sw{display:inline-block;width:3.5mm;height:3.5mm;border-radius:.6mm;margin-right:1.5mm;vertical-align:-.5mm;border:.2mm solid #17222d}
+#printSheet .warn li{margin:.6mm 0}
+#printSheet .foot{margin-top:auto;font-size:3mm;color:#566676}
+#printSheet .pbed{fill:#fff;fill-opacity:.85;stroke:#17222d;stroke-width:.09}
+#printSheet .pseat{fill:#fff;fill-opacity:.85;stroke:#17222d;stroke-width:.07;stroke-dasharray:.25 .15}
+#printSheet .pno{font-size:.8px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#17222d;font-family:var(--f-body);paint-order:stroke;stroke:#fff;stroke-width:.22px;stroke-linejoin:round}
+@media print{
+  @page{size:A3 landscape;margin:0}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{position:static;overflow:visible;background:#fff}
+  #printSheet .pbar{display:none}
+  #printSheet .pg{margin:0;box-shadow:none;height:296mm;zoom:1!important;break-after:page;page-break-after:always}
+  #printSheet .pg:last-child{break-after:auto;page-break-after:auto}
+  #printSheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 
 <div class="app">
@@ -299,6 +339,7 @@ body.noroomnote .roomnote,body.noroomnote .roomlbl{display:none}   /* 頂端「�
       <button class="tbtn" id="zoomIn" type="button" aria-label="放大">＋</button>
       <button class="tbtn" id="clearMap" type="button">清空本圖</button>
       <button class="tbtn" id="expLayout" type="button" title="把這張圖的配置存成檔案，可以寄給別人或之後匯入">匯出配置</button>
+      <button class="tbtn" id="printBtn" type="button" title="輸出 A3 橫式施工配置圖（含床號、比例尺、分區表），可列印或另存 PDF">列印配置圖</button>
       <button class="tbtn" id="impLayout" type="button" title="讀入之前匯出的配置檔">匯入配置</button>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="tbtn" id="tutBtn" type="button">教學</button>
@@ -3321,6 +3362,78 @@ $('#impFile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().the
 window.addEventListener('resize',()=>applyZoom());
 // 手機版：場地下拉、⋯ 選單、下方抽屜分頁
 $('#mapSel').onchange=e=>$('#tabs').querySelector(`[data-m="${e.target.value}"]`)?.click();
+// ===== 列印配置圖：A3 橫式、床號、比例尺、分區表（焜哥 2026-12-10） =====
+const BED_PFX={major:'重',mid:'中',minor:'輕',obs:'觀',iso:'隔',public:'候',borpTri:'術前',pacu:'術後',morgue:'遺',deconT:'污',deconG:'污'};
+function printLayout(){
+  if(isEditing()){toast('先完成場地再列印');return}
+  if(mode!=='layout'){toast('先結束模擬，回到擺放畫面再列印');return}
+  if(!zones().length){toast('還沒有擺任何區塊');return}
+  const theme=document.documentElement.getAttribute('data-theme');
+  if(theme==='dark')document.documentElement.removeAttribute('data-theme');   // 一律用白底印
+  const chk=layoutCheck();lastCheck=chk;drawCheck();
+  const m=map(),W=m.W,grp=zoneGroups(),leads=[...new Set(zones().map(z=>grp.get(z.id).lead))];
+  const leadOf=(x,y)=>{const z=zones().find(q=>x>=q.x&&y>=q.y&&x<q.x+q.w&&y<q.y+q.h);return z?grp.get(z.id).lead:null};
+  // 床號：同一種功能的床接著編（重1、重2…），順序沿用排床時離入口近的先編
+  const cnt={},rows=new Map(leads.map(L=>[L.id,{L,beds:[],seats:[],or:0,items:{}}]));
+  const label=[];
+  chk.plan.forEach(r=>{const L=leadOf(r.x,r.y);if(!L)return;const f=L.funcs.find(q=>GRID_F.includes(q))||L.funcs[0],pf=BED_PFX[f]||FUNCS[f].name[0];
+    cnt[pf]=(cnt[pf]||0)+1;const no=pf+cnt[pf];label.push({r,no,bed:r.bed});const R=rows.get(L.id);(r.bed?R.beds:R.seats).push(no)});
+  chk.borp.forEach(r=>{const L=leadOf(r.x,r.y);if(!L)return;const R=rows.get(L.id);if(r.f==='or'){R.or++;label.push({r,no:'手術台',bed:true,or:true});return}
+    if(r.f==='deconG'){label.push({r,no:'',bed:false});R.spots=(R.spots||0)+1;return}const pf=BED_PFX[r.f]||'床';cnt[pf]=(cnt[pf]||0)+1;const no=pf+cnt[pf];label.push({r,no,bed:true});R.beds.push(no)});
+  const loose={};fitems().forEach(it=>{const z=zoneOfRect(itemRect(it)),L=z?grp.get(z.id).lead:null,box=L?rows.get(L.id).items:loose,n=ITEMS[it.k].name;box[n]=(box[n]||0)+1});
+  // 複製地圖，拿掉人物、提醒、動線預覽、編輯用的東西
+  const clone=svg.cloneNode(true);clone.removeAttribute('id');clone.removeAttribute('width');clone.removeAttribute('height');clone.removeAttribute('style');
+  const kids=[...svg.children],drop=[heatLayer,agentLayer,alertLayer,ghostLayer,edLayer,fxLayer,rtLayer,fpLayer].map(g=>kids.indexOf(g)).filter(i=>i>=0);
+  [...clone.children].forEach((c,i)=>{if(drop.includes(i))c.remove()});
+  clone.querySelectorAll('.handle,[data-whandle],[data-tphandle],.roomnote,.roomlbl').forEach(e=>e.remove());
+  clone.querySelectorAll('.zone.sel').forEach(e=>e.classList.remove('sel'));
+  // 順序：床框 → 區名 → 床號（床號有白邊，壓在區名上面也看得到）
+  const bl=el('g',{},clone),top=el('g',{},clone),nl=el('g',{},clone);
+  label.forEach(({r,no,bed,or})=>{const tiny=r.w<2||r.h<2;
+    el('rect',or?{x:r.x+.06,y:r.y+.06,width:r.w-.12,height:r.h-.12,rx:.2,class:'pbed'}:{x:r.x+.08,y:r.y+.08,width:r.w-.16,height:r.h-.16,rx:tiny?.1:.2,class:bed?'pbed':'pseat'},bl);
+    if(tiny)return;   // 一般除污的站位太小，不編號
+    const t=el('text',{x:r.x+r.w/2,y:r.y+r.h/2,class:'pno'},nl);t.textContent=no;
+    const cw=[...no].reduce((n,c)=>n+(/[0-9]/.test(c)?.58:1),0);   // 字寬：中文 1、數字約 0.58 個字級
+    t.setAttribute('font-size',Math.min(.9,(r.w-.3)/cw,r.h-.3).toFixed(2)+'px')});
+  clone.querySelectorAll('.zone').forEach(g=>{const tg=el('g',{class:g.getAttribute('class')},top);g.querySelectorAll('text').forEach(t=>tg.appendChild(t))});   // 區名疊在床框上面
+  // 比例尺：5 m（10 格），放在圖的左下角外側
+  const vb=clone.getAttribute('viewBox').split(' ').map(Number);vb[3]+=3.2;clone.setAttribute('viewBox',vb.join(' '));
+  const sx=vb[0]+1,sy=vb[1]+vb[3]-1.6,sb=el('g',{},clone);
+  for(let i=0;i<5;i++)el('rect',{x:sx+i*2,y:sy,width:2,height:.5,fill:i%2?'#fff':'#17222d',stroke:'#17222d','stroke-width':.06},sb);
+  [[0,'0'],[10,'5 m']].forEach(([d,t])=>{const e=el('text',{x:sx+d,y:sy-.35,'font-size':'.9px','text-anchor':d?'end':'start',fill:'#17222d','font-family':'var(--f-body)'},sb);e.textContent=t});
+  {const e=el('text',{x:sx+11,y:sy+.5,'font-size':'.8px',fill:'#566676','font-family':'var(--f-body)'},sb);e.textContent='1 格 = 0.5 m';}
+  // 圖例
+  const used=[...new Set(fitems().map(it=>it.k))];
+  const lg=`<h3>圖例</h3><ul>
+    <li><i style="background:#fff"></i>躺床（1 × 2 m）</li>
+    ${chk.plan.some(r=>!r.bed)?'<li><i style="border-style:dashed">　</i>座位</li>':''}
+    ${walks().length?'<li><i style="background:#fff;border-color:#8a99a8;border-style:dashed"></i>走道</li>':''}
+    ${(tapes()||[]).length?'<li><i style="background:repeating-linear-gradient(45deg,#ffd23f 0 1.5mm,#17222d 1.5mm 3mm)"></i>封鎖線</li>':''}
+    ${fcords().length?'<li><i style="border:none;border-bottom:.6mm dashed #b97f00;height:0"></i>延長線</li>':''}</ul>
+    ${used.length?`<h3>設備（圖上的字）</h3><ul>${used.map(k=>`<li><i style="background:${ITEMS[k].color}">${ITEMS[k].ch}</i>${esc(ITEMS[k].name)}</li>`).join('')}</ul>`:''}
+    <h3>床號</h3><ul>${Object.keys(cnt).map(p=>`<li><i>${p}</i>${p}1–${p}${cnt[p]}</li>`).join('')||'<li>沒有排床</li>'}</ul>
+    <p style="font-size:3mm;color:#566676;margin:0">床號依離入口由近到遠編排。床位、座位由遊戲自動排定，實際擺放以現場為準。</p>`;
+  const tot=label.filter(x=>x.bed&&!x.or).length,seats=label.filter(x=>!x.bed&&x.no).length,today=new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'});
+  const head=(sub)=>`<div class="ph"><h1>急救站配置圖${sub}</h1><div class="f"><span><b>站名</b><u></u></span><span><b>場地</b>${esc(m.title||m.tab)}</span><span><b>類別</b>${state.borp?'第三類（BORP 進駐）':'第一／二類'}</span><span><b>床位</b>${tot} 床${seats?`、座位 ${seats} 個`:''}</span><span><b>繪製日期</b>${today}</span><span><b>負責人</b><u style="min-width:30mm"></u></span></div></div>`;
+  const tr=[...rows.values()].map(({L,beds,seats,or,items,spots})=>{const G=grp.get(L.id),cells=G.m.reduce((n,q)=>n+q.w*q.h,0),it=Object.entries(items).map(([n,c])=>c>1?`${n} ×${c}`:n).join('、');
+    const rng=a=>a.length?(a.length>1?`${a[0]}–${a[a.length-1]}`:a[0]):'';
+    return `<tr><td><span class="sw" style="background:${FUNCS[L.funcs[0]].color}"></span>${esc(zoneLabel(L).join('＋'))}</td><td class="n">${ping(cells)} 坪</td><td class="n">${(cells*CELL_M*CELL_M).toFixed(1)} m²</td><td class="n">${beds.length||''}${or?` (手術台 ${or})`:''}</td><td>${rng(beds)}</td><td class="n">${seats.length||''}${spots?`${seats.length?'、':''}站位 ${spots}`:''}</td><td>${esc(it)}</td></tr>`}).join('');
+  const lo=Object.entries(loose).map(([n,c])=>c>1?`${n} ×${c}`:n).join('、');
+  const warn=chk.items.map(i=>`<li>${i.lvl==='bad'?'⛔':'⚠️'} ${esc(i.text)}</li>`).join('');
+  const sheet=document.createElement('div');sheet.id='printSheet';
+  sheet.innerHTML=`<div class="pbar"><span>預覽：A3 橫式 2 頁。列印時「目的地」選「另存為 PDF」即可存檔；紙張選 A3、橫向。</span><button class="tbtn go" type="button" data-p="print">列印／存 PDF</button><button class="tbtn" type="button" data-p="close">關閉</button></div>
+    <div class="pg">${head('')}<div class="pbody"><div class="pmap"></div><div class="plg">${lg}</div></div></div>
+    <div class="pg">${head('・分區表')}<div class="pt"><h3>各區面積、床位與設備</h3><table><thead><tr><th>區域</th><th>坪數</th><th>面積</th><th>床數</th><th>床號</th><th>座位</th><th>設備</th></tr></thead><tbody>${tr}</tbody></table>
+      ${lo?`<h3>全站共用設備（不在區塊內）</h3><p>${esc(lo)}</p>`:''}
+      <h3>擺放前確認</h3>${warn?`<ul class="warn">${warn}</ul>`:'<p>佈置檢查沒有發現問題。</p>'}</div>
+      <div class="foot">依據：衛生福利部《急救站設置參考指引（第二版）》空間規劃。床位、座位為遊戲依擔架通道規則自動排定（床長邊至少一側擔架可並排過床、床頭留 0.5 m），僅供規劃參考。1 坪 ≈ 3.3 m²。</div></div>`;
+  sheet.querySelector('.pmap').appendChild(clone);document.body.appendChild(sheet);
+  const fit=()=>{const z=Math.min(1,(sheet.clientWidth-24)/sheet.querySelector('.pg').offsetWidth);sheet.querySelectorAll('.pg').forEach(p=>p.style.zoom=z)};fit();   // 預覽縮到螢幕寬；列印時恢復原尺寸
+  addEventListener('resize',fit);
+  const close=()=>{removeEventListener('resize',fit);sheet.remove();if(theme)document.documentElement.setAttribute('data-theme',theme)};
+  sheet.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='close')close();else window.print()});
+  document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&sheet.isConnected){close();document.removeEventListener('keydown',k)}})}
+$('#printBtn').onclick=printLayout;
 $('#moreBtn').onclick=()=>{const o=document.body.classList.toggle('more');$('#moreBtn').setAttribute('aria-expanded',o);applyZoom()};
 const isMobile=()=>window.matchMedia('(max-width:1250px)').matches;
 function setMTab(t){document.body.classList.toggle('mt-side',t==='side');$('#mtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
