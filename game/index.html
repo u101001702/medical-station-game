@@ -528,9 +528,14 @@ const allMaps = ()=>MAPBY.custom?[...BUILTIN,MAPBY.custom]:BUILTIN;
 
 // ===== 狀態 =====
 let state = {v:2, mapId:'classroom', layouts:{classroom:[],health:[],underground:[],custom:[]}, tapes:{classroom:[],health:[],underground:[],custom:[]}, tents:{classroom:[],health:[],underground:[],custom:[]}, custom:null, nextId:1, zoom:1};
-// 一般關與第三類（BORP）關各存一份配置；BORP 那份第一次打開時複製一般關的配置
-const LK=id=>id+(state.borp?'@b':'');
-function ensureState(){state.tents=state.tents||{};['classroom','health','underground','hall','strip','custom'].flatMap(id=>[id,id+'@b']).forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.walks=state.walks||{};state.walks[id]=state.walks[id]||[];state.tents[id]=state.tents[id]||[];
+// 一般急救站和第三類（BORP）共用同一張地圖（焜哥 2026-12-17；以前各存一份，打開 BORP 會看到舊配置）
+const LK=id=>id;
+const LAYER_KEYS=['layouts','tapes','walks','tents','items','cords'];
+function mergeBorpCopies(){   // 舊存檔：BORP 那份（id@b）有東西又正開著 BORP，就留 BORP 那份；否則留一般那份。之後刪掉 @b
+  const ids=new Set();LAYER_KEYS.forEach(k=>Object.keys(state[k]||{}).forEach(x=>{if(x.endsWith('@b'))ids.add(x.slice(0,-2))}));
+  ids.forEach(id=>{const useB=state.borp&&LAYER_KEYS.some(k=>((state[k]||{})[id+'@b']||[]).length);
+    LAYER_KEYS.forEach(k=>{const o=state[k];if(!o)return;if(useB)o[id]=o[id+'@b']||[];delete o[id+'@b']})})}
+function ensureState(){state.tents=state.tents||{};mergeBorpCopies();['classroom','health','underground','hall','strip','custom'].forEach(id=>{state.layouts[id]=state.layouts[id]||[];state.tapes[id]=state.tapes[id]||[];state.walks=state.walks||{};state.walks[id]=state.walks[id]||[];state.tents[id]=state.tents[id]||[];
     // 設備配置改成不綁功能區（焜哥 2026-11-20）：舊存檔放在區塊裡的器材搬到整張圖的清單
     state.items=state.items||{};state.items[id]=state.items[id]||[];state.layouts[id].forEach(z=>{if(z.items&&z.items.length)state.items[id].push(...z.items);delete z.items})})}
 const fcords=()=>{const k=LK(state.mapId);state.cords=state.cords||{};return state.cords[k]=state.cords[k]||[]};
@@ -3319,11 +3324,13 @@ $('#radBtn')&&($('#radBtn').onclick=()=>{if(mode==='sim')stopSim();state.rad=!st
 function renderBorp(){const b=$('#borpBtn');b.classList.toggle('on',!!state.borp);b.setAttribute('aria-pressed',String(!!state.borp))}
 $('#borpBtn').onclick=()=>{if(mode==='sim')stopSim();if(isEditing()){toast('先完成場地再切換');return}
   state.borp=!state.borp;
-  if(state.borp){const n=allMaps().map(m=>m.id).filter(id=>!(state.layouts[id+'@b']||[]).length&&!(state.tents[id+'@b']||[]).length&&!(state.tapes[id+'@b']||[]).length);
-    n.forEach(id=>{const c=v=>JSON.parse(JSON.stringify(v||[]));state.layouts[id+'@b']=c(state.layouts[id]);state.tapes[id+'@b']=c(state.tapes[id]);state.walks[id+'@b']=c(state.walks[id]);state.tents[id+'@b']=c(state.tents[id])})}
+  // 關掉 BORP：各場地上的 BORP 檢傷、手術室、術後恢復區拆掉；和留觀區合併的只拿掉術後恢復（焜哥 2026-12-17）
+  let rmN=0;if(!state.borp)allMaps().forEach(m=>{const L=state.layouts[m.id];if(!L)return;
+    state.layouts[m.id]=L.filter(z=>{const had=z.funcs.some(f=>BORP_ORDER.includes(f));if(!had)return true;rmN++;z.funcs=z.funcs.filter(f=>!BORP_ORDER.includes(f));return z.funcs.length>0});
+    joinZones(state.layouts[m.id])});
   selected=null;infoFunc=null;selTent=null;selTape=null;tentMode=false;tapeMode=false;walkMode=false;selWalk=null;itemMode=null;cordMode=false;cordCur=null;
   allMaps().forEach(refreshGrid);renderBorp();drawBase();drawZones();applyZoom();save();
-  toast(state.borp?'第三類急救站：BORP 進駐，多了 3 張卡片':'回到一般急救站')};
+  toast(state.borp?'第三類急救站：BORP 進駐，多了 3 張卡片':'回到一般急救站'+(rmN?`，已拆掉 ${rmN} 個 BORP 區塊`:''))};
 $('#zoomIn').onclick=()=>{state.zoom=Math.min(3,state.zoom*1.25);applyZoom();save()};
 $('#zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom/1.25);applyZoom();save()};
 $('#zoomFit').onclick=()=>{state.zoom=1;applyZoom();save()};
@@ -3452,11 +3459,11 @@ function start(data){
   ensureState(); if(state.mapId==='custom'&&!state.custom) state.mapId='classroom';
   // 11-14 起長方形大廳、長條場地改成獨立分頁：自訂場地裡如果是當初載入的範本，配置搬到新分頁（長方形大廳格子沒變，配置原樣保留），自訂場地清空
   {const c=state.custom,id=c&&{'長方形大廳':'hall','長條場地':'strip'}[c.name];if(id&&!c.bg){
-    if(id==='hall')['','@b'].forEach(b=>['layouts','tapes','tents'].forEach(k=>{if(!(state[k][id+b]||[]).length)state[k][id+b]=state[k]['custom'+b]||[]}));
-    ['','@b'].forEach(b=>['layouts','tapes','tents'].forEach(k=>state[k]['custom'+b]=[]));state.custom=null;if(state.mapId==='custom')state.mapId=id}}
+    if(id==='hall')[''].forEach(b=>['layouts','tapes','tents'].forEach(k=>{if(!(state[k][id+b]||[]).length)state[k][id+b]=state[k]['custom'+b]||[]}));
+    [''].forEach(b=>['layouts','tapes','tents'].forEach(k=>state[k]['custom'+b]=[]));state.custom=null;if(state.mapId==='custom')state.mapId=id}}
   BUILTIN.forEach(refreshGrid); rebuildCustom();
-  allMaps().filter(m=>!(m.custom&&state.custom.editing)).flatMap(m=>[[m,m.id],[m,m.id+'@b']]).forEach(([m,k])=>state.layouts[k]=(state.layouts[k]||[]).filter(z=>z.x>=0&&z.y>=0&&z.x>=m.vx&&z.y>=m.vy&&z.x+z.w<=m.W&&z.y+z.h<=m.H&&!zoneCells(z).some(([x,y])=>'WTNO'.includes(m.g[y][x]))));   // 地圖改過後，超出範圍或壓到牆的區塊拿掉
-  allMaps().forEach(m=>{joinZones(state.layouts[m.id]);joinZones(state.layouts[m.id+'@b'])});
+  allMaps().filter(m=>!(m.custom&&state.custom.editing)).map(m=>[m,m.id]).forEach(([m,k])=>state.layouts[k]=(state.layouts[k]||[]).filter(z=>z.x>=0&&z.y>=0&&z.x>=m.vx&&z.y>=m.vy&&z.x+z.w<=m.W&&z.y+z.h<=m.H&&!zoneCells(z).some(([x,y])=>'WTNO'.includes(m.g[y][x]))));   // 地圖改過後，超出範圍或壓到牆的區塊拿掉
+  allMaps().forEach(m=>{joinZones(state.layouts[m.id])});
   renderTabs(); renderBorp(); drawBase(); drawZones(); requestAnimationFrame(()=>applyZoom());   // 卡片匣畫好後高度才確定，再算一次符合視窗
   let seen=false;try{seen=!!localStorage.getItem('mrs-tut-v1')}catch(e){} if(!seen){tutI=0;tutShow()}
 }
