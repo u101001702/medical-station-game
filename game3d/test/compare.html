@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>2D／3D 模擬結果比對</title>
+<style>body{font:15px/1.6 system-ui;margin:24px;max-width:900px}iframe{width:1300px;height:760px;position:absolute;left:-5000px}td,th{border:1px solid #ccc;padding:4px 10px;text-align:left}table{border-collapse:collapse}.ok{color:#1e8f4e}.no{color:#d23434}</style>
+<h1>2D／3D 模擬結果比對</h1><p>同一份配置、同一張事件卡，2D 版和 3D 版各跑完 4 小時，逐項比對所有統計、每位患者的結局與走過的路線。要用本機伺服器開啟（python3 -m http.server）。</p><p id="s">準備中…</p><table id="t"><tr><th>情境</th><th>結果</th><th>摘要</th></tr></table>
+<script>
+// 2D 版不接 3D；3D 版開著 3D 畫面跑，確認「看 3D」不會動到模擬
+const RUN = `(async(cfg,borp,ev,use3d)=>{
+  if(mode==='sim')stopSim();if(window.V3)V3.set(false);
+  state.borp=borp;state.mapId=cfg.mapId;if(cfg.custom){state.custom=JSON.parse(JSON.stringify(cfg.custom));rebuildCustom()}const c=v=>JSON.parse(JSON.stringify(v||[])),k=cfg.mapId;
+  state.layouts[k]=c(borp?cfg.borpLayout:cfg.layout);state.tents[k]=c(cfg.tents);state.items=state.items||{};state.tapes[k]=c(cfg.tapes);state.walks=state.walks||{};state.walks[k]=c(cfg.walks);state.items[k]=c(cfg.items);state.cords=state.cords||{};state.cords[k]=c(cfg.cords);
+  state.nextId=99;try{REFINED.clear()}catch(e){}
+  allMaps().forEach(refreshGrid);drawBase();drawZones();document.querySelector('#evSel').value=ev;if(use3d)V3.set(true);
+  startSim();sim.running=false;if(use3d)await new Promise(r=>setTimeout(r,120));
+  let n=0;while(sim.t<P.duration){tick(P.dt);if(use3d&&++n%6000===0)await new Promise(r=>setTimeout(r,20))}
+  endSim();const st={...sim.stats,dirtyZ:[...(sim.stats.dirtyZ||[])]};
+  const ag=sim.agents.map(a=>[a.id,a.cat,a.gone,a.tOut,a.waitTotal,a.x,a.y,a.stage]),sf=sim.staff.map(s=>[s.id,s.x,s.y,s.state]),rt=[...sim.routes].concat([...sim.staffRoutes]),r=JSON.stringify([st,ag,sf,rt,sim.use,evaluate()]);
+  let h=5381;for(let i=0;i<r.length;i++)h=(h*33^r.charCodeAt(i))>>>0;
+  return {h,len:r.length,sum:'完成 '+st.treated+'、出院 '+st.discharged+'、轉出 '+st.transferred+'、患者步行 '+Math.round(st.patientWalk)+' m、抬 '+st.carries+' 趟',was3d:!!(window.V3&&V3.isOn())}})`;
+const load = (src) => new Promise((r) => { const f = document.createElement('iframe'); f.onload = () => r(f.contentWindow); f.src = src; document.body.appendChild(f); });
+window.compare = async (from = 0, to = 99) => {
+  const cfg0 = await (await fetch('教室測試配置.json')).json(), cfg1 = await (await fetch('教室帳篷配置.json')).json(); localStorage.setItem('mrs-tut-v1', '1');
+  const A = await load('../../game/index.html'), B = await load('../index.html'), evs = ['', ...A.eval('Object.keys(EVENTS)')], cases = [];
+  for (const ev of evs) cases.push([false, ev]);
+  cases.push([true, ''], [true, 'mass'], [true, 'hazmat'], [false, 'mass', 1], [false, 'hazmat', 1], [false, 'noamb', 1]);
+  // 其他場地：不抽事件、大量傷患，再各輪一張不同的事件卡
+  const others = ['衛生所', '地下空間', '大廳', '長條場地', '自訂_綜合', '自訂_空地帳篷', '自訂_樓上'], turn = evs.filter((e) => e && e !== 'mass'); for (const [i, n] of others.entries()) for (const ev of ['', 'mass', turn[i % turn.length]]) cases.push([false, ev, 0, n]);
+  const more = {}; const out = []; for (const [borp, ev, tent, name] of cases.slice(from, to)) {
+    if (name && !more[name]) more[name] = await (await fetch('測試_' + name + '.json')).json();
+    const cfg = name ? more[name] : tent ? cfg1 : cfg0, a = await A.eval(RUN)(cfg, borp, ev, false), b = await B.eval(RUN)(cfg, borp, ev, true), ok = a.h === b.h && a.len === b.len && b.was3d;
+    out.push({ borp, ev, tent, name, ok, a, b }); const tr = document.querySelector('#t').insertRow(); tr.innerHTML = `<td>${name ? name.replace('_', '：') + '・' : ''}${borp ? 'BORP・' : ''}${tent ? '帳篷配置・' : ''}${ev ? A.eval('EVENTS')[ev].name : '無事件'}</td><td class="${ok ? 'ok' : 'no'}">${ok ? '完全相同' : '不同'}</td><td>${a.sum}${ok ? '' : '<br>3D：' + b.sum}</td>`; document.querySelector('#s').textContent = `${out.filter((o) => o.ok).length}／${out.length} 個情境相同`;
+  } return { evs, out, total: cases.length };
+};
+if (!location.hash) compare();
+</script>

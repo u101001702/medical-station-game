@@ -1,0 +1,103 @@
+/* 3D 檢視：蓋在平面圖上面，同一格版面 */
+.v3{grid-area:map;position:relative;z-index:2;min-width:0;min-height:0;border:1px solid var(--panel-line);border-radius:8px;overflow:hidden;background:#dcebf2;touch-action:none;user-select:none;-webkit-user-select:none}
+.v3[hidden]{display:none}
+.v3on .mapwrap{visibility:hidden}
+.v3c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.v3c:active{cursor:grabbing}
+.v3btn{border-color:#2b7fb8;color:#2b7fb8;font-weight:700}
+.v3btn.on{background:#2b7fb8;color:#fff;border-color:#2b7fb8}
+.v3on #zoomOut,.v3on #zoomIn,.v3on #zoomFit,.v3on #roomNoteBtn{display:none}
+.v3labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.v3tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;white-space:nowrap;background:rgba(255,255,255,.94);color:#17222d;border-radius:6px;padding:2px 8px 2px 6px;font-size:12.5px;line-height:18px;box-shadow:0 1px 4px rgba(20,30,40,.28);will-change:transform}
+.v3tag::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+.v3tag b{font-weight:700}
+.v3tag em{font-style:normal;font-weight:700;font-size:11.5px;background:#f2c230;color:#1b1300;border-radius:4px;padding:0 5px}
+.v3tag em[hidden]{display:none}
+.v3tag.bad em{background:#d23434;color:#fff}
+.v3tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.v3 .tbtn{background:rgba(255,255,255,.94);color:#17222d;border-color:rgba(23,34,45,.18);box-shadow:0 1px 4px rgba(20,30,40,.18)}
+.v3 .tbtn[aria-pressed=false]{opacity:.6}
+.v3tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(23,34,45,.78);color:#fff;border-radius:6px;padding:4px 12px;font-size:12.5px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.v3tip.off{opacity:0}
+.v3card{position:absolute;left:10px;top:10px;display:grid;gap:2px;background:rgba(255,255,255,.96);color:#17222d;border-radius:8px;padding:10px 12px;font-size:13.5px;box-shadow:0 2px 10px rgba(20,30,40,.25);min-width:170px;max-width:240px}
+.v3card[hidden]{display:none}.v3card b{font-size:15px}.v3card .tbtn{justify-self:start;margin-top:6px;box-shadow:none}
+.v3hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:14px;background:rgba(23,34,45,.86);color:#dbe6ee;border-radius:8px;padding:6px 16px;font-size:12.5px;pointer-events:none}
+.v3hud[hidden]{display:none}.v3hud b{color:#fff;font-size:17px;margin-left:5px;font-variant-numeric:tabular-nums}
+/* 放大：3D 占滿視窗，控制列移到下方 */
+.v3max .v3{position:fixed;inset:0;z-index:40;border:0;border-radius:0}
+.v3max.simming #simbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:41;width:max-content;max-width:calc(100vw - 24px);background:rgba(255,255,255,.96);border-radius:10px;padding:8px 12px;box-shadow:0 4px 18px rgba(20,30,40,.3);color:#17222d}
+.v3max.simming .palette{display:flex!important}
+.v3max.simming #simbar .prog2{min-width:140px}
+.v3max.simming #simbar [data-sim=heat]{display:none}
+.v3max.simming .v3tip{display:none}
+@media (max-width:1250px){.v3on .tools>#v3Btn,.tools>#v3Btn{display:inline-block!important}.v3tip{font-size:11.5px}.v3hud{top:52px;gap:9px;padding:5px 10px;font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.v3tip{transition:none}}
+
+/* 事件：橫幅、標籤、閃一下 */
+.v3ban{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(620px,calc(100% - 24px));background:rgba(23,34,45,.94);color:#e6eef4;border-radius:10px;padding:10px 12px 10px 16px;box-shadow:0 6px 22px rgba(10,16,24,.35);z-index:3}
+.v3ban[hidden]{display:none}
+.v3ban b{display:block;font-size:16px;color:#fff}
+.v3ban span{display:block;font-size:13px;line-height:1.5;margin-top:2px}
+.v3ban span:empty{display:none}
+.v3ban.bad{background:rgba(122,24,24,.95)}
+.v3ban .tbtn{flex:none;box-shadow:none}
+.v3ban .tbtn[hidden]{display:none}
+.v3ban .x{padding-inline:9px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.v3ev{position:absolute;left:0;top:0;white-space:nowrap;background:var(--c);color:#0b1d30;font-weight:700;font-size:13px;line-height:20px;border-radius:6px;padding:2px 9px;border:2px solid #0b1d30;z-index:2}
+.v3flash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 26px rgba(214,40,32,.75);opacity:0}
+.v3flash.go{animation:v3flash 1.5s ease-out}
+@keyframes v3flash{0%{opacity:0}12%{opacity:1}40%{opacity:.35}55%{opacity:.8}100%{opacity:0}}
+.v3max .toast{bottom:92px}
+/* 片頭 */
+.v3introon #tut{visibility:hidden}
+.v3introon .v3>*:not(canvas){display:none!important}
+.v3intro{position:fixed;inset:0;z-index:45;color:#fff;pointer-events:none;background:linear-gradient(180deg,rgba(10,16,24,.5),transparent 26%,transparent 60%,rgba(10,16,24,.72));opacity:1;transition:opacity .9s}
+.v3intro.off{display:none}
+.v3intro.out{background:#f3f6f8;opacity:1;transition:background .8s}
+.v3intro .tbtn{pointer-events:auto;background:rgba(255,255,255,.94);color:#17222d;border-color:transparent}
+.v3title{position:absolute;left:clamp(20px,7vw,110px);bottom:clamp(60px,14vh,150px);max-width:min(640px,calc(100vw - 40px))}
+.v3title h2{font-size:clamp(34px,6.4vw,76px);line-height:1.12;margin:0;color:#fff;text-shadow:0 2px 18px rgba(8,14,22,.55)}
+.v3title p{font-size:clamp(15px,1.7vw,20px);margin:10px 0 22px;text-shadow:0 1px 10px rgba(8,14,22,.7)}
+.v3title div{display:flex;gap:10px}
+.v3intro .v3title .tbtn.go{font-size:17px;padding:10px 30px;background:#ffd23f;color:#17222d;border-color:#ffd23f}
+.v3intro:not(.title) .v3title{display:none}
+.v3intro.title .v3line{display:none}
+.v3line{position:absolute;left:50%;bottom:clamp(50px,12vh,120px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);margin:0;text-align:center;font-size:clamp(19px,2.7vw,32px);font-weight:700;text-shadow:0 2px 14px rgba(8,14,22,.85);opacity:0;transition:opacity .5s}
+.v3line.on{opacity:1}
+.v3skip{position:absolute;right:18px;top:max(16px,env(safe-area-inset-top,0px))}
+.simming #v3IntroBtn,.editing #v3IntroBtn{display:none}
+@media (max-width:700px){.v3ban{top:96px;padding:8px 10px;gap:8px}.v3ban b{font-size:14.5px}.v3ban span{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.v3flash.go{animation:none}.v3intro,.v3line{transition:none}}
+
+/* 中等寬度：數字移到第二排，通知再往下 */
+@media (max-width:1250px){.v3ban{top:92px}}
+/* 手機共用 */
+@media (max-width:700px),(max-height:480px){
+.v3tools{gap:4px;right:6px;top:6px;flex-wrap:nowrap}
+.v3tools .tbtn{padding:6px 8px;font-size:13px}
+.v3hud{gap:9px;padding:4px 10px;font-size:11.5px;white-space:nowrap}.v3hud b{font-size:15px;margin-left:3px}
+.v3tag{font-size:11.5px;padding:1px 6px 1px 5px;gap:4px}
+.v3card{top:auto;bottom:10px;left:6px;padding:8px 10px}
+.v3max.simming #simbar{left:6px;right:6px;transform:none;width:auto;max-width:none;bottom:max(6px,env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;padding:7px 8px}
+.v3max.simming #simbar .prog2{min-width:0;flex:1 1 40px}
+.v3max.simming #simbar .tbtn{padding:7px 6px;font-size:13px;min-width:0;white-space:nowrap}
+}
+/* 直拿：第一排時間、暫停、結束、佈置；第二排速度 */
+@media (max-width:700px){
+.v3tools{left:6px}
+.v3hud{top:46px;max-width:calc(100% - 12px)}
+.v3ban{top:84px;width:calc(100% - 12px)}.v3ban>div{flex:1;min-width:0}
+.v3max.simming .v3card{bottom:104px}
+.v3max.simming #simbar::after{content:'';flex:0 0 100%;height:0;order:1;margin-bottom:-6px}
+.v3max.simming #simbar [data-sim=speed],.v3max.simming #simbar [data-sim=restart]{order:2;flex:1 1 auto}
+.v3max .toast{bottom:108px}
+}
+/* 橫拿：全部排一排，數字放左上角，畫面留給場地 */
+@media (min-width:701px) and (max-height:480px){
+.v3hud{top:6px;left:6px;transform:none;padding:3px 9px}
+.v3ban{top:44px}
+.v3max.simming .v3card{bottom:58px}
+.v3max.simming #simbar{flex-wrap:nowrap;padding:5px 8px;gap:5px}
+.v3max.simming #simbar .tbtn{padding:5px 7px;font-size:12.5px}
+.v3max .toast{bottom:62px}
+}
